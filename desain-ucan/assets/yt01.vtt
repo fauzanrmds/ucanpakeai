@@ -1,0 +1,534 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:01.630
+Kerjaan gue tuh dibayar buat
+
+2
+00:00:01.630 --> 00:00:03.650
+nyari angka yang ga cocok.
+
+3
+00:00:03.650 --> 00:00:04.483
+Dan sekarang,
+
+4
+00:00:04.483 --> 00:00:06.610
+gue ngerjainnya bareng AI.
+
+5
+00:00:06.610 --> 00:00:08.040
+Ini cara kerjanya.
+
+6
+00:00:08.040 --> 00:00:08.730
+Kenalin,
+
+7
+00:00:08.730 --> 00:00:09.840
+gue Ucan.
+
+8
+00:00:09.840 --> 00:00:11.732
+Gue suka data dari jaman kuliah,
+
+9
+00:00:11.732 --> 00:00:13.452
+karena data yang sama bisa
+
+10
+00:00:13.452 --> 00:00:14.828
+ngasih cerita yang beda,
+
+11
+00:00:14.828 --> 00:00:16.032
+tergantung dari mana
+
+12
+00:00:16.032 --> 00:00:17.250
+lo ngeliatnya.
+
+13
+00:00:17.250 --> 00:00:20.317
+Dari 2019 gue kerja di data,
+
+14
+00:00:20.317 --> 00:00:22.157
+di dua industri yang datanya
+
+15
+00:00:22.157 --> 00:00:22.974
+beda banget:
+
+16
+00:00:22.974 --> 00:00:23.383
+keuangan,
+
+17
+00:00:23.383 --> 00:00:25.090
+terus transportasi.
+
+18
+00:00:25.090 --> 00:00:27.233
+Sehari-hari gue pegang Python,
+
+19
+00:00:27.233 --> 00:00:27.948
+SQL,
+
+20
+00:00:27.948 --> 00:00:28.424
+Tableau,
+
+21
+00:00:28.424 --> 00:00:29.139
+Power BI,
+
+22
+00:00:29.139 --> 00:00:30.091
+Metabase,
+
+23
+00:00:30.091 --> 00:00:32.060
+sama forecasting.
+
+24
+00:00:32.060 --> 00:00:33.548
+Banyak yang ngira kerja data
+
+25
+00:00:33.548 --> 00:00:35.390
+analyst itu bikin grafik.
+
+26
+00:00:35.390 --> 00:00:37.380
+Grafik itu cuma ujungnya.
+
+27
+00:00:37.380 --> 00:00:38.543
+Sebelum sampe sana,
+
+28
+00:00:38.543 --> 00:00:39.930
+ada enam tahap.
+
+29
+00:00:39.930 --> 00:00:40.907
+Dan di tiap tahap,
+
+30
+00:00:40.907 --> 00:00:42.080
+AI bisa bantu,
+
+31
+00:00:42.080 --> 00:00:44.780
+tapi ada yang tetep harus gue cek.
+
+32
+00:00:44.780 --> 00:00:46.830
+Semua mulai dari request.
+
+33
+00:00:46.830 --> 00:00:49.180
+Dan request itu jarang jelas.
+
+34
+00:00:49.180 --> 00:00:50.122
+“Tolong bikinin data
+
+35
+00:00:50.122 --> 00:00:51.140
+penjualan ya.”
+
+36
+00:00:51.140 --> 00:00:52.580
+Penjualan yang mana?
+
+37
+00:00:52.580 --> 00:00:53.770
+Periode kapan?
+
+38
+00:00:53.770 --> 00:00:55.730
+Per produk atau per cabang?
+
+39
+00:00:55.730 --> 00:00:57.010
+Di sini AI bantu nyari bagian
+
+40
+00:00:57.010 --> 00:00:57.709
+yang masih ambigu,
+
+41
+00:00:57.709 --> 00:00:58.910
+terus nyusun pertanyaannya.
+
+42
+00:00:58.910 --> 00:01:01.038
+Tapi jawabannya tetep
+
+43
+00:01:01.038 --> 00:01:02.368
+dari yang minta,
+
+44
+00:01:02.368 --> 00:01:04.770
+bukan ditebak AI.
+
+45
+00:01:04.770 --> 00:01:06.227
+Abis jelas maunya apa,
+
+46
+00:01:06.227 --> 00:01:07.690
+gue ambil datanya.
+
+47
+00:01:07.690 --> 00:01:09.660
+Biasanya pake SQL.
+
+48
+00:01:09.660 --> 00:01:11.323
+AI bisa nulis query dari
+
+49
+00:01:11.323 --> 00:01:12.246
+kalimat biasa,
+
+50
+00:01:12.246 --> 00:01:13.620
+dan cepet banget.
+
+51
+00:01:13.620 --> 00:01:14.760
+Tapi query yang jalan
+
+52
+00:01:14.760 --> 00:01:16.300
+belum tentu bener.
+
+53
+00:01:16.300 --> 00:01:17.259
+Filter tanggal yang
+
+54
+00:01:17.259 --> 00:01:18.602
+kelewat satu hari,
+
+55
+00:01:18.602 --> 00:01:19.946
+atau COUNT yang ga ngitung
+
+56
+00:01:19.946 --> 00:01:20.713
+data kosong,
+
+57
+00:01:20.713 --> 00:01:22.940
+semuanya jalan tanpa error.
+
+58
+00:01:22.940 --> 00:01:25.560
+Data mentah hampir selalu berantakan.
+
+59
+00:01:25.560 --> 00:01:27.528
+Nama kota ditulis lima versi,
+
+60
+00:01:27.528 --> 00:01:28.601
+ada spasi nyelip,
+
+61
+00:01:28.601 --> 00:01:30.850
+ada format tanggal beda-beda.
+
+62
+00:01:30.850 --> 00:01:33.044
+Gue minta AI bikin tabel pemetaan,
+
+63
+00:01:33.044 --> 00:01:35.120
+bukan langsung ganti datanya.
+
+64
+00:01:35.120 --> 00:01:37.120
+Soalnya AI bisa ngegabungin
+
+65
+00:01:37.120 --> 00:01:38.320
+yang ga seharusnya,
+
+66
+00:01:38.320 --> 00:01:40.780
+kayak Bandung Barat jadi Bandung.
+
+67
+00:01:40.780 --> 00:01:42.800
+Baru di sini angkanya dihitung.
+
+68
+00:01:42.800 --> 00:01:43.714
+Rata-rata,
+
+69
+00:01:43.714 --> 00:01:44.171
+total,
+
+70
+00:01:44.171 --> 00:01:44.670
+tren.
+
+71
+00:01:44.670 --> 00:01:46.952
+AI bisa bantu nulis rumusnya,
+
+72
+00:01:46.952 --> 00:01:49.442
+atau jelasin rumus warisan orang
+
+73
+00:01:49.442 --> 00:01:51.820
+yang panjangnya kayak KTP.
+
+74
+00:01:51.820 --> 00:01:52.900
+Yang sering kelewat:
+
+75
+00:01:52.900 --> 00:01:55.110
+rata-rata dari rata-rata.
+
+76
+00:01:55.110 --> 00:01:57.390
+Cabang kecil dihitung sama beratnya
+
+77
+00:01:57.390 --> 00:01:58.530
+kayak cabang gede,
+
+78
+00:01:58.530 --> 00:02:00.550
+dan hasilnya meleset jauh.
+
+79
+00:02:00.550 --> 00:02:01.826
+Ini tahap yang paling
+
+80
+00:02:01.826 --> 00:02:02.920
+sering dilewatin,
+
+81
+00:02:02.920 --> 00:02:05.060
+padahal paling penting buat gue.
+
+82
+00:02:05.060 --> 00:02:05.647
+Pertama,
+
+83
+00:02:05.647 --> 00:02:07.409
+gue cocokin total hasil query
+
+84
+00:02:07.409 --> 00:02:09.620
+sama total di data mentah.
+
+85
+00:02:09.620 --> 00:02:10.024
+Pernah,
+
+86
+00:02:10.024 --> 00:02:11.843
+AI nge-join tabel target per
+
+87
+00:02:11.843 --> 00:02:13.860
+bulan ke tabel transaksi.
+
+88
+00:02:13.860 --> 00:02:16.007
+Target Januari jadi keulang sebanyak
+
+89
+00:02:16.007 --> 00:02:17.660
+transaksi di Januari.
+
+90
+00:02:17.660 --> 00:02:18.255
+Hasilnya:
+
+91
+00:02:18.255 --> 00:02:20.780
+totalnya jadi berlipat-lipat.
+
+92
+00:02:20.780 --> 00:02:21.238
+Kedua,
+
+93
+00:02:21.238 --> 00:02:23.190
+gue cek jumlah barisnya.
+
+94
+00:02:23.190 --> 00:02:25.014
+Laporan per bulan setahun
+
+95
+00:02:25.014 --> 00:02:26.680
+harusnya 12 baris.
+
+96
+00:02:26.680 --> 00:02:27.259
+Ketiga,
+
+97
+00:02:27.259 --> 00:02:29.700
+gue cek berapa data yang kosong.
+
+98
+00:02:29.700 --> 00:02:30.323
+Terakhir,
+
+99
+00:02:30.323 --> 00:02:31.900
+hasilnya disajiin.
+
+100
+00:02:31.900 --> 00:02:32.349
+Dashboard,
+
+101
+00:02:32.349 --> 00:02:33.023
+laporan,
+
+102
+00:02:33.023 --> 00:02:35.190
+atau slide buat atasan.
+
+103
+00:02:35.190 --> 00:02:37.610
+AI bisa bantu nyusun narasinya.
+
+104
+00:02:37.610 --> 00:02:39.108
+Tapi sebelum dikirim,
+
+105
+00:02:39.108 --> 00:02:39.670
+satu hal:
+
+106
+00:02:39.670 --> 00:02:41.355
+data apa yang lo tempel ke
+
+107
+00:02:41.355 --> 00:02:43.420
+AI selama proses ini.
+
+108
+00:02:43.420 --> 00:02:45.187
+Data pribadi pelanggan,
+
+109
+00:02:45.187 --> 00:02:46.955
+angka yang belum dirilis,
+
+110
+00:02:46.955 --> 00:02:47.396
+password,
+
+111
+00:02:47.396 --> 00:02:48.740
+jangan pernah.
+
+112
+00:02:48.740 --> 00:02:50.630
+Jadi dari enam tahap itu,
+
+113
+00:02:50.630 --> 00:02:52.780
+AI bantu di hampir semuanya.
+
+114
+00:02:52.780 --> 00:02:54.676
+Tapi prinsip gue tetep sama:
+
+115
+00:02:54.676 --> 00:02:56.573
+mau gue yang ngerjain atau AI,
+
+116
+00:02:56.573 --> 00:02:59.170
+hasilnya tetep tanggung jawab gue.
+
+117
+00:02:59.170 --> 00:03:00.046
+Di channel ini,
+
+118
+00:03:00.046 --> 00:03:01.098
+gue bahas tiap tahap
+
+119
+00:03:01.098 --> 00:03:02.510
+itu satu-satu.
+
+120
+00:03:02.510 --> 00:03:03.656
+Cara pake AI-nya,
+
+121
+00:03:03.656 --> 00:03:05.374
+kesalahan yang sering muncul,
+
+122
+00:03:05.374 --> 00:03:06.970
+dan cara ngeceknya.
+
+123
+00:03:06.970 --> 00:03:08.422
+Buat lo yang kerja kantoran,
+
+124
+00:03:08.422 --> 00:03:10.419
+yang baru mulai jadi data analyst,
+
+125
+00:03:10.419 --> 00:03:11.871
+atau yang tiap hari pegang
+
+126
+00:03:11.871 --> 00:03:13.320
+Excel dan laporan.
+
+127
+00:03:13.320 --> 00:03:15.027
+Subscribe channel ini buat konten
+
+128
+00:03:15.027 --> 00:03:17.247
+AI yang bisa ningkatin produktivitas
+
+129
+00:03:17.247 --> 00:03:18.320
+lo pas kerja.
+
+130
+00:03:18.320 --> 00:03:19.690
+Kalau ada pertanyaan,
+
+131
+00:03:19.690 --> 00:03:20.980
+tulis aja di komen.
+
+132
+00:03:20.980 --> 00:03:22.132
+Siapa tau bisa jadi
+
+133
+00:03:22.132 --> 00:03:23.420
+video berikutnya.
+

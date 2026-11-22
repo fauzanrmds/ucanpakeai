@@ -1,0 +1,232 @@
+"""Serve the Ucan storefront and its private, local analytics dashboard."""
+import argparse
+from contextlib import closing
+from datetime import datetime, timedelta, timezone
+from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import re
+import sqlite3
+import socket
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
+import json
+import mimetypes
+from owner import OwnerSession, SESSION_SECONDS, configure
+
+SITE = Path(__file__).resolve().parents[1]
+WIB = timezone(timedelta(hours=7))
+PAGES = {"/index.html": "Beranda"}
+FILES = {}
+for page in (SITE / "produk").glob("*.html"):
+    route = "/" + page.relative_to(SITE).as_posix()
+    PAGES[route] = re.search(r"<h1>(.*?)</h1>", page.read_text(encoding="utf8")).group(1)
+for route in PAGES:
+    FILES[route] = SITE / route[1:]
+for name in ("base.css", "studio.css", "carousel.js"):
+    FILES["/" + name] = SITE / name
+for asset in (SITE / "assets").rglob("*"):
+    if asset.is_file():
+        FILES["/" + asset.relative_to(SITE).as_posix()] = asset
+for movie in re.findall(r'src="\.\./(animasi/[^"]+\.mp4)"', (SITE / "index.html").read_text(encoding="utf8")):
+    FILES["/" + movie] = SITE.parent / movie
+
+
+def initialize(db):
+    db.parent.mkdir(exist_ok=True, parents=True)
+    with closing(sqlite3.connect(db)) as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS views (day TEXT, page TEXT, hits INTEGER NOT NULL, PRIMARY KEY(day,page))")
+        conn.commit()
+
+
+def record(db, page):
+    day = datetime.now(WIB).date().isoformat()
+    with closing(sqlite3.connect(db, timeout=10)) as conn:
+        conn.execute("INSERT INTO views VALUES (?,?,1) ON CONFLICT(day,page) DO UPDATE SET hits=hits+1", (day, page))
+        conn.commit()
+
+
+def dashboard(db, days, public_port):
+    today = datetime.now(WIB).date()
+    dates = [(today - timedelta(days=i)).isoformat() for i in reversed(range(days))]
+    timeline = dict.fromkeys(dates, 0)
+    pages_by_day = {day: [] for day in dates}
+    ranking = {}
+    with closing(sqlite3.connect(db)) as conn:
+        rows = conn.execute("SELECT day,page,hits FROM views WHERE day BETWEEN ? AND ? ORDER BY day, hits DESC, page", (dates[0], dates[-1]))
+        for day, page, hits in rows:
+            pages_by_day[day].append([PAGES.get(page, page), hits])
+            timeline[day] += hits
+            ranking[page] = ranking.get(page, 0) + hits
+    total = sum(timeline.values())
+    daily_rows = "".join(
+        f"<li data-pages='{escape(json.dumps(pages_by_day[day], ensure_ascii=False))}'><span>{day[8:]}/{day[5:7]}</span><b>{count}</b></li>"
+        for day, count in timeline.items()
+    )
+    table = "".join(f'<tr><th>{PAGES.get(page, escape(page))}</th><td>{n}</td></tr>' for page,n in sorted(ranking.items(), key=lambda r: (-r[1],r[0])))
+    if not table:
+        table = '<tr><td colspan="2">Belum ada halaman yang dibuka pada periode ini.</td></tr>'
+    periods = "".join(f'<a href="?days={n}"' + (' aria-current="page"' if n == days else '') + f'>{n} hari</a>' for n in (7,30))
+    template = (SITE / "backend/owner-dashboard.html").read_text(encoding="utf8")
+    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=sum(n for p,n in ranking.items() if p.startswith("/produk/")), bars=daily_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} Â· WIB", public_port=public_port).items():
+        template = template.replace("{{"+key+"}}", str(value))
+    return template.encode()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def do_HEAD(self):
+        self.respond(False)
+
+    def do_GET(self):
+        self.respond(True)
+
+    def admin_response(self, status, data=b"", location=None, cookie=None):
+        self.send_response(status)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        if location:
+            self.send_header("Location", location)
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def login_page(self, status=200, message=""):
+        form = (SITE / "backend/login.html").read_text(encoding="utf-8-sig")
+        notice = f'<p role="alert">{escape(message)}</p>' if message else ""
+        self.admin_response(status, form.replace("{{message}}", notice).encode())
+
+    def do_POST(self):
+        host = self.headers.get("Host")
+        port = self.server.server_port
+        if self.server.admin or host not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            self.send_error(403)
+            return
+        if self.headers.get("Origin") != f"http://{host}":
+            self.send_error(403)
+            return
+        if self.path == "/admin/logout":
+            self.server.owner.authorized(self.headers.get("Cookie", ""), logout=True)
+            self.admin_response(303, location="/admin", cookie="ucan_owner=; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=0")
+            return
+        if self.path != "/admin/login":
+            self.send_error(404)
+            return
+        length = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"[0-9]{1,4}", length) or int(length) > 4096:
+            self.send_error(400)
+            return
+        fields = parse_qs(self.rfile.read(int(length)).decode("utf8", "replace"))
+        status, token = self.server.owner.login(fields.get("password", [""])[0])
+        if token:
+            cookie = f"ucan_owner={token}; HttpOnly; SameSite=Strict; Path=/admin; Max-Age={SESSION_SECONDS}"
+            self.admin_response(303, location="/admin/dashboard", cookie=cookie)
+        else:
+            self.login_page(status, "Coba lagi dalam satu menit." if status == 429 else "Password belum cocok.")
+
+    def respond(self, body):
+        port = self.server.server_port
+        if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            self.send_error(403)
+            return
+        url = urlsplit(self.path)
+        path = url.path
+        if self.server.admin:
+            if path not in ("/", "/dashboard"):
+                self.send_error(404)
+                return
+            self.admin_response(303, location=f"http://127.0.0.1:{self.server.public_port}/admin")
+            return
+        if path in ("/admin", "/admin/", "/admin/dashboard"):
+            signed_in = self.server.owner.authorized(self.headers.get("Cookie", ""))
+            if not signed_in and path == "/admin/dashboard":
+                self.admin_response(303, location="/admin")
+            elif not signed_in:
+                self.login_page()
+            elif path != "/admin/dashboard":
+                self.admin_response(303, location="/admin/dashboard")
+            else:
+                days = 30 if parse_qs(url.query).get("days") == ["30"] else 7
+                self.admin_response(200, dashboard(self.server.db, days, port))
+            return
+        page = "/index.html" if path == "/" else path
+        file = FILES.get(page)
+        if not file or not file.is_file():
+            self.send_error(404)
+            return
+        size = file.stat().st_size
+        start, end = 0, size - 1
+        partial = self.headers.get("Range") if file.suffix == ".mp4" else None
+        if partial:
+            match = re.fullmatch(r"bytes=(\d+)-(\d*)", partial)
+            if match:
+                start = int(match[1])
+                end = min(end,int(match[2])) if match[2] else end
+            if not match or start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+        if body and page in PAGES:
+            record(self.server.db, page)
+        self.send_response(206 if partial else 200)
+        mime = "text/vtt" if file.suffix == ".vtt" else mimetypes.guess_type(file.name)[0]
+        self.send_header("Content-Type", mime or "application/octet-stream")
+        self.send_header("Content-Length", str(end-start+1))
+        if page in PAGES:
+            self.send_header("Cache-Control","no-store")
+        if file.suffix == ".mp4":
+            self.send_header("Accept-Ranges","bytes")
+        if partial:
+            self.send_header("Content-Range",f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if body:
+            try:
+                with file.open("rb") as stream:
+                    stream.seek(start)
+                    remaining = end-start+1
+                    while remaining:
+                        chunk = stream.read(min(65536,remaining))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        remaining -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+
+
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.allow_reuse_address = False
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port",type=int,default=18770)
+    parser.add_argument("--admin-port",type=int,default=18771)
+    parser.add_argument("--db",type=Path,default=SITE/"backend/data/views.sqlite3")
+    parser.add_argument("--reset-password", action="store_true")
+    args = parser.parse_args()
+    initialize(args.db)
+    credentials = configure(args.db, args.reset_password)
+    with LocalServer(("127.0.0.1",args.port),Handler) as web, LocalServer(("127.0.0.1",args.admin_port),Handler) as admin:
+        web.owner = OwnerSession(credentials)
+        web.admin, admin.admin = False, True
+        web.db = admin.db = args.db
+        admin.public_port = web.server_port
+        Thread(target=web.serve_forever,daemon=True).start()
+        print(f"Web http://127.0.0.1:{web.server_port} | Login http://127.0.0.1:{web.server_port}/admin",flush=True)
+        admin.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,34 @@
+name: ucan
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: desain-ucan/deploy/Dockerfile
+      target: app
+    environment:
+      UCAN_DOMAIN: ${UCAN_DOMAIN:?Isi UCAN_DOMAIN}
+    volumes:
+      - analytics:/data
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  edge:
+    build:
+      context: ../..
+      dockerfile: desain-ucan/deploy/Dockerfile
+      target: edge
+    environment:
+      UCAN_DOMAIN: ${UCAN_DOMAIN:?Isi UCAN_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - caddy_config:/config
+    depends_on: [app]
+    restart: unless-stopped
+volumes:
+  analytics:
+  certificates:
+  caddy_config:
