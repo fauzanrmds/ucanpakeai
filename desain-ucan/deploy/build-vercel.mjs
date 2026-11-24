@@ -1,0 +1,59 @@
+import { copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const site = path.join(root, "desain-ucan");
+const output = path.join(root, "vercel-public");
+const home = await readFile(path.join(site, "index.html"), "utf8");
+const files = new Map();
+for (const name of ["index.html", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js"]) {
+  files.set(name, path.join(site, name));
+}
+const products = [...new Set(Array.from(home.matchAll(/href="(produk\/[a-z0-9-]+\.html)"/g), m => m[1]))];
+for (const page of products) files.set(page, path.join(site, page));
+
+// Only publish images, captions and videos actually used by the public HTML.
+for (const page of ["index.html", ...products]) {
+  const html = await readFile(files.get(page), "utf8");
+  for (const [, ref] of html.matchAll(/(?:src|poster|href)="([^"]+)"/g)) {
+    const url = new URL(ref, "https://preview.invalid/" + page);
+    if (url.origin !== "https://preview.invalid") continue;
+    const name = url.pathname.slice(1);
+    if (/^assets\/(?:[\w-]+\/)*[\w-]+\.(?:png|jpg|vtt)$/.test(name)) {
+      files.set(name, path.join(site, name));
+    } else if (/^animasi\/[\w-]+\/[\w-]+\.mp4$/.test(name)) {
+      files.set(name, path.join(root, name));
+    } else if (name && !files.has(name)) {
+      throw new Error("Unexpected public link in " + page + ": " + ref);
+    }
+  }
+}
+
+await mkdir(output, { recursive: true });
+for (const entry of await readdir(output, {recursive: true, withFileTypes: true})) {
+  const name = path.relative(output, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
+  if (entry.isSymbolicLink() || (!entry.isDirectory() && !files.has(name))) {
+    throw new Error("Output contains stale or unexpected content: " + name + ". Build in a clean checkout.");
+  }
+}
+for (const [name, source] of files) {
+  if (!(await stat(source)).isFile()) throw new Error("Missing public file: " + name);
+  const dest = path.join(output, name);
+  await mkdir(path.dirname(dest), {recursive: true});
+  if (process.env.VERCEL_ENV === "production" && name.endsWith(".html")) {
+    let html = await readFile(source, "utf8");
+    const page = "/" + name;
+    if (!html.includes("</body>")) throw new Error("Missing analytics insertion point in " + page);
+    const tracking = '<script>fetch("/metrics/view?page=' + encodeURIComponent(page)
+      + '",{method:"POST",keepalive:true}).catch(()=>{});</script>';
+    if (products.includes(name)) {
+      const slug = path.basename(name, ".html");
+      html = html.replace(/(<a class="checkout" href=")https:\/\/lynk\.id\/[\w/-]+\/checkout"/g, '$1/checkout/' + slug + '"');
+    }
+    await writeFile(dest, html.replace("</body>", tracking + "</body>"));
+  } else {
+    await copyFile(source, dest);
+  }
+}
+console.log("Vercel storefront ready: " + products.length + " product pages; " + files.size + " public files.");

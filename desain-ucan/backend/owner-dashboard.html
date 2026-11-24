@@ -1,6 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard pengunjung · Ucan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fbf7ee;color:#2b3a55;font:1rem/1.5 "Segoe UI",sans-serif}main{max-width:1050px;width:92%;margin:auto;padding:32px 0}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #b8b5a8;padding-bottom:16px}a{color:#2b3a55}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:28px 0 4px}p{margin:6px 0}nav{gap:4px}nav a{padding:6px 12px;border-radius:9px;text-decoration:none;border:1px solid}nav a[aria-current]{background:#2b3a55;color:white}.stats,.reports{display:grid;gap:16px;margin-top:22px}.stats{grid-template-columns:repeat(3,1fr)}.reports{grid-template-columns:1fr 1.2fr;align-items:start}article,section{background:#fffdf8;border:1px solid #c6c2b6;border-radius:18px;padding:21px}.stats strong{display:block;font-size:2.4rem;color:#2f5d62}.stats article:first-child{border-top:5px solid #e4572e}h2{font-size:1.25rem;margin:0 0 14px}ol{padding:0;list-style:none}li{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;padding:3px 0}
+*{box-sizing:border-box}body{margin:0;background:#fbf7ee;color:#2b3a55;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:1050px;width:92%;margin:auto;padding:32px 0}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #b8b5a8;padding-bottom:16px}a{color:#2b3a55}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:28px 0 4px}p{margin:6px 0}nav{gap:4px}nav a{padding:6px 12px;border-radius:9px;text-decoration:none;border:1px solid}nav a[aria-current]{background:#2b3a55;color:white}.stats,.reports{display:grid;gap:16px;margin-top:22px}.stats{grid-template-columns:repeat(3,1fr)}.reports{grid-template-columns:1fr 1.2fr;align-items:start}article,section{background:#fffdf8;border:1px solid #c6c2b6;border-radius:18px;padding:21px}.stats strong{display:block;font-size:2.4rem;color:#2f5d62}.stats article:first-child{border-top:5px solid #e4572e}h2{font-size:1.25rem;margin:0 0 14px}ol{padding:0;list-style:none}li{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;padding:3px 0}
 .daily-data li { display:flex; justify-content:space-between; border-bottom:1px solid #e6e1d5; }
 .daily-data meter { display:none; }
 .daily-data summary { cursor:pointer; margin-top:12px; }
@@ -9,11 +9,26 @@
 #day-report ul { margin:6px 0 0; padding:0; }
 #day-report li { display:flex; justify-content:space-between; gap:1rem; }
 #trend .target { cursor:crosshair; }
-#trend text { font:14px "Segoe UI",sans-serif; fill:#525862; }
+#trend text { font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; fill:#525862; }
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 0;border-bottom:1px solid #e6e1d5}td:last-child{text-align:right}p.note{color:#525862;margin-top:18px}@media(max-width:680px){.reports{grid-template-columns:1fr}.stats{gap:6px}.stats article{padding:10px;font-size:.875rem}.stats strong{font-size:1.7rem}}
+button { font:inherit; cursor:pointer; }
+header button, header a, nav a, .daily-data summary { min-height:44px; display:inline-flex; align-items:center; }
+header button { padding:6px 14px; border:1px solid currentColor; border-radius:9px; background:transparent; color:inherit; }
+section { min-width:0; }
+@media(max-width:520px) {
+  main { padding:20px 0; }
+  section { padding:14px; }
+  .stats { grid-template-columns:1fr 1fr; }
+  .stats article:first-child { grid-column:1 / -1; }
+  th,td { overflow-wrap:anywhere; }
+  #trend text { font-size:17px; }
+}
 </style></head><body><main><header><b>Ucan Pake AI / Dashboard pemilik</b><a href="/">Buka website</a><form action="/admin/logout" method="post"><button>Keluar</button></form></header><h1>Kunjungan website</h1><div class="line"><p>{{period}}</p><nav aria-label="Periode laporan">{{periods}}</nav></div>
 <div class="stats"><article>Tampilan halaman<strong>{{total}}</strong></article><article>Tampilan hari ini<strong>{{today}}</strong></article><article>Tampilan produk<strong>{{products}}</strong></article></div>
 <div class="reports"><section><h2>Tren harian</h2><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section><section><h2>Halaman paling sering dibuka</h2><table><thead><tr><th>Halaman</th><td>Tampilan</td></tr></thead><tbody>{{table}}</tbody></table></section></div>
+<section style="margin-top:22px"><h2>Minat beli per produk</h2>
+<p>Jumlah tampilan dan klik menuju Lynk.id selama periode yang dipilih. Pembayaran berhasil bisa lo cek di Lynk.id.</p>
+<table><thead><tr><th>Produk</th><th>Tampilan</th><th>Klik checkout</th></tr></thead><tbody>{{product_rows}}</tbody></table></section>
 <p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard untuk memperbarui laporan.</p></main><script>
 const rows = [...document.querySelectorAll(".daily-data li")];
 const days = rows.map(row => ({

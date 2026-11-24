@@ -1,0 +1,7 @@
+/vercel-public/
+/.vercel/
+.env
+.env.*
+!.env.example
+.vercel
+.env*

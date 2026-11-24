@@ -9,7 +9,7 @@ import sqlite3
 from urllib.parse import parse_qs
 
 from owner import OwnerSession, SESSION_SECONDS, configure
-from server import PAGES, SITE, dashboard, initialize, record
+from server import CHECKOUTS, PAGES, SITE, checkout_target, dashboard, initialize, public_html, record
 
 
 def create_app(db, host):
@@ -23,7 +23,11 @@ def create_app(db, host):
             credentials = None
     if not credentials:
         raise RuntimeError("Buat admin dulu dengan perintah init-admin.")
-    owner = OwnerSession(credentials)
+    return make_app(host, OwnerSession(credentials), lambda days: dashboard(db, days, None),
+                    lambda page: record(db, page), lambda path, count: checkout_target(db, path, count))
+
+
+def make_app(host, owner, report, record_view, checkout):
     login = (SITE / "backend/login.html").read_text(encoding="utf-8-sig")
     cookie_settings = "; Path=/admin; HttpOnly; Secure; SameSite=Strict"
 
@@ -78,13 +82,15 @@ def create_app(db, host):
             if path != "/admin/dashboard":
                 return redirect("/admin/dashboard")
             days = 30 if parse_qs(env.get("QUERY_STRING","")).get("days") == ["30"] else 7
-            return reply(200, dashboard(db, days, None))
+            return reply(200, report(days))
+        if path in CHECKOUTS:
+            return redirect(checkout(path, method == "GET"))
         page = "/index.html" if path == "/" else path
         if page not in PAGES:
             return reply(404)
-        data = (SITE / page[1:]).read_bytes()
+        data = public_html(page)
         if method == "GET":
-            record(db, page)
+            record_view(page)
         return reply(200, data)
     return application
 

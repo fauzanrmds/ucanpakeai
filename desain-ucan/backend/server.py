@@ -18,12 +18,16 @@ SITE = Path(__file__).resolve().parents[1]
 WIB = timezone(timedelta(hours=7))
 PAGES = {"/index.html": "Beranda"}
 FILES = {}
+CHECKOUTS = {}
 for page in (SITE / "produk").glob("*.html"):
     route = "/" + page.relative_to(SITE).as_posix()
     PAGES[route] = re.search(r"<h1>(.*?)</h1>", page.read_text(encoding="utf8")).group(1)
+    link = re.search(r'<a class="checkout" href="(https://lynk\.id/[A-Za-z0-9_/-]+/checkout)"', page.read_text(encoding="utf8"))
+    if link:
+        CHECKOUTS["/checkout/" + page.stem] = (route, link[1])
 for route in PAGES:
     FILES[route] = SITE / route[1:]
-for name in ("base.css", "studio.css", "carousel.js"):
+for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js"):
     FILES["/" + name] = SITE / name
 for asset in (SITE / "assets").rglob("*"):
     if asset.is_file():
@@ -36,7 +40,32 @@ def initialize(db):
     db.parent.mkdir(exist_ok=True, parents=True)
     with closing(sqlite3.connect(db)) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS views (day TEXT, page TEXT, hits INTEGER NOT NULL, PRIMARY KEY(day,page))")
+        conn.execute("CREATE TABLE IF NOT EXISTS checkout_clicks (day TEXT, page TEXT, hits INTEGER NOT NULL, PRIMARY KEY(day,page))")
         conn.commit()
+
+
+def public_html(page):
+    content = FILES[page].read_bytes()
+    route = "/checkout/" + Path(page).stem
+    if route in CHECKOUTS:
+        _, destination = CHECKOUTS[route]
+        content = content.replace(f'href="{destination}"'.encode(), f'href="{route}"'.encode())
+    return content
+
+
+def checkout_target(db, route, count):
+    page, destination = CHECKOUTS[route]
+    if count:
+        day = datetime.now(WIB).date().isoformat()
+        try:
+            with closing(sqlite3.connect(db, timeout=1)) as conn:
+                conn.execute("INSERT INTO checkout_clicks VALUES (?,?,1) ON CONFLICT(day,page) DO UPDATE SET hits=hits+1", (day,page))
+                conn.commit()
+        except sqlite3.Error:
+            # A failed analytics write must not interrupt the checkout.
+            import logging
+            logging.exception("Checkout analytics write failed")
+    return destination
 
 
 def record(db, page):
@@ -46,18 +75,32 @@ def record(db, page):
         conn.commit()
 
 
-def dashboard(db, days, public_port):
+def report_dates(days):
     today = datetime.now(WIB).date()
-    dates = [(today - timedelta(days=i)).isoformat() for i in reversed(range(days))]
+    return [(today - timedelta(days=i)).isoformat() for i in reversed(range(days))]
+
+
+def dashboard(db, days, public_port):
+    dates = report_dates(days)
+    with closing(sqlite3.connect(db)) as conn:
+        rows = conn.execute("SELECT day,page,hits FROM views WHERE day BETWEEN ? AND ? ORDER BY day, hits DESC, page", (dates[0], dates[-1])).fetchall()
+        clicks = dict(conn.execute("SELECT page,SUM(hits) FROM checkout_clicks WHERE day BETWEEN ? AND ? GROUP BY page", (dates[0],dates[-1])))
+    return render_dashboard(dates, rows, clicks, public_port)
+
+
+def render_dashboard(dates, rows, clicks, public_port=None):
+    days = len(dates)
     timeline = dict.fromkeys(dates, 0)
     pages_by_day = {day: [] for day in dates}
     ranking = {}
-    with closing(sqlite3.connect(db)) as conn:
-        rows = conn.execute("SELECT day,page,hits FROM views WHERE day BETWEEN ? AND ? ORDER BY day, hits DESC, page", (dates[0], dates[-1]))
-        for day, page, hits in rows:
-            pages_by_day[day].append([PAGES.get(page, page), hits])
-            timeline[day] += hits
-            ranking[page] = ranking.get(page, 0) + hits
+    for day, page, hits in rows:
+        pages_by_day[day].append([PAGES.get(page, page), hits])
+        timeline[day] += hits
+        ranking[page] = ranking.get(page, 0) + hits
+    product_rows = "".join(
+        f"<tr><th>{PAGES[page]}</th><td>{ranking.get(page,0)}</td><td>{clicks.get(page,0)}</td></tr>"
+        for page, _ in sorted(CHECKOUTS.values(), key=lambda item: (-clicks.get(item[0],0), -ranking.get(item[0],0), item[0]))
+    )
     total = sum(timeline.values())
     daily_rows = "".join(
         f"<li data-pages='{escape(json.dumps(pages_by_day[day], ensure_ascii=False))}'><span>{day[8:]}/{day[5:7]}</span><b>{count}</b></li>"
@@ -68,7 +111,7 @@ def dashboard(db, days, public_port):
         table = '<tr><td colspan="2">Belum ada halaman yang dibuka pada periode ini.</td></tr>'
     periods = "".join(f'<a href="?days={n}"' + (' aria-current="page"' if n == days else '') + f'>{n} hari</a>' for n in (7,30))
     template = (SITE / "backend/owner-dashboard.html").read_text(encoding="utf8")
-    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=sum(n for p,n in ranking.items() if p.startswith("/produk/")), bars=daily_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} Â· WIB", public_port=public_port).items():
+    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=sum(n for p,n in ranking.items() if p.startswith("/produk/")), bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} Â· WIB", public_port=public_port).items():
         template = template.replace("{{"+key+"}}", str(value))
     return template.encode()
 
@@ -156,6 +199,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.admin_response(200, dashboard(self.server.db, days, port))
             return
         page = "/index.html" if path == "/" else path
+        if path in CHECKOUTS:
+            self.admin_response(303, location=checkout_target(self.server.db, path, body))
+            return
+        if page in PAGES:
+            if body:
+                record(self.server.db, page)
+            self.admin_response(200, public_html(page))
+            return
         file = FILES.get(page)
         if not file or not file.is_file():
             self.send_error(404)
@@ -173,14 +224,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Range", f"bytes */{size}")
                 self.end_headers()
                 return
-        if body and page in PAGES:
-            record(self.server.db, page)
         self.send_response(206 if partial else 200)
         mime = "text/vtt" if file.suffix == ".vtt" else mimetypes.guess_type(file.name)[0]
         self.send_header("Content-Type", mime or "application/octet-stream")
         self.send_header("Content-Length", str(end-start+1))
-        if page in PAGES:
-            self.send_header("Cache-Control","no-store")
         if file.suffix == ".mp4":
             self.send_header("Accept-Ranges","bytes")
         if partial:

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node desain-ucan/deploy/build-vercel.mjs",
+  "outputDirectory": "vercel-public",
+  "functions": {
+    "api/site.py": { "regions": ["sin1"], "excludeFiles": "{animasi/**,vercel-public/**,desain-ucan/assets/**,desain-ucan/backend/data/**}" }
+  },
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.ucanpakeai.com" }], "destination": "https://ucanpakeai.com/:path*", "permanent": true },
+    { "source": "/prompt", "destination": "/#prompt", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/admin", "destination": "/api/site?route=/admin" },
+    { "source": "/admin/:action", "destination": "/api/site?route=/admin/:action" },
+    { "source": "/checkout/:product", "destination": "/api/site?route=/checkout/:product" },
+    { "source": "/metrics/view", "destination": "/api/site?route=/metrics/view" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ]}
+  ]
+}

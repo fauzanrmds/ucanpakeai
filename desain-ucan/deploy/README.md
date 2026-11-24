@@ -26,3 +26,24 @@ Caddy menangani domain dan sertifikat. Hanya Caddy yang menerbitkan port ke host
 - **Ganti password:** jalankan `docker compose stop app`, `docker compose run --rm app reset-password`, lalu `docker compose up -d app`.
 - **Backup:** simpan snapshot volume atau backup SQLite yang konsisten ke penyimpanan privat terpisah. Backup juga memuat hash password. Pertahankan nama proyek Compose dan volume saat update; perintah `docker compose down -v` menghapus volume termasuk database.
 - **Sebelum menerima pembayaran:** cocokkan harga dan tautan produk dengan Lynk.id lalu uji satu transaksi sampai file dapat dibuka pembeli.
+## Storefront dan admin di Vercel
+
+Storefront diterbitkan dari `vercel-public`. Function Python `api/site.py` melayani login dan laporan di `/admin`, jumlah tampilan halaman, dan pengalihan checkout. Sertakan modul backend `production.py`, `server.py`, `owner.py`, serta template `login.html` dan `owner-dashboard.html` sebagai sumber privat function. Simpan database laptop dan e-book berbayar di luar paket deploy.
+
+Coba build dari root repository:
+
+```sh
+node desain-ucan/deploy/build-vercel.mjs
+```
+
+Untuk project yang sudah memiliki deployment pertama, jalankan dari root yang sama:
+
+```sh
+npx vercel login
+npx vercel link
+npx vercel deploy --environment preview
+```
+
+Pada environment Production, sambungkan database Upstash for Redis dengan `KV_REST_API_URL` dan `KV_REST_API_TOKEN`. Simpan verifier admin sebagai variabel sensitif `UCAN_ADMIN_VERIFIER` dalam format `saltHex.verifierHex` dari konfigurasi scrypt di `owner.py`. Saat mengganti password, perbarui verifier, hapus sesi `ucan:session` di Redis, lalu redeploy Production. Host admin yang diizinkan adalah `ucanpakeai.com` dan `ucanpakeai.vercel.app`.
+
+Pada production, browser mengirim satu event saat beranda atau halaman produk dimuat. Route checkout mencatat klik dan mengarahkan pembeli ke Lynk.id. Redis menyimpan agregat per hari WIB. Preview menggunakan tautan Lynk.id langsung.

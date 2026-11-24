@@ -64,6 +64,29 @@ class ProductionFlow(unittest.TestCase):
         with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("SELECT SUM(hits) FROM views").fetchone()[0],2)
 
+    def test_checkout_counts_by_product_and_period(self):
+        from datetime import datetime, timedelta
+        from server import CHECKOUTS, WIB
+        self.assertEqual(len(CHECKOUTS), 7)
+        for route, (page, destination) in CHECKOUTS.items():
+            self.assertIn(f'href="{route}"'.encode(), self.request(page)["body"])
+            self.assertEqual(self.request(route, "HEAD")["headers"]["Location"], destination)
+        route = "/checkout/ebook-02"
+        page, destination = CHECKOUTS[route]
+        result = self.request(route)
+        self.assertEqual((result["code"],result["headers"]["Location"]), (303,destination))
+        self.assertEqual(self.request("/checkout/template-excel")["code"],404)
+        with closing(sqlite3.connect(self.db)) as conn:
+            self.assertEqual(conn.execute("SELECT page,hits FROM checkout_clicks").fetchall(),[(page,1)])
+            day = (datetime.now(WIB).date()-timedelta(days=10)).isoformat()
+            conn.execute("INSERT INTO checkout_clicks VALUES (?,?,?)",(day,page,2))
+            conn.commit()
+        auth = self.request("/admin/login","POST",dict(password=self.password))
+        cookie = auth["headers"]["Set-Cookie"].split(";")[0]
+        for period, count in [(7,1),(30,3)]:
+            rows = self.request("/admin/dashboard",QUERY_STRING=f"days={period}",HTTP_COOKIE=cookie)["body"]
+            self.assertIn(f"<th>SQL Untuk Data Analyst</th><td>1</td><td>{count}</td>".encode(),rows)
+
     def test_host_private_paths_and_rate_limit(self):
         self.assertEqual(self.request("/",HTTP_HOST="other.test")["code"],400)
         for path in ("/data/views.sqlite3","/backend/server.py","/backend/data/views.sqlite3","/backend/owner-dashboard.html","/produk/../backend/owner.py"):
