@@ -123,6 +123,34 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
 .desk-note small { display:block; margin-top:16px; color: var(--teal); }
 .desk-note h2 { margin: 8px 0 14px; font-size: clamp(1.5rem,2.6vw,2.4rem); }
 .desk-note p { font-size: 1rem; }
+
+/* Meja kerja: catatan di kanan atas, grafik di kanan bawah. Grafik kertas 2D tampil dulu,
+   lalu diganti versi 3D (hero-3d.js) kalau perangkatnya kuat. */
+.workbench {
+  --stage-x: .70; --stage-y: .78; --stage-zoom: .72;
+  min-height: 500px; align-items: flex-start; padding-block: 26px;
+}
+.workbench .character { width: 44%; }
+.workbench .desk-note { width: 58%; }
+.workbench .desk-note h2 { font-size: clamp(1.3rem,2vw,1.6rem); }
+.workbench .desk-note p { font-size: .9rem; line-height: 1.5; }
+.desk-chart {
+  position: absolute; z-index: -1; right: 9%; bottom: 9%; width: 36%; height: 27%;
+  display: flex; align-items: flex-end; gap: 9%; padding: 0 6% 6px;
+  border-bottom: 3px solid var(--ink); transition: opacity .6s ease;
+}
+.desk-chart i { flex: 1; height: 44%; background: #a9c9b8; border: 1.5px solid var(--ink); border-bottom: 0; box-shadow: 4px 4px #aebfb3; }
+.desk-chart i:nth-child(2) { height: 67%; background: #6f9c88; }
+.desk-chart i:nth-child(3) { height: 54%; background: #3f6f6a; }
+.desk-chart i:nth-child(4) { height: 100%; background: var(--orange); }
+.desk-3d {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  opacity: 0; transition: opacity .8s ease; pointer-events: none;
+}
+.workbench.is-3d .desk-3d { opacity: 1; }
+.workbench.is-3d .desk-chart { opacity: 0; visibility: hidden; }
+.workbench.is-3d .desk-note { transform: translate3d(calc(var(--mx, 0) * -7px), calc(var(--my, 0) * -4px), 0) rotate(2deg); }
+.workbench.is-3d .character { transform: translate3d(calc(var(--mx, 0) * 5px), calc(var(--my, 0) * 3px), 0) rotate(-6deg); }
 .watch-first {
   display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8%;
   padding: clamp(24px,4vw,54px); border-radius: 28px; background: var(--ink); color: var(--paper); margin-bottom: 38px;
@@ -160,6 +188,11 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
 @media (max-width: 420px) {
   .workbench { min-height: 265px; padding-right: 12px; }
   .desk-note { width: 72%; }
+}
+@media (max-width: 520px) {
+  .workbench { --stage-y: .77; --stage-zoom: .85; min-height: 480px; }
+  .workbench .desk-note { width: 88%; }
+  .workbench .character { width: 46%; }
 }
 
 .products { grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); }

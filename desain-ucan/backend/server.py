@@ -16,7 +16,7 @@ from owner import OwnerSession, SESSION_SECONDS, configure
 
 SITE = Path(__file__).resolve().parents[1]
 WIB = timezone(timedelta(hours=7))
-PAGES = {"/index.html": "Beranda"}
+PAGES = {"/index.html": "Beranda", "/coba-sql.html": "Latihan SQL"}
 FILES = {}
 CHECKOUTS = {}
 for page in (SITE / "produk").glob("*.html"):
@@ -29,6 +29,8 @@ for route in PAGES:
     FILES[route] = SITE / route[1:]
 for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js"):
     FILES["/" + name] = SITE / name
+for name in ("editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"):
+    FILES["/sql/" + name] = SITE / "sql" / name
 for asset in (SITE / "assets").rglob("*"):
     if asset.is_file():
         FILES["/" + asset.relative_to(SITE).as_posix()] = asset

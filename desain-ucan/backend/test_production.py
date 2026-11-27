@@ -75,6 +75,9 @@ class ProductionFlow(unittest.TestCase):
         page, destination = CHECKOUTS[route]
         result = self.request(route)
         self.assertEqual((result["code"],result["headers"]["Location"]), (303,destination))
+        for agent in ("WhatsApp/2.23.20.0", "facebookexternalhit/1.1", "TelegramBot (like TwitterBot)", "Twitterbot/1.0"):
+            self.assertEqual(self.request(route, HTTP_USER_AGENT=agent)["headers"]["Location"], destination)
+        self.assertEqual(self.request(route, HTTP_SEC_PURPOSE="prefetch")["headers"]["Location"], destination)
         self.assertEqual(self.request("/checkout/template-excel")["code"],404)
         with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("SELECT page,hits FROM checkout_clicks").fetchall(),[(page,1)])

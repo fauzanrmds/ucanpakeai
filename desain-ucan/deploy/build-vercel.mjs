@@ -7,15 +7,25 @@ const site = path.join(root, "desain-ucan");
 const output = path.join(root, "vercel-public");
 const home = await readFile(path.join(site, "index.html"), "utf8");
 const files = new Map();
-for (const name of ["index.html", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js"]) {
+for (const name of ["editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"]) {
+  files.set("sql/" + name, path.join(site, "sql", name));
+}
+for (const name of ["index.html", "coba-sql.html", "panduan-data-analyst.html", "robots.txt", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js",
+  "hero-3d.js", "hero-3d-scene.js", "vendor/three-desk.min.js", "vendor/three-LICENSE"]) {
   files.set(name, path.join(site, name));
 }
 const products = [...new Set(Array.from(home.matchAll(/href="(produk\/[a-z0-9-]+\.html)"/g), m => m[1]))];
 for (const page of products) files.set(page, path.join(site, page));
 
 // Only publish images, captions and videos actually used by the public HTML.
-for (const page of ["index.html", ...products]) {
+const publicPages = [...files.keys()].filter(name => name.endsWith(".html"));
+const canonicalUrls = [];
+for (const page of publicPages) {
   const html = await readFile(files.get(page), "utf8");
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const expected = "https://ucanpakeai.com/" + (page === "index.html" ? "" : page);
+  if (canonical !== expected) throw new Error("Incorrect canonical URL in " + page);
+  canonicalUrls.push(canonical);
   for (const [, ref] of html.matchAll(/(?:src|poster|href)="([^"]+)"/g)) {
     const url = new URL(ref, "https://preview.invalid/" + page);
     if (url.origin !== "https://preview.invalid") continue;
@@ -33,7 +43,7 @@ for (const page of ["index.html", ...products]) {
 await mkdir(output, { recursive: true });
 for (const entry of await readdir(output, {recursive: true, withFileTypes: true})) {
   const name = path.relative(output, path.join(entry.parentPath, entry.name)).split(path.sep).join("/");
-  if (entry.isSymbolicLink() || (!entry.isDirectory() && !files.has(name))) {
+  if (entry.isSymbolicLink() || (!entry.isDirectory() && !files.has(name) && name !== "sitemap.xml")) {
     throw new Error("Output contains stale or unexpected content: " + name + ". Build in a clean checkout.");
   }
 }
@@ -56,4 +66,7 @@ for (const [name, source] of files) {
     await copyFile(source, dest);
   }
 }
-console.log("Vercel storefront ready: " + products.length + " product pages; " + files.size + " public files.");
+const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...canonicalUrls.map(url => '  <url><loc>' + url + '</loc></url>'), '</urlset>', ''].join("\n");
+await writeFile(path.join(output, "sitemap.xml"), sitemap);
+console.log("Vercel storefront ready: " + publicPages.length + " pages in sitemap.");

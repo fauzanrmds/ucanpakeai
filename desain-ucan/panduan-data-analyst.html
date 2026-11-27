@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tutorial Data Analyst untuk Pemula: dari Nol sampai Portofolio | Ucan Pake AI</title>
+  <meta name="description" content="Mau jadi data analyst? Mulai dari latihan Excel dan SQL gratis, susun portofolio pertama, lalu coba pakai AI untuk membantu analisis data dan mengecek hasilnya.">
+  <link rel="canonical" href="https://ucanpakeai.com/panduan-data-analyst.html">
+  <link rel="icon" href="assets/favicon-round.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="studio.css">
+  <style>
+    main {max-width:46rem;padding:3rem 0}
+    h1 {font-size:clamp(2.5rem,6vw,4rem)}
+    h2 {font-size:clamp(1.55rem,4vw,2rem);margin-bottom:.75rem}
+    section {padding:1.7rem 0;border-top:1px solid #bac2b8}
+    article > p, section p + p {margin:.85rem 0}
+    pre {overflow:auto;background:#e6ede1;padding:1rem;border-radius:.5rem}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"Tutorial data analyst untuk pemula","inLanguage":"id","url":"https://ucanpakeai.com/panduan-data-analyst.html","author":{"@type":"Person","name":"Ucan","url":"https://ucanpakeai.com/#ucan"}}
+  </script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+  <nav aria-label="Navigasi utama">
+    <a href="/">Beranda</a>
+    <a href="/#video">Video</a>
+    <a href="/#rak">Rak digital</a>
+    <a href="/#ucan">Tentang</a>
+  </nav>
+</header>
+<main><article>
+  <small>Catatan kerja · <a href="/#ucan">Ucan</a></small>
+  <h1>Tutorial data analyst untuk pemula</h1>
+  <p>Kerjaan data analyst sering mulai dari pertanyaan sederhana. Misalnya, cabang kedai mana yang omzetnya paling tinggi? Di tutorial ini lo bisa ngolah tujuh transaksi, ngecek hasilnya, lalu nulis kesimpulan yang bisa dipakai tim.</p>
+  <section id="mulai"><h2>Belajar data analyst mulai dari mana?</h2>
+    <p>Ambil satu tabel transaksi kecil dan jawab satu pertanyaan bisnis. Untuk omzet per cabang, kenali dulu arti satu baris, hitung jumlah barang kali harga satuan, lalu jumlahkan per cabang. Kerjain di Excel dulu supaya tiap angka kelihatan, terus ulangi di SQL. Bandingkan kedua hasilnya.</p>
+    <p><a href="/#roadmap">Lihat roadmap belajar 12 minggu</a>.</p>
+  </section>
+  <section id="karier"><h2>Gimana cara jadi data analyst dari nol?</h2>
+    <p>Mulai dari proyek yang bisa lo jelasin saat interview. Untuk proyek pertama, simpan tabel transaksi, query yang lo pakai, satu grafik perbandingan cabang, dan kesimpulan singkat. Orang yang baca portofolio lo harus bisa ngikutin cara lo sampai ke kesimpulan itu.</p>
+    <p>Di contoh Kopi Senja, Bandung dan Jakarta sama-sama menghasilkan Rp108.000. Kalau lo cuma menulis “Bandung paling laris”, pembaca bakal melewatkan Jakarta. Tulis ukuran yang lo bandingkan, sebutkan hasil seri itu, dan jelaskan bahwa datanya cuma tujuh transaksi contoh. <a href="/#roadmap">Ikuti urutan belajar dari spreadsheet sampai persiapan interview</a>.</p>
+  </section>
+  <section id="pakai-ai"><h2>Gimana data analyst pakai AI buat analisis data?</h2>
+    <p>Mulai dengan ngasih AI pertanyaan bisnis dan nama kolom. Untuk latihan ini, coba prompt berikut.</p>
+    <blockquote>Gue punya tabel transaksi dengan kolom cabang, qty, dan harga satuan. Tulis query SQLite untuk menghitung omzet per cabang. Nama cabang kadang beda huruf besar atau kecil. Jelasin cara ngecek apakah grand total tetap sama.</blockquote>
+    <p>Salin query hasilnya ke <a href="coba-sql.html">editor SQL gratis</a>. Jumlahkan omzet semua cabang dan bandingkan dengan Rp310.000 dari tabel asal. Baru setelah angkanya cocok, minta AI bantu merangkum hasilnya untuk tim. <a href="/#prompt">Coba prompt untuk pekerjaan data lainnya</a>.</p>
+  </section>
+  <section id="sql"><h2>Kenapa Bandung muncul dua kali di hasil GROUP BY?</h2>
+    <p>Di tujuh transaksi contoh Kopi Senja, nama cabang ditulis “Bandung” dan “bandung”. SQLite di latihan ini memisahkan kedua ejaan, jadi omzetnya terpecah jadi Rp72.000 dan Rp36.000. Samakan kapitalisasinya sebelum menjumlahkan omzet.</p>
+    <pre><code>SELECT UPPER(TRIM(cabang)) AS nama_cabang,
+       SUM(qty * harga) AS omzet
+FROM transaksi
+GROUP BY UPPER(TRIM(cabang));</code></pre>
+    <p>Hasil untuk BANDUNG adalah Rp108.000. <a href="coba-sql.html">Jalankan query pada tabel asli di latihan Kopi Senja</a>.</p>
+  </section>
+  <section id="join"><h2>Kenapa omzet naik setelah JOIN?</h2>
+    <p>Kalau satu transaksi cocok dengan dua baris di tabel referensi, nilai transaksi itu ikut terjumlah dua kali. Misalnya transaksi Rp44.000 ketemu dua baris referensi cabang, kontribusinya menjadi Rp88.000. Bandingkan jumlah baris dan omzet sebelum dan sesudah JOIN, lalu telusuri ID transaksi yang muncul berulang. Pastikan tabel referensi punya satu baris yang tepat untuk tiap kunci yang dipakai.</p>
+    <p><a href="produk/ebook-02.html">Lihat materi SQL tentang selisih omzet</a>.</p>
+  </section>
+  <section id="excel"><h2>Gimana cara cek total PivotTable di Excel?</h2>
+    <p>Tambahkan kolom omzet dari jumlah barang kali harga satuan. Di PivotTable, taruh cabang di Rows dan omzet di Values dengan agregasi Sum. Untuk tujuh baris Kopi Senja, grand total harus Rp310.000. Kalau total cocok tapi Bandung masih terpisah di laporan lain, cek juga spasi dan ejaan nama cabangnya.</p>
+    <p><a href="produk/ebook-03.html">Intip latihan rekonsiliasi laporan Excel</a>.</p>
+  </section>
+  <section id="ai"><h2>Gimana cara ngecek query SQL buatan AI?</h2>
+    <p>Pilih satu cabang dan hitung manual dari data mentah. Untuk Bandung, dua kopi seharga Rp22.000, satu matcha Rp28.000, dan dua croissant seharga Rp18.000 menghasilkan Rp108.000. Kalau hasil query beda, periksa filter tanggal, penulisan cabang, lalu jumlah baris setelah JOIN.</p>
+    <p><a href="/#prompt">Buka kumpulan prompt kerja data Ucan</a>.</p>
+  </section>
+</article></main>
+</body></html>

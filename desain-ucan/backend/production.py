@@ -12,6 +12,18 @@ from owner import OwnerSession, SESSION_SECONDS, configure
 from server import CHECKOUTS, PAGES, SITE, checkout_target, dashboard, initialize, public_html, record
 
 
+LINK_PREVIEW = re.compile(
+    r"whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|slackbot|"
+    r"discordbot|linkedinbot|skypeuripreview|bytespider|googlebot|bingbot|"
+    r"bot|crawler|spider|preview", re.I)
+
+
+def is_link_preview(env):
+    """Aplikasi chat/sosmed yang cuma ngintip link buat bikin pratinjau, bukan orang beneran."""
+    purpose = (env.get("HTTP_SEC_PURPOSE", "") + env.get("HTTP_PURPOSE", "")).lower()
+    return "prefetch" in purpose or bool(LINK_PREVIEW.search(env.get("HTTP_USER_AGENT", "")))
+
+
 def create_app(db, host):
     if not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", host):
         raise ValueError("Isi UCAN_DOMAIN dengan nama domain tanpa skema atau path.")
@@ -84,7 +96,7 @@ def make_app(host, owner, report, record_view, checkout):
             days = 30 if parse_qs(env.get("QUERY_STRING","")).get("days") == ["30"] else 7
             return reply(200, report(days))
         if path in CHECKOUTS:
-            return redirect(checkout(path, method == "GET"))
+            return redirect(checkout(path, method == "GET" and not is_link_preview(env)))
         page = "/index.html" if path == "/" else path
         if page not in PAGES:
             return reply(404)

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout/
+Disallow: /metrics/
+
+Sitemap: https://ucanpakeai.com/sitemap.xml

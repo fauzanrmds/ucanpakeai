@@ -6,6 +6,11 @@
 !desain-ucan/carousel.js
 !desain-ucan/prompt-copy.js
 !desain-ucan/checkout-bar.js
+!desain-ucan/hero-3d.js
+!desain-ucan/hero-3d-scene.js
+!desain-ucan/vendor/
+!desain-ucan/vendor/three-desk.min.js
+!desain-ucan/vendor/three-LICENSE
 !desain-ucan/produk/
 !desain-ucan/produk/*.html
 !desain-ucan/assets/

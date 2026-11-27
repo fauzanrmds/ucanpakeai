@@ -11,7 +11,8 @@ CMD ["serve"]
 
 FROM caddy:2-alpine AS edge
 COPY desain-ucan/deploy/Caddyfile /etc/caddy/Caddyfile
-COPY desain-ucan/base.css desain-ucan/studio.css desain-ucan/carousel.js desain-ucan/checkout-bar.js desain-ucan/prompt-copy.js /srv/
+COPY desain-ucan/base.css desain-ucan/studio.css desain-ucan/carousel.js desain-ucan/checkout-bar.js desain-ucan/prompt-copy.js desain-ucan/hero-3d.js desain-ucan/hero-3d-scene.js /srv/
+COPY desain-ucan/vendor/three-desk.min.js desain-ucan/vendor/three-LICENSE /srv/vendor/
 COPY desain-ucan/assets/ /srv/assets/
 COPY animasi/yt01/yt01_preview_720p.mp4 /srv/animasi/yt01/yt01_preview_720p.mp4
 COPY animasi/ep01/ep01.mp4 /srv/animasi/ep01/ep01.mp4

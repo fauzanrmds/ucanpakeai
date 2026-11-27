@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coba SQL gratis · Kopi Senja | Ucan Pake AI</title>
+<meta name="description" content="Coba SQL langsung di browser. Pakai tujuh transaksi Kopi Senja buat ngitung omzet dan menemukan cabang yang tercatat dua kali.">
+<link rel="canonical" href="https://ucanpakeai.com/coba-sql.html">
+<link rel="icon" href="assets/favicon-round.png">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="sql/editor.css">
+<script defer src="sql/editor.js?v=2"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+  <nav aria-label="Navigasi utama">
+    <a href="/">Beranda</a>
+    <a href="/#video">Video</a>
+    <a href="/#rak">Rak digital</a>
+    <a href="/#ucan">Tentang</a>
+  </nav>
+</header>
+<main class="sql-lab">
+  <small>Latihan SQL · Kopi Senja</small>
+  <h1>Satu cabang Bandung. Kok muncul dua?</h1>
+  <p>Lihat cara nama cabang ditulis di tabel, lalu jalankan query untuk menghitung omzet tiap cabang.</p>
+  <figure class="source-data">
+    <figcaption id="source-title">Tabel <code>transaksi</code> <small>7 transaksi contoh · harga dalam rupiah</small></figcaption>
+    <div class="scroll-data" role="region" aria-labelledby="source-title" tabindex="0">
+      <table id="transactions" aria-labelledby="source-title"><thead><tr><th scope="col">id</th><th scope="col">tanggal</th><th scope="col">cabang</th><th scope="col">produk</th><th scope="col">kategori</th><th scope="col">qty</th><th scope="col">harga</th></tr></thead><tbody>
+        <tr><td>1</td><td>2026-01-03</td><td>Bandung</td><td>Kopi Susu Aren</td><td>Kopi</td><td>2</td><td>22000</td></tr>
+        <tr><td>2</td><td>2026-01-03</td><td>Jakarta</td><td>Americano</td><td>Kopi</td><td>1</td><td>20000</td></tr>
+        <tr><td>3</td><td>2026-01-04</td><td>Surabaya</td><td>Croissant</td><td>Makanan</td><td>3</td><td>18000</td></tr>
+        <tr><td>4</td><td>2026-01-05</td><td>Bandung</td><td>Matcha Latte</td><td>Non-Kopi</td><td>1</td><td>28000</td></tr>
+        <tr><td>5</td><td>2026-01-05</td><td>Jakarta</td><td>Kopi Susu Aren</td><td>Kopi</td><td>4</td><td>22000</td></tr>
+        <tr><td>6</td><td>2026-01-06</td><td>bandung</td><td>Croissant</td><td>Makanan</td><td>2</td><td>18000</td></tr>
+        <tr><td>7</td><td>2026-01-07</td><td>Surabaya</td><td>Americano</td><td>Kopi</td><td>2</td><td>20000</td></tr>
+      </tbody></table>
+    </div>
+  </figure>
+  <section id="coba-sql" aria-labelledby="sql-title">
+    <div class="sql-brief"><h2 id="sql-title">Hitung omzet per cabang</h2>
+      <p>Omzet satu transaksi = <code>qty × harga</code>. Tekan Jalankan, lalu bandingkan nama cabang di hasilnya dengan data di atas.</p>
+      <details><summary>Lihat petunjuk</summary><p>SQLite membedakan “Bandung” dan “bandung”. Coba ganti <code>cabang</code> dengan <code>UPPER(cabang)</code> di SELECT dan GROUP BY, lalu jalankan lagi.</p></details>
+    </div>
+  <div class="sql-console">
+    <label for="sql-input">Query lo</label>
+    <textarea id="sql-input" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5">SELECT cabang, SUM(qty * harga) AS omzet
+FROM transaksi
+GROUP BY cabang;</textarea>
+    <div class="sql-actions"><button type="button" id="sql-run" disabled>▶ Jalankan</button><button type="button" id="sql-reset">Reset</button></div>
+    <p id="sql-status" role="status"></p>
+    <div id="sql-result"></div>
+    <a id="sql-book" hidden href="produk/ebook-02.html#cuplikan">Intip latihan berikutnya di e-book SQL →</a>
+  </div>
+  </section>
+</main>
+</body>
+</html>
