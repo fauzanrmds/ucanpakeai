@@ -23,7 +23,8 @@
 #sql-book:hover {background:#1d3f39}
 .sql-next {max-width:720px;margin-top:clamp(32px,5vw,56px)}
 .sql-next h2 {font-size:clamp(1.5rem,2.6vw,2.1rem);margin-bottom:.45em}
-.sql-next .cta {margin-top:16px}
+.sql-next-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.sql-next-actions .cta {margin-top:0}
 .sql-next-alt {margin-top:14px}
 @media(max-width:760px){#coba-sql{grid-template-columns:minmax(0,1fr);gap:16px}}
 .sql-lab {padding:clamp(24px,5vw,64px) 0;min-width:0}

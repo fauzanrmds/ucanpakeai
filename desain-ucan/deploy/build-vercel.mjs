@@ -32,6 +32,8 @@ for (const page of publicPages) {
     const name = url.pathname.slice(1);
     if (/^assets\/(?:[\w-]+\/)*[\w-]+\.(?:png|jpg|vtt)$/.test(name)) {
       files.set(name, path.join(site, name));
+    } else if (/^assets\/sampel\/[\w-]+\.pdf$/.test(name)) {
+      files.set(name, path.join(site, name)); // sampel gratis e-book, bukan e-book berbayar
     } else if (/^animasi\/[\w-]+\/[\w-]+\.mp4$/.test(name)) {
       files.set(name, path.join(root, name));
     } else if (name && !files.has(name)) {

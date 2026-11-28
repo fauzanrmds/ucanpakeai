@@ -220,6 +220,10 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
 .product-detail h2 { font-size: 1.25rem; letter-spacing: normal; margin: 18px 0 8px; }
 .checkout { display: inline-block; background: var(--ink); color: white; font: inherit; font-weight: bold; padding: 12px 20px; border: 0; border-radius: 12px; text-decoration: none; margin: 24px 0 6px; }
 .checkout:disabled { background: #626974; }
+.sample-download { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 2px solid var(--ink); border-radius: 12px; background: #fffdf7; color: var(--ink); font-weight: 700; text-decoration: none; }
+.sample-download:hover { background: #ede3d1; }
+.buy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0 6px; }
+.buy-actions .checkout { margin: 0; }
 .detail-page:has(> .checkout-bar) {
   padding-bottom: 12px;
   overflow-y: clip;
@@ -363,4 +367,5 @@ nav a, .footer-group a, .product-link[href] {
   .hero-actions { display: grid; grid-template-columns: minmax(0,1fr); }
   .hero-actions a, .checkout { text-align: center; }
   .checkout { width: 100%; }
+  .buy-actions .sample-download { width: 100%; }
 }

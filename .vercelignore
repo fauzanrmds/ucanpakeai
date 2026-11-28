@@ -29,6 +29,8 @@
 !desain-ucan/assets/**/*.jpg
 !desain-ucan/assets/**/*.png
 !desain-ucan/assets/**/*.vtt
+!desain-ucan/assets/sampel/
+!desain-ucan/assets/sampel/*.pdf
 !desain-ucan/deploy/
 !animasi/
 !animasi/yt01/
