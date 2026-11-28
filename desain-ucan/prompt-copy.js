@@ -23,3 +23,12 @@ for (const prompt of document.querySelectorAll(".prompt-text")) {
     }
   });
 }
+
+// Link ke prompt tertentu (mis. #prompt-cek-sql) langsung buka kotaknya.
+function openLinkedPrompt() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id && document.getElementById(id);
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+openLinkedPrompt();
+window.addEventListener("hashchange", openLinkedPrompt);

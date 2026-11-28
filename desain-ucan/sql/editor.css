@@ -19,7 +19,12 @@
 #sql-result table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 #sql-result th,#sql-result td {text-align:left;padding:6px 10px;border-bottom:1px solid #d2d9cf;white-space:pre}
 #sql-result th {background:#e8efe9}
-#sql-book:not([hidden]) {display:inline-block;margin-top:12px;font-weight:700}
+#sql-book:not([hidden]) {display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:9px 15px;border-radius:7px;background:#28544c;color:#fff;font-weight:700;text-decoration:none}
+#sql-book:hover {background:#1d3f39}
+.sql-next {max-width:720px;margin-top:clamp(32px,5vw,56px)}
+.sql-next h2 {font-size:clamp(1.5rem,2.6vw,2.1rem);margin-bottom:.45em}
+.sql-next .cta {margin-top:16px}
+.sql-next-alt {margin-top:14px}
 @media(max-width:760px){#coba-sql{grid-template-columns:minmax(0,1fr);gap:16px}}
 .sql-lab {padding:clamp(24px,5vw,64px) 0;min-width:0}
 .sql-lab > small {color:var(--teal);font-weight:750}

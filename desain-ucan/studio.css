@@ -82,6 +82,7 @@ figcaption small { color: var(--teal); }
 .short-book:hover { color: var(--ink); }
 .prompt-shelf { margin-bottom: 44px; scroll-margin-top: 16px; }
 .prompt-intro { max-width: 68ch; margin: 0 0 16px; }
+.prompt-shelf details { scroll-margin-top: 16px; }
 .prompt-shelf details { border: 1px solid #c5bda9; border-radius: 16px; background: #fffdf7; padding: 0 clamp(14px, 3vw, 28px); margin: 8px 0; }
 .prompt-shelf summary { padding: 14px 0; font-weight: 700; text-decoration: none; }
 .prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-width: 78ch; background: #f2f1e8; border-left: 3px solid var(--teal); margin: 0 0 12px; padding: 14px 16px; }
@@ -156,6 +157,9 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
   padding: clamp(24px,4vw,54px); border-radius: 28px; background: var(--ink); color: var(--paper); margin-bottom: 38px;
 }
 .watch-first h2 { margin: 12px 0 16px; }
+.stage-list { margin: 16px 0 18px; padding-left: 1.5em; display: grid; gap: 6px; line-height: 1.45; }
+.stage-list li { padding-left: .25em; }
+.stage-list li::marker { color: #ffd699; font-weight: 800; }
 .roadmap-jump, .roadmap-intro a {
   display: inline-flex; align-items: center; gap: .4em; min-height: 44px;
   margin-top: .5rem; font-weight: 650; text-underline-offset: .22em;
