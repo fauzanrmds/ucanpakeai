@@ -43,6 +43,9 @@
     .job li.todo {color:#7a7060}
     .job li.total {font-weight:700}
     .job li.total::before {content:"=";color:var(--ink)}
+    .job li.skip {color:#7a7060}
+    .job li.skip::before {content:"–";color:#a39784}
+    .job li.skip b {font-weight:500}
     .job li b {white-space:nowrap;font-weight:650}
     .studio {position:relative;aspect-ratio:21/9;border-radius:20px;overflow:hidden;background:#e9e1cf;border:1px solid #c5bda9;margin:1.2rem 0 .4rem}
     .studio img {display:block;width:100%;height:100%;object-fit:contain}
@@ -94,30 +97,35 @@
   <p class="lead">Shorts 3D gue dibikin dengan ngobrol sama AI. Gue ga buka aplikasi edit sama sekali. Ini langkah persis yang gue pakai, termasuk bagian yang tetep gue cek, karena AI-nya beberapa kali salah tanpa ngasih error.</p>
   <div class="progress" aria-label="Progress produksi">
     <div class="job">
-      <div class="job-head"><small>Short · EP21</small><span class="tag done">Selesai</span></div>
-      <strong>54 detik</strong>
+      <div class="job-head"><small>Short</small><span class="tag done">Selesai</span></div>
+      <strong>~50 detik</strong>
       <div class="bar" role="img" aria-label="Selesai 100 persen"><i style="width:100%"></i></div>
       <ul>
-        <li class="ok"><span>Potong suara, gambar kertas, adegan 3D, cek frame</span><b>39 mnt 36 dtk</b></li>
+        <li class="skip"><span>Riset</span><b>ikut video long</b></li>
+        <li class="skip"><span>Naskah</span><b>ikut video long</b></li>
+        <li class="skip"><span>Storyboard</span><b>ga pake</b></li>
+        <li class="ok"><span>Gambar kertas + adegan 3D</span><b>31 mnt 13 dtk</b></li>
+        <li class="ok"><span>Suara (dipotong dari video long)</span><b>8 mnt 23 dtk</b></li>
         <li class="ok"><span>Render (1 proses)</span><b>36 mnt 13 dtk</b></li>
-        <li class="total"><span>Dari perintah sampe video jadi</span><b>1 jam 15 mnt 49 dtk</b></li>
+        <li class="total"><span>Total</span><b>1 jam 15 mnt 49 dtk</b></li>
       </ul>
     </div>
     <div class="job">
-      <div class="job-head"><small>Video long · yt04</small><span class="tag wip">Tinggal upload</span></div>
-      <strong>4 menit 20 detik</strong>
-      <div class="bar" role="img" aria-label="Lima dari enam tahap selesai"><i style="width:83%"></i></div>
+      <div class="job-head"><small>Video long</small><span class="tag wip">Tinggal upload</span></div>
+      <strong>~5 menit</strong>
+      <div class="bar" role="img" aria-label="Enam dari tujuh tahap selesai, tinggal upload"><i style="width:86%"></i></div>
       <ul>
-        <li class="ok"><span>Riset + naskah</span><b>beres</b></li>
-        <li class="ok"><span>Storyboard 3D, 26 frame</span><b>beres</b></li>
-        <li class="ok"><span>Gambar kertas + adegan 3D (102 potongan)</span><b>beres</b></li>
-        <li class="ok"><span>Suara (clone suara gue, 9 bagian)</span><b>beres</b></li>
-        <li class="ok"><span>Render (7.814 frame)</span><b>45 mnt 34 dtk</b></li>
-        <li class="todo"><span>Upload</span><b>belum</b></li>
+        <li class="ok"><span>Riset</span><b>7 mnt 35 dtk</b></li>
+        <li class="ok"><span>Naskah</span><b>10 mnt 31 dtk</b></li>
+        <li class="ok"><span>Storyboard</span><b>20 mnt 15 dtk</b></li>
+        <li class="ok"><span>Gambar kertas + adegan 3D</span><b>21 mnt 50 dtk</b></li>
+        <li class="ok"><span>Suara (clone suara gue)</span><b>5 mnt 43 dtk</b></li>
+        <li class="ok"><span>Render (4 proses)</span><b>45 mnt 34 dtk</b></li>
+        <li class="total"><span>Total</span><b>1 jam 51 mnt 28 dtk</b></li>
       </ul>
     </div>
   </div>
-  <p class="studio-note">Progress per 29 Nov 2026.</p>
+  <p class="studio-note">Progress per 29 Nov 2026. Waktunya dihitung pas AI lagi kerja, belum termasuk jeda nunggu gue mutusin.</p>
   <div class="studio">
     <img src="assets/tutorial/alur-produksi.jpg" width="1200" height="300" alt="Alur produksi dalam gaya kertas 3D: naskah, suara AI, tabel timing kata, kode adegan, render, lalu dicek Ucan">
   </div>
