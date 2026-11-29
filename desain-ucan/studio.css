@@ -80,6 +80,8 @@ figcaption small { color: var(--teal); }
 .shorts h3 { font-size: 1.12rem; padding: 12px 4px 7px; line-height: 1.25; }
 .short-book { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; padding: 2px 4px; color: var(--teal); font-size: .9rem; font-weight: 650; text-underline-offset: .2em; }
 .short-book:hover { color: var(--ink); }
+.shorts-howto { margin: -6px 0 14px; font-size: .95rem; }
+.shorts-howto a { color: var(--teal); font-weight: 650; text-underline-offset: .2em; }
 .prompt-shelf { margin-bottom: 44px; scroll-margin-top: 16px; }
 .prompt-intro { max-width: 68ch; margin: 0 0 16px; }
 .prompt-shelf details { scroll-margin-top: 16px; }

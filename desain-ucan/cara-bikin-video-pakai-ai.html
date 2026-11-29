@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cara Bikin Video Pakai AI Tanpa Aplikasi Edit (Claude Code + HyperFrames) | Ucan Pake AI</title>
+  <meta name="description" content="Langkah persis gue bikin Shorts animasi 3D pakai AI: naskah, suara AI, timing tiap kata, adegan three.js lewat Claude Code dan HyperFrames, render, sampai bagian yang tetep gue cek.">
+  <link rel="canonical" href="https://ucanpakeai.com/cara-bikin-video-pakai-ai.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cara bikin video pakai AI, tanpa aplikasi edit">
+  <meta property="og:description" content="8 langkah yang gue pakai buat bikin Shorts 3D paper cut pakai AI, plus kesalahan AI yang ketangkep dan cara ngeceknya.">
+  <meta property="og:url" content="https://ucanpakeai.com/cara-bikin-video-pakai-ai.html">
+  <meta property="og:image" content="https://ucanpakeai.com/assets/tutorial/hasil-ep21.jpg">
+  <link rel="icon" href="assets/favicon-round.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="studio.css">
+  <style>
+    main {max-width:50rem;padding:3rem 0}
+    h1 {font-size:clamp(2.3rem,6vw,3.7rem)}
+    h2 {font-size:clamp(1.45rem,3.6vw,1.9rem);margin-bottom:.75rem}
+    h3 {font-size:1.1rem;margin:1.2rem 0 .4rem}
+    section {padding:1.7rem 0;border-top:1px solid #bac2b8;scroll-margin-top:16px}
+    article > p, section p + p, section p + ul, section ul + p {margin:.85rem 0}
+    section ul, section ol {padding-left:1.25rem}
+    section li + li {margin-top:.35rem}
+    .lead {font-size:1.1rem;max-width:42rem;margin:.9rem 0}
+    .progress {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.3rem 0 .3rem}
+    .job {background:#fffdf7;border:1px solid #c5bda9;border-radius:16px;padding:14px 16px}
+    .job-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .job-head small {color:var(--teal)}
+    .job > strong {display:block;font-size:1.6rem;line-height:1.2;color:var(--ink);margin:.3rem 0 .5rem}
+    .tag {font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+    .tag.done {background:#dcefe1;color:#2d6a43}
+    .tag.wip {background:#fde9c7;color:#8a5a12}
+    .bar {height:8px;border-radius:99px;background:#e9e1cf;overflow:hidden;margin-bottom:.6rem}
+    .bar i {display:block;height:100%;background:var(--teal);border-radius:99px}
+    .job ul {list-style:none;padding:0;margin:0}
+    .job li {display:flex;justify-content:space-between;gap:10px;padding:.42rem 0 .42rem 1.5rem;border-top:1px solid #ece5d6;font-size:.92rem;position:relative}
+    .job li + li {margin-top:0}
+    .job li::before {position:absolute;left:0;top:.42rem;width:1.1rem;text-align:center;font-weight:800}
+    .job li.ok::before {content:"✓";color:#2d6a43}
+    .job li.todo::before {content:"○";color:#a39784}
+    .job li.todo {color:#7a7060}
+    .job li.total {font-weight:700}
+    .job li.total::before {content:"=";color:var(--ink)}
+    .job li b {white-space:nowrap;font-weight:650}
+    .studio {position:relative;aspect-ratio:21/9;border-radius:20px;overflow:hidden;background:#e9e1cf;border:1px solid #c5bda9;margin:1.2rem 0 .4rem}
+    .studio img {display:block;width:100%;height:100%;object-fit:contain}
+    .studio-3d {position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}
+    .studio.is-3d .studio-3d {opacity:1}
+    .studio-note {font-size:.9rem;color:#5a5245}
+    figure {margin:1.1rem 0}
+    figure img {display:block;width:100%;height:auto;border-radius:14px;border:1px solid #c5bda9}
+    figcaption {font-size:.9rem;color:#5a5245;margin-top:.45rem}
+    .check {background:#e6ede1;border-left:4px solid var(--teal);padding:.75rem 1rem;border-radius:0 10px 10px 0;margin:.9rem 0}
+    .check strong {color:var(--teal)}
+    .tools {width:100%;border-collapse:collapse;font-size:.97rem}
+    .tools th, .tools td {text-align:left;padding:.55rem .5rem;border-bottom:1px solid #d8dfd5;vertical-align:top}
+    .tools th {font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--teal)}
+    .prompts details {border:1px solid #c5bda9;border-radius:14px;background:#fffdf7;padding:0 1rem;margin:.6rem 0;scroll-margin-top:16px}
+    .prompts summary {padding:.9rem 0}
+    .faq h3 {margin-top:1.3rem}
+    .cta-row {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:1rem}
+    .cta-row .cta {margin-top:0}
+    @media (max-width:640px) {.progress {grid-template-columns:1fr} .studio {aspect-ratio:4/3}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"HowTo","name":"Cara bikin video pakai AI tanpa aplikasi edit","inLanguage":"id","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html","image":"https://ucanpakeai.com/assets/tutorial/hasil-ep21.jpg","author":{"@type":"Person","name":"Ucan","url":"https://ucanpakeai.com/#ucan"},
+   "tool":[{"@type":"HowToTool","name":"Claude Code"},{"@type":"HowToTool","name":"HyperFrames"},{"@type":"HowToTool","name":"three.js"},{"@type":"HowToTool","name":"ElevenLabs"},{"@type":"HowToTool","name":"faster-whisper"}],
+   "step":[
+    {"@type":"HowToStep","position":1,"name":"Tulis naskah dari kejadian asli","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#naskah"},
+    {"@type":"HowToStep","position":2,"name":"Bikin suara pakai AI","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#suara"},
+    {"@type":"HowToStep","position":3,"name":"Catat timing tiap kata","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#timing"},
+    {"@type":"HowToStep","position":4,"name":"Gambar potongan kertas pakai kode","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#gambar"},
+    {"@type":"HowToStep","position":5,"name":"Susun adegan 3D","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#adegan"},
+    {"@type":"HowToStep","position":6,"name":"Cek sebelum render","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#cek"},
+    {"@type":"HowToStep","position":7,"name":"Render dan cek hasilnya","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#render"},
+    {"@type":"HowToStep","position":8,"name":"Bikin cover dan upload","url":"https://ucanpakeai.com/cara-bikin-video-pakai-ai.html#upload"}]}
+  </script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+  <nav aria-label="Navigasi utama">
+    <a href="/">Beranda</a>
+    <a href="/#video">Video</a>
+    <a href="/#rak">Rak digital</a>
+    <a href="/#ucan">Tentang</a>
+  </nav>
+</header>
+<main><article>
+  <small>Catatan kerja · <a href="/#ucan">Ucan</a></small>
+  <h1>Cara bikin video pakai AI, tanpa aplikasi edit</h1>
+  <p class="lead">Shorts 3D gue dibikin dengan ngobrol sama AI. Gue ga buka aplikasi edit sama sekali. Ini langkah persis yang gue pakai, termasuk bagian yang tetep gue cek, karena AI-nya beberapa kali salah tanpa ngasih error.</p>
+  <div class="progress" aria-label="Progress produksi">
+    <div class="job">
+      <div class="job-head"><small>Short · EP21</small><span class="tag done">Selesai</span></div>
+      <strong>54 detik</strong>
+      <div class="bar" role="img" aria-label="Selesai 100 persen"><i style="width:100%"></i></div>
+      <ul>
+        <li class="ok"><span>Potong suara, gambar kertas, adegan 3D, cek frame</span><b>39 mnt 36 dtk</b></li>
+        <li class="ok"><span>Render (1 proses)</span><b>36 mnt 13 dtk</b></li>
+        <li class="total"><span>Dari perintah sampe video jadi</span><b>1 jam 15 mnt 49 dtk</b></li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="job-head"><small>Video long · yt04</small><span class="tag wip">Lagi jalan</span></div>
+      <strong>±5,5 menit</strong>
+      <div class="bar" role="img" aria-label="Tiga dari enam tahap selesai"><i style="width:50%"></i></div>
+      <ul>
+        <li class="ok"><span>Riset + naskah</span><b>beres</b></li>
+        <li class="ok"><span>Storyboard 3D, 30 frame</span><b>beres</b></li>
+        <li class="ok"><span>Gambar kertas + adegan 3D (129 potongan)</span><b>beres</b></li>
+        <li class="todo"><span>Suara (clone suara gue)</span><b>nunggu</b></li>
+        <li class="todo"><span>Render</span><b>±70 mnt</b></li>
+        <li class="todo"><span>Upload</span><b>belum</b></li>
+      </ul>
+    </div>
+  </div>
+  <p class="studio-note">Progress per 29 Nov 2026.</p>
+  <div class="studio">
+    <img src="assets/tutorial/alur-produksi.jpg" width="1200" height="300" alt="Alur produksi dalam gaya kertas 3D: naskah, suara AI, tabel timing kata, kode adegan, render, lalu dicek Ucan">
+  </div>
+  <p class="studio-note">Alurnya dari kiri ke kanan: dari naskah sampai dicek.</p>
+
+  <section id="alat"><h2>Alat yang gue pakai</h2>
+    <table class="tools">
+      <thead><tr><th>Alat</th><th>Buat apa</th><th>Biaya</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://claude.com/claude-code">Claude Code</a></td><td>AI yang nulis kode adegan, ngejalanin perintah, dan ngecek hasil. Gue tinggal ngobrol.</td><td>Berbayar (langganan Claude)</td></tr>
+        <tr><td><a href="https://hyperframes.heygen.com">HyperFrames</a></td><td>Ngubah halaman HTML jadi file video MP4, plus pratinjau per frame.</td><td>Gratis, open source</td></tr>
+        <tr><td><a href="https://threejs.org">three.js</a></td><td>Bikin dunia 3D: potongan kertas, dinding, bayangan, kamera terbang.</td><td>Gratis</td></tr>
+        <tr><td><a href="https://elevenlabs.io">ElevenLabs</a></td><td>Ngubah naskah jadi suara (voice over).</td><td>Berbayar, pakai credit</td></tr>
+        <tr><td><a href="https://github.com/SYSTRAN/faster-whisper">faster-whisper</a></td><td>Nyatet tiap kata diucapin di detik ke berapa.</td><td>Gratis, jalan di laptop</td></tr>
+        <tr><td>Python + <a href="https://python-pillow.org">Pillow</a>, <a href="https://ffmpeg.org">ffmpeg</a></td><td>Gambar kartu & stiker kertas, motong dan gabungin audio.</td><td>Gratis</td></tr>
+      </tbody>
+    </table>
+    <p>Semua kodenya ditulis AI. Gue ga perlu bisa nulis three.js, tapi gue harus bisa nyocokin hasilnya sama yang gue minta.</p>
+  </section>
+
+  <section id="naskah"><h2>1. Tulis naskah dari kejadian asli</h2>
+    <p>Ceritanya dari kerjaan gue sendiri, pakai data dummy. AI bantu ngerapihin kalimat, tapi gue yang mutusin. Buat Shorts, gue pegang empat aturan: kalimat pertama langsung kejutan, ada momen AI salah plus cara ngeceknya, ada ajakan ke web, dan kalimat terakhir nyambung ke kalimat pertama biar videonya muter terus.</p>
+    <p class="check"><strong>Yang gue cek:</strong> semua angka di naskah bisa dibuktiin, dan kalimat pertama udah nendang tanpa basa-basi.</p>
+  </section>
+
+  <section id="suara"><h2>2. Bikin suara pakai AI</h2>
+    <p>Naskah dibacain ElevenLabs. Angka ditulis pakai huruf, misalnya "lima puluh empat", biar dibaca bener. Istilah asing ditulis sesuai bunyinya. Gue selalu minta 1 versi aja, karena setelan bawaannya bikin 2 versi dan credit-nya kepake dobel. Buat video panjang, suaranya dibikin per bagian, soalnya kalau sekali jalan 6 menit, suaranya suka ngelantur di akhir.</p>
+    <p class="check"><strong>Yang gue cek:</strong> dengerin sampai habis, terutama angka dan istilah.</p>
+  </section>
+
+  <section id="timing"><h2>3. Catat timing tiap kata</h2>
+    <p>AI dengerin suaranya lagi pakai faster-whisper, terus nyocokin hasilnya ke naskah. Hasilnya bukan video, tapi tabel: kata, detik mulai, detik selesai. Satu Short isinya 66 sampai 116 baris. Tabel ini yang nanti nentuin kapan tiap kertas muncul dan kapan caption nyala.</p>
+    <figure>
+      <img src="assets/tutorial/tabel-kata.jpg" width="1200" height="537" loading="lazy" alt="Tabel timing kata EP13 dalam gaya kertas 3D. Kata data muncul tiga kali: detik 16,50, 18,56, dan 27,02, ditandai ke-1, ke-2, ke-3">
+      <figcaption>Tabel timing kata asli dari EP13. Kata "data" muncul tiga kali, dan yang dimaksud yang ketiga.</figcaption>
+    </figure>
+    <p class="check"><strong>Yang gue cek:</strong> daftar kata yang muncul lebih dari sekali. Kalau gue minta "pas suaranya bilang data, munculin kartu", AI bakal ngambil kemunculan pertama. Di EP13, kemunculan pertama itu 10 detik lebih awal dari yang gue maksud.</p>
+  </section>
+
+  <section id="gambar"><h2>4. Gambar potongan kertas pakai kode</h2>
+    <p>Kartu judul, stiker, tabel, grafik, sampai karakter Ucan dan robot, semuanya digambar pakai skrip Python. Gue ga pakai generator gambar, jadi karakternya selalu sama persis dari video ke video, dan teksnya ga pernah typo aneh kayak hasil AI gambar.</p>
+    <p class="check"><strong>Yang gue cek:</strong> tulisan dan angka di tiap kartu. Kartu yang salah ketik bakal ikut ke semua frame.</p>
+  </section>
+
+  <section id="adegan"><h2>5. Susun adegan 3D</h2>
+    <p>Claude Code nulis kode three.js: kertas mana yang masuk, pas kata apa, dari arah mana, dan kamera terbang ke mana. Semua kertas berdiri di depan satu dinding, kamera pindah dari satu pos ke pos lain. Buat Shorts, frame terakhir harus sama kayak frame pertama biar muternya mulus.</p>
+    <p>Karena waktunya nempel ke kata, bukan ke detik, kalau suaranya diganti, semua adegan otomatis ngikut.</p>
+    <p class="check"><strong>Yang gue cek:</strong> teks penting ga ketutup caption di bawah, dan kertas ga numpuk.</p>
+  </section>
+
+  <section id="cek"><h2>6. Cek sebelum render</h2>
+    <p>Render itu lama, jadi kesalahan harus ketangkep sebelum render. Ada skrip cek yang jalan tanpa browser:</p>
+    <ul>
+      <li>gambar yang dipanggil adegan harus ada semua,</li>
+      <li>jadwal kamera ga boleh mundur,</li>
+      <li>tiap nilai kamera harus angka.</li>
+    </ul>
+    <p>Abis itu AI ambil snapshot di momen-momen penting, atau gue buka pratinjaunya di HyperFrames Studio.</p>
+    <p class="check"><strong>Yang gue cek:</strong> frame kosong dan teks kepotong. Pas bikin storyboard video berikutnya, satu nilai kamera ketuker sama teks dan kamera rusak 14 detik tanpa pesan error. Sekarang skrip ceknya langsung berhenti dan nyebut detiknya.</p>
+  </section>
+
+  <section id="render"><h2>7. Render dan cek hasilnya</h2>
+    <p>HyperFrames ngegambar videonya 30 gambar per detik. Di laptop gue, Short 54 detik makan 36 menit kalau pakai 1 proses. Pakai 4 proses, Short 29 detik selesai sekitar 6 menit.</p>
+    <p>Setelah jadi, ada cek otomatis yang ngeluarin angka, bukan cuma "oke": durasi, beda frame pertama dan terakhir, dan level suaranya. Terus AI bikin lembar frame buat gue liat sekilas.</p>
+    <figure>
+      <img src="assets/tutorial/lembar-cek-ep19.jpg" width="1200" height="711" loading="lazy" alt="Lembar frame EP19 versi 3D, potongan video tiap beberapa detik buat dicek sekilas">
+      <figcaption>Lembar frame asli EP19. Hasil ceknya: 30,60 detik, beda frame awal-akhir 1,9/255, puncak suara −1,2 dB.</figcaption>
+    </figure>
+  </section>
+
+  <section id="upload"><h2>8. Bikin cover dan upload</h2>
+    <p>Cover juga digambar dari kertas yang sama, beda susunan per platform. YouTube Shorts pakai satu layar penuh. TikTok semua isinya masuk potongan 3:4 di grid profil. Instagram teksnya masuk kotak 1:1 di tengah.</p>
+    <figure>
+      <img src="assets/tutorial/hasil-ep21.jpg" width="1144" height="672" loading="lazy" alt="Tiga potongan frame Short EP21: kartu judul Data Analyst Digantiin AI, grafik tren omzet, dan dashboard">
+      <figcaption>Hasil akhirnya: tiga potongan frame dari EP21.</figcaption>
+    </figure>
+    <p class="check"><strong>Yang gue cek:</strong> label AI di YouTube. Menurut <a href="https://support.google.com/youtube/answer/14328491">Help Center YouTube</a>, animasi yang jelas ga realistis dan clone suara lo sendiri ga wajib dilabel. Kalau suaranya bukan suara lo, centang aja.</p>
+  </section>
+
+  <section id="kesalahan"><h2>Kesalahan AI yang ketangkep, dan kenapa mirip kerjaan data</h2>
+    <p>Polanya selalu sama: jalan, ga ada error, tapi hasilnya meleset. Persis kayak jebakan pas ngolah data.</p>
+    <ul>
+      <li><strong>Kata yang muncul lebih dari sekali.</strong> Mirip JOIN ke kolom yang isinya ga unik: barisnya nyambung ke data yang salah.</li>
+      <li><strong>Jadwal kamera mundur.</strong> Mirip filter tanggal yang kelewat satu hari: hasilnya kurang, ga ada yang ngasih tau.</li>
+      <li><strong>Gambar yang ilang.</strong> Mirip data kosong (NULL): hitungannya tetep jalan, angkanya cuma kurang.</li>
+      <li><strong>Frame terakhir beda sama frame pertama.</strong> Mirip rekonsiliasi: total laporan harus sama kayak total data mentah.</li>
+    </ul>
+  </section>
+
+  <section id="prompt" class="prompts"><h2>Prompt yang bisa lo pakai</h2>
+    <p>Ganti bagian dalam [kurung siku] sesuai video lo.</p>
+    <details id="prompt-naskah" open>
+      <summary>Naskah Short 30 detik</summary>
+      <pre class="prompt-text">Bantu gue nulis naskah Short 30–35 detik (±85 kata) dari kejadian ini: [cerita asli dari kerjaan, pakai data dummy].
+
+Aturannya:
+1. Kalimat pertama langsung kejutan atau situasi nyebelin, bukan pembuka tutorial.
+2. Ada momen AI ngasih hasil yang keliatan bener tapi salah, plus cara ngeceknya.
+3. Angka ditulis pakai huruf biar dibaca bener sama text-to-speech.
+4. Sebelum kalimat terakhir, ajak penonton ke [link web lo].
+5. Kalimat terakhir ngegantung dan nyambung ke kalimat pertama biar videonya muter.
+
+Kasih 2 versi kalimat pertama, terus tandain klaim yang perlu gue cek faktanya.</pre>
+    </details>
+    <details id="prompt-adegan">
+      <summary>Adegan 3D dari suara dan naskah</summary>
+      <pre class="prompt-text">Pakai HyperFrames dan three.js, bikin video 3D gaya potongan kertas ukuran [1080x1920] dari suara [file audio] dan naskah [file teks].
+
+- Catat dulu tiap kata diucapin di detik ke berapa, simpan jadi tabel: kata, mulai, selesai.
+- Tiap potongan kertas muncul pas kata tertentu: [kata → kertas yang muncul].
+- Kamera pindah antar pos. Frame terakhir harus sama kayak frame pertama.
+- Teks penting jangan ketutup caption di bawah.
+
+Sebelum render, kasih gue:
+1. daftar kata yang muncul lebih dari sekali, dan yang lo pakai yang ke berapa,
+2. cek semua gambar yang dipanggil itu ada,
+3. cek jadwal kamera ga ada yang mundur,
+4. snapshot di [detik-detik penting] buat gue liat dulu.</pre>
+    </details>
+    <details id="prompt-cek">
+      <summary>Cek video sebelum upload</summary>
+      <pre class="prompt-text">Video udah dirender: [file video]. Cek ini dan laporin angkanya, jangan cuma "oke":
+1. Durasi video dibandingin durasi suara.
+2. Beda frame pertama dan frame terakhir (buat video yang muter).
+3. Puncak level suara, jangan sampai pecah.
+4. Lembar frame tiap 2 detik buat gue cek teks kepotong atau numpuk.
+
+Kalau ada yang ga lolos, sebutin detiknya.</pre>
+    </details>
+  </section>
+
+  <section id="faq" class="faq"><h2>Yang sering ditanya</h2>
+    <h3>Harus bisa coding?</h3>
+    <p>Ga harus bisa nulis kode. Yang nulis AI. Tapi lo harus bisa ngecek hasilnya: liat frame-nya, dengerin suaranya, cocokin angkanya.</p>
+    <h3>Gratis ga?</h3>
+    <p>Ga sepenuhnya. HyperFrames, three.js, faster-whisper, Python, dan ffmpeg gratis. Claude Code dan ElevenLabs berbayar.</p>
+    <h3>Butuh komputer yang kuat?</h3>
+    <p>Laptop biasa bisa, render-nya aja yang lama. Kerjain pratinjau dan cek dulu, render paling terakhir.</p>
+  </section>
+
+  <section id="lanjut"><h2>Cara ngeceknya sama kayak di kerjaan data</h2>
+    <p>Cocokin total, cek yang kosong, cek urutan tanggal. Itu yang gue pakai tiap hari sebagai data analyst, dan ternyata kepake juga buat ngecek video. Kalau lo mau latihan cara ngecek yang sama buat data, mulai dari sini.</p>
+    <div class="cta-row">
+      <a class="cta" href="coba-sql.html">Coba latihan SQL gratis →</a>
+      <a class="sample-download" href="assets/sampel/ebook-01-sampel.pdf" download="Sampel-Data-Analyst-Untuk-Pemula.pdf">Download sampel e-book gratis (5 halaman)</a>
+    </div>
+  </section>
+</article></main>
+<script src="prompt-copy.js"></script>
+<script type="module" src="video-ai-3d.js"></script>
+</body></html>

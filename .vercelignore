@@ -2,6 +2,7 @@
 !desain-ucan/
 !desain-ucan/index.html
 !desain-ucan/panduan-data-analyst.html
+!desain-ucan/cara-bikin-video-pakai-ai.html
 !desain-ucan/robots.txt
 !desain-ucan/coba-sql.html
 !desain-ucan/sql/
@@ -19,6 +20,8 @@
 !desain-ucan/checkout-bar.js
 !desain-ucan/hero-3d.js
 !desain-ucan/hero-3d-scene.js
+!desain-ucan/video-ai-3d.js
+!desain-ucan/video-ai-3d-scene.js
 !desain-ucan/vendor/
 !desain-ucan/vendor/three-desk.min.js
 !desain-ucan/vendor/three-LICENSE
@@ -30,6 +33,7 @@
 !desain-ucan/assets/**/*.png
 !desain-ucan/assets/**/*.vtt
 !desain-ucan/assets/sampel/
+!desain-ucan/assets/tutorial/
 !desain-ucan/assets/sampel/*.pdf
 !desain-ucan/deploy/
 !animasi/
