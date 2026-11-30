@@ -12,6 +12,10 @@ from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 import json
 import mimetypes
+import os
+import hashlib
+import hmac
+import time
 from owner import OwnerSession, SESSION_SECONDS, configure
 
 SITE = Path(__file__).resolve().parents[1]
@@ -90,7 +94,7 @@ def dashboard(db, days, public_port):
     return render_dashboard(dates, rows, clicks, public_port)
 
 
-def render_dashboard(dates, rows, clicks, public_port=None):
+def render_dashboard(dates, rows, clicks, public_port=None, *, live_voice=False):
     days = len(dates)
     timeline = dict.fromkeys(dates, 0)
     pages_by_day = {day: [] for day in dates}
@@ -113,9 +117,23 @@ def render_dashboard(dates, rows, clicks, public_port=None):
         table = '<tr><td colspan="2">Belum ada halaman yang dibuka pada periode ini.</td></tr>'
     periods = "".join(f'<a href="?days={n}"' + (' aria-current="page"' if n == days else '') + f'>{n} hari</a>' for n in (7,30))
     template = (SITE / "backend/owner-dashboard.html").read_text(encoding="utf8")
+    voice_panel = (SITE / "backend/voice-panel.html").read_text(encoding="utf8") if live_voice else ""
+    template = template.replace("{{voice_tracker}}", voice_panel + voice_tracker_frame())
     for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=sum(n for p,n in ranking.items() if p.startswith("/produk/")), bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} Â· WIB", public_port=public_port).items():
         template = template.replace("{{"+key+"}}", str(value))
     return template.encode()
+
+
+def voice_tracker_frame():
+    origin = os.getenv("TRACKER_EMBED_ORIGIN", "").rstrip("/")
+    secret = os.getenv("TRACKER_EMBED_SECRET", "")
+    if not re.fullmatch(r"https://[a-zA-Z0-9.-]+(?::[0-9]+)?", origin) or len(secret) < 32:
+        return ""
+    expiry = str(int(time.time()) + 300)
+    signature = hmac.new(secret.encode(), ("voice-embed:" + expiry).encode(), hashlib.sha256).hexdigest()
+    return (f'<iframe title="ElevenLabs Voice Analytics Tracker" referrerpolicy="no-referrer" '
+            f'src="{origin}/embed?expires={expiry}&amp;sig={signature}" '
+            'style="width:100%;height:900px;border:0;border-radius:12px"></iframe>')
 
 
 class Handler(BaseHTTPRequestHandler):

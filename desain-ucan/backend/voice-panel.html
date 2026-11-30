@@ -1,0 +1,67 @@
+<section id="voice-panel" style="margin-top:28px" aria-labelledby="voice-title">
+  <div class="line"><h2 id="voice-title">Voice ElevenLabs</h2><button type="button" id="voice-refresh">Perbarui</button></div>
+  <p><b>Ucan – Warm Indonesian Storyteller</b></p>
+  <p id="voice-status" role="status">Mengambil data Voice Library…</p>
+  <div class="stats">
+    <article>Penambahan ke library<strong id="voice-additions">—</strong></article>
+    <article>Karakter dalam 1 tahun<strong id="voice-characters">—</strong></article>
+  </div>
+  <p class="note" id="voice-time"></p>
+  <details class="daily-data" id="voice-history"><summary>Riwayat laporan pemilik</summary>
+    <p id="voice-history-status"></p>
+    <div style="overflow-x:auto"><table hidden id="voice-history-table"><thead>
+      <tr><th>Waktu (WIB)</th><th>Pendapatan (USD)</th><th>Kredit</th><th>Request</th></tr>
+    </thead><tbody></tbody></table></div>
+  </details>
+</section>
+<script>
+(() => {
+  const get = id => document.getElementById('voice-' + id);
+  const fmt = new Intl.NumberFormat('id-ID');
+  const usd = new Intl.NumberFormat('id-ID', {minimumFractionDigits: 3, maximumFractionDigits: 5});
+  const stamp = new Intl.DateTimeFormat('id-ID', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta'});
+  const refresh = get('refresh');
+  const history = get('history-table');
+  let expired = false;
+  async function update() {
+    if (refresh.disabled || expired || document.hidden) return;
+    refresh.disabled = true;
+    try {
+      const response = await fetch('/admin/voice', {cache: 'no-store'});
+      if (response.status === 401) {
+        expired = true;
+        get('status').textContent = 'Sesi admin habis. Login kembali untuk memperbarui data.';
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const {latest, notice, reports} = await response.json();
+      get('status').textContent = notice || 'Terhubung ke ElevenLabs Voice Library.';
+      get('additions').textContent = latest?.cloned_by_count == null ? '—' : fmt.format(latest.cloned_by_count);
+      get('characters').textContent = latest?.usage_character_count_1y == null ? '—' : fmt.format(latest.usage_character_count_1y);
+      get('time').textContent = latest
+        ? 'Terakhir diambil ' + stamp.format(latest.checked * 1000) + ' WIB. Dicek tiap 5 menit selama dashboard terbuka.'
+        : 'Belum ada pembacaan Voice Library yang berhasil.';
+      const rows = reports.map(report => {
+        const row = document.createElement('tr');
+        const values = [stamp.format(new Date(report.t + '+07:00')), usd.format(report.earnings),
+                        fmt.format(report.credits), fmt.format(report.requests)];
+        for (const value of values) row.insertCell().textContent = value;
+        return row;
+      });
+      history.tBodies[0].replaceChildren(...rows);
+      history.hidden = rows.length === 0;
+      get('history-status').textContent = rows.length
+        ? 'Snapshot dari laporan pemilik, diurutkan dari yang terbaru.'
+        : 'Belum ada laporan pemilik yang disinkronkan.';
+    } catch {
+      get('status').textContent = 'Panel voice belum bisa diperbarui. Coba lagi sebentar.';
+    } finally {
+      refresh.disabled = expired;
+    }
+  }
+  refresh.addEventListener('click', update);
+  document.addEventListener('visibilitychange', update);
+  setInterval(update, 300000);
+  update();
+})();
+</script>

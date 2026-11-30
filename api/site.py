@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "desain-ucan" / "ba
 from owner import SESSION_SECONDS, digest
 from production import make_app
 from server import CHECKOUTS, PAGES, render_dashboard, report_dates
+from voice_live import voice_report
 
 PRODUCTION_HOSTS = ("ucanpakeai.com", "ucanpakeai.vercel.app")
 
@@ -104,7 +105,7 @@ def report(days):
                     clicks[page] += int(value)
                 elif kind == "view":
                     views.append((day, page, int(value)))
-    return render_dashboard(dates, sorted(views, key=lambda row: (row[0], -row[2], row[1])), clicks)
+    return render_dashboard(dates, sorted(views, key=lambda row: (row[0], -row[2], row[1])), clicks, live_voice=True)
 
 
 admin_by_host = {
@@ -125,6 +126,15 @@ def app(env, start_response):
     if path.rstrip("/") == "/api/site":
         path = parse_qs(env.get("QUERY_STRING", "")).get("route", [""])[0]
     try:
+        if path == "/admin/voice":
+            if not CloudOwner().authorized(env.get("HTTP_COOKIE", "")):
+                return empty("401 Unauthorized")
+            if env["REQUEST_METHOD"] != "GET":
+                return empty("405 Method Not Allowed")
+            data = json.dumps(voice_report(redis)).encode()
+            start_response("200 OK", [("Content-Type", "application/json"), ("Cache-Control", "private, no-store"),
+                                      ("Content-Length", str(len(data)))])
+            return [data]
         if path == "/metrics/view":
             if env["REQUEST_METHOD"] != "POST" or env.get("HTTP_ORIGIN") != "https://" + host:
                 return empty("403 Forbidden")

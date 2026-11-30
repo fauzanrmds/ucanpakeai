@@ -29,7 +29,7 @@ section { min-width:0; }
 <section style="margin-top:22px"><h2>Minat beli per produk</h2>
 <p>Jumlah tampilan dan klik menuju Lynk.id selama periode yang dipilih. Pembayaran berhasil bisa lo cek di Lynk.id.</p>
 <table><thead><tr><th>Produk</th><th>Tampilan</th><th>Klik checkout</th></tr></thead><tbody>{{product_rows}}</tbody></table></section>
-<p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard untuk memperbarui laporan.</p></main><script>
+<p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard untuk memperbarui laporan.</p>{{voice_tracker}}</main><script>
 const rows = [...document.querySelectorAll(".daily-data li")];
 const days = rows.map(row => ({
   label: row.querySelector("span").textContent,
