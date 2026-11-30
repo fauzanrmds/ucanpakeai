@@ -29,11 +29,7 @@
     .job-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
     .job-head small {color:var(--teal)}
     .job > strong {display:block;font-size:1.6rem;line-height:1.2;color:var(--ink);margin:.3rem 0 .5rem}
-    .tag {font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
-    .tag.done {background:#dcefe1;color:#2d6a43}
-    .tag.wip {background:#fde9c7;color:#8a5a12}
-    .bar {height:8px;border-radius:99px;background:#e9e1cf;overflow:hidden;margin-bottom:.6rem}
-    .bar i {display:block;height:100%;background:var(--teal);border-radius:99px}
+    .job-rule {border:0;border-top:2px solid #d9cfba;margin:0 0 .1rem}
     .job ul {list-style:none;padding:0;margin:0}
     .job li {display:flex;justify-content:space-between;gap:10px;padding:.42rem 0 .42rem 1.5rem;border-top:1px solid #ece5d6;font-size:.92rem;position:relative}
     .job li + li {margin-top:0}
@@ -97,9 +93,9 @@
   <p class="lead">Shorts 3D gue dibikin dengan ngobrol sama AI. Gue ga buka aplikasi edit sama sekali. Ini langkah persis yang gue pakai, termasuk bagian yang tetep gue cek, karena AI-nya beberapa kali salah tanpa ngasih error.</p>
   <div class="progress" aria-label="Progress produksi">
     <div class="job">
-      <div class="job-head"><small>Short</small><span class="tag done">Selesai</span></div>
+      <div class="job-head"><small>Short</small></div>
       <strong>~50 detik</strong>
-      <div class="bar" role="img" aria-label="Selesai 100 persen"><i style="width:100%"></i></div>
+      <hr class="job-rule">
       <ul>
         <li class="skip"><span>Riset</span><b>ikut video long</b></li>
         <li class="skip"><span>Naskah</span><b>ikut video long</b></li>
@@ -111,9 +107,9 @@
       </ul>
     </div>
     <div class="job">
-      <div class="job-head"><small>Video long</small><span class="tag wip">Tinggal upload</span></div>
+      <div class="job-head"><small>Video long</small></div>
       <strong>~5 menit</strong>
-      <div class="bar" role="img" aria-label="Enam dari tujuh tahap selesai, tinggal upload"><i style="width:86%"></i></div>
+      <hr class="job-rule">
       <ul>
         <li class="ok"><span>Riset</span><b>7 mnt 35 dtk</b></li>
         <li class="ok"><span>Naskah</span><b>10 mnt 31 dtk</b></li>
