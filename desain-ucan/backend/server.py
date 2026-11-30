@@ -103,23 +103,33 @@ def render_dashboard(dates, rows, clicks, public_port=None, *, live_voice=False)
         pages_by_day[day].append([PAGES.get(page, page), hits])
         timeline[day] += hits
         ranking[page] = ranking.get(page, 0) + hits
+    def rate(clicked, viewed):
+        return min(100, round(100 * clicked / viewed)) if viewed else 0
     product_rows = "".join(
-        f"<tr><th>{PAGES[page]}</th><td>{ranking.get(page,0)}</td><td>{clicks.get(page,0)}</td></tr>"
+        f'<tr><th>{PAGES[page]}</th><td class="num">{ranking.get(page,0)}</td><td class="num"><b>{clicks.get(page,0)}</b></td>'
+        f'<td><div class="rate"><span class="track"><i style="width:{rate(clicks.get(page,0), ranking.get(page,0))}%"></i></span>'
+        f'<span>{rate(clicks.get(page,0), ranking.get(page,0))}%</span></div></td></tr>'
         for page, _ in sorted(CHECKOUTS.values(), key=lambda item: (-clicks.get(item[0],0), -ranking.get(item[0],0), item[0]))
     )
+    product_views = sum(n for p,n in ranking.items() if p.startswith("/produk/"))
+    total_clicks = sum(clicks.get(page, 0) for page, _ in CHECKOUTS.values())
+    click_rate = (f"{100 * total_clicks / product_views:.1f}".replace(".", ",") + "% dari tampilan produk"
+                  if product_views else "Belum ada tampilan produk")
     total = sum(timeline.values())
     daily_rows = "".join(
         f"<li data-pages='{escape(json.dumps(pages_by_day[day], ensure_ascii=False))}'><span>{day[8:]}/{day[5:7]}</span><b>{count}</b></li>"
         for day, count in timeline.items()
     )
-    table = "".join(f'<tr><th>{PAGES.get(page, escape(page))}</th><td>{n}</td></tr>' for page,n in sorted(ranking.items(), key=lambda r: (-r[1],r[0])))
+    top = max(ranking.values(), default=0)
+    table = "".join(f'<tr><th>{PAGES.get(page, escape(page))}<span class="track"><i style="width:{round(100 * n / top)}%"></i></span></th><td class="num"><b>{n}</b></td></tr>'
+                    for page,n in sorted(ranking.items(), key=lambda r: (-r[1],r[0])))
     if not table:
         table = '<tr><td colspan="2">Belum ada halaman yang dibuka pada periode ini.</td></tr>'
     periods = "".join(f'<a href="?days={n}"' + (' aria-current="page"' if n == days else '') + f'>{n} hari</a>' for n in (7,30))
     template = (SITE / "backend/owner-dashboard.html").read_text(encoding="utf8")
-    voice_panel = (SITE / "backend/voice-panel.html").read_text(encoding="utf8") if live_voice else ""
-    template = template.replace("{{voice_tracker}}", voice_panel + voice_tracker_frame())
-    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=sum(n for p,n in ranking.items() if p.startswith("/produk/")), bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} Â· WIB", public_port=public_port).items():
+    voice_panel = (SITE / "backend/voice-panel.html").read_text(encoding="utf8") if live_voice else voice_tracker_frame()
+    template = template.replace("{{voice_tracker}}", voice_panel)
+    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=product_views, clicks=total_clicks, click_rate=click_rate, bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} · WIB", public_port=public_port).items():
         template = template.replace("{{"+key+"}}", str(value))
     return template.encode()
 

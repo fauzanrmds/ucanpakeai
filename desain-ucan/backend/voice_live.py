@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 VOICE_ID = "9xbpr4eAs6X2XRr5hfZ3"
-PREFIX = "ucan:voice:" + VOICE_ID + ":"
+PREFIX = "ucan:voice:" + VOICE_ID + ":characters:"
 INTERVAL = 300
 
 
@@ -21,15 +21,14 @@ def library_snapshot(key):
         for voice in voices:
             if voice["voice_id"] == VOICE_ID:
                 return {field: voice.get(field) for field in
-                        ("name", "cloned_by_count", "usage_character_count_1y", "language")}
+                        ("usage_character_count_7d", "usage_character_count_1y")}
     return None
 
 
 def voice_report(redis):
-    cached, notice, owner = redis([["GET", PREFIX + field] for field in
-                                   ("latest", "notice", "reports")], pipeline=True)
+    cached, notice = redis([["GET", PREFIX + "latest"], ["GET", PREFIX + "notice"]], pipeline=True)
     latest = json.loads(cached) if cached else None
-    result = {"latest": latest, "notice": notice, "reports": json.loads(owner) if owner else []}
+    result = {"latest": latest, "notice": notice}
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     if not key:
         result["notice"] = "Menunggu API key ElevenLabs di Vercel."

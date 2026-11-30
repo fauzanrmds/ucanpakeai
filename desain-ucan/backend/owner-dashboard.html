@@ -1,35 +1,108 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard pengunjung · Ucan</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard pemilik · Ucan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fbf7ee;color:#2b3a55;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:1050px;width:92%;margin:auto;padding:32px 0}header,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #b8b5a8;padding-bottom:16px}a{color:#2b3a55}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.055em;margin:28px 0 4px}p{margin:6px 0}nav{gap:4px}nav a{padding:6px 12px;border-radius:9px;text-decoration:none;border:1px solid}nav a[aria-current]{background:#2b3a55;color:white}.stats,.reports{display:grid;gap:16px;margin-top:22px}.stats{grid-template-columns:repeat(3,1fr)}.reports{grid-template-columns:1fr 1.2fr;align-items:start}article,section{background:#fffdf8;border:1px solid #c6c2b6;border-radius:18px;padding:21px}.stats strong{display:block;font-size:2.4rem;color:#2f5d62}.stats article:first-child{border-top:5px solid #e4572e}h2{font-size:1.25rem;margin:0 0 14px}ol{padding:0;list-style:none}li{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;padding:3px 0}
-.daily-data li { display:flex; justify-content:space-between; border-bottom:1px solid #e6e1d5; }
-.daily-data meter { display:none; }
-.daily-data summary { cursor:pointer; margin-top:12px; }
-#trend svg { display:block; width:100%; height:auto; }
-#day-report { margin:4px 0 10px; border-left:3px solid #2f5d62; background:#f4f0e5; padding:10px 14px; border-radius:6px; }
-#day-report ul { margin:6px 0 0; padding:0; }
-#day-report li { display:flex; justify-content:space-between; gap:1rem; }
-#trend .target { cursor:crosshair; }
-#trend text { font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; fill:#525862; }
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 0;border-bottom:1px solid #e6e1d5}td:last-child{text-align:right}p.note{color:#525862;margin-top:18px}@media(max-width:680px){.reports{grid-template-columns:1fr}.stats{gap:6px}.stats article{padding:10px;font-size:.875rem}.stats strong{font-size:1.7rem}}
-button { font:inherit; cursor:pointer; }
-header button, header a, nav a, .daily-data summary { min-height:44px; display:inline-flex; align-items:center; }
-header button { padding:6px 14px; border:1px solid currentColor; border-radius:9px; background:transparent; color:inherit; }
-section { min-width:0; }
-@media(max-width:520px) {
-  main { padding:20px 0; }
-  section { padding:14px; }
-  .stats { grid-template-columns:1fr 1fr; }
-  .stats article:first-child { grid-column:1 / -1; }
-  th,td { overflow-wrap:anywhere; }
-  #trend text { font-size:17px; }
+:root{--ink:#2b3a55;--paper:#fbf7ee;--card:#fffdf7;--line:#c5bda9;--soft:#e6e1d5;--teal:#2f5d62;--orange:#e4572e;--muted:#4f5a66}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#d7cdbb .65px,transparent .8px);background-size:6px 6px;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;width:92%;margin:auto;padding:28px 0 56px;display:flex;flex-direction:column;gap:24px}
+a{color:var(--ink)}p{margin:0}h2{font-size:1.25rem;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #c26f2e;outline-offset:3px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+body>main>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #b8b5a8}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .sub{color:var(--muted);font-weight:500}
+.mark{display:inline-grid;place-items:center;width:36px;height:36px;background:var(--ink);color:#fff;border-radius:4px;transform:rotate(-7deg);font-weight:900}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions form{margin:0}
+.btn{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:650;text-decoration:none}
+.btn:hover{background:var(--ink);color:#fff}
+.btn-ink{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--orange)}
+
+.title{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.eyebrow{font:650 .78rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.title .eyebrow{color:var(--teal)}
+h1{margin:6px 0 0;font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.055em;line-height:1.05}
+h1 em{font-style:normal;color:var(--orange)}
+nav{display:inline-flex;padding:4px;gap:4px;background:#f1ebde;border:1px solid var(--line);border-radius:12px}
+nav a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:9px;text-decoration:none;font-weight:650}
+nav a[aria-current]{background:var(--ink);color:#fff}
+
+.card,article,section{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:3px 5px 0 #d6cbb7;padding:22px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats strong{display:block;font-size:2.5rem;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:var(--teal);margin-top:8px;font-variant-numeric:tabular-nums}
+.stats small{display:block;margin-top:6px;font-size:.9rem;color:var(--muted)}
+.stats article:first-child{border-top:5px solid var(--orange)}
+.stats .checkout{background:var(--ink);border-color:var(--ink);box-shadow:4px 5px 0 var(--orange);color:#fff}
+.stats .checkout .eyebrow{color:#f3d9a4}.stats .checkout strong{color:#fff}.stats .checkout small{color:#e6e1d5}
+
+.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.hint{font-size:.85rem;color:var(--muted)}
+#trend svg{display:block;width:100%;height:auto;margin-top:12px}
+#trend .target{cursor:crosshair}
+#trend text{font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted)}
+#day-report{margin-top:10px;background:#f4f0e5;border-radius:12px;padding:12px 16px}
+#day-report ul{margin:6px 0 0;padding:0;list-style:none;font-size:.92rem}
+#day-report li{display:flex;justify-content:space-between;gap:1rem}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+.daily-data ol{margin:0;padding:0;list-style:none}
+.daily-data li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
+
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--soft);vertical-align:middle}
+thead th{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
+tbody th{font-weight:500}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll td.num b{color:var(--orange)}
+.track{display:block;height:8px;margin-top:6px;border-radius:99px;background:#ece5d6;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:var(--teal)}
+.rate{display:flex;align-items:center;gap:10px}.rate .track{flex:1;margin:0}.rate .track i{background:var(--orange)}
+.rate span{font-size:.85rem;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:560px}
+.product-head p{margin-top:4px;color:var(--muted);font-size:.95rem;max-width:62ch}
+
+.voice-card{padding:clamp(18px,3vw,32px);background:#174b50;color:#fbf7ee;border:0;box-shadow:4px 5px 0 #9cb8b2}
+.voice-card h2{margin:0;font-size:1.5rem}
+.voice-card .voice-name,.voice-card small{color:#d2e4df}
+.voice-card fieldset{display:flex;gap:4px;margin:0;padding:3px;border:1px solid #8badaa;border-radius:12px}
+.voice-card button{padding:9px 13px;min-height:44px;background:transparent;border:0;border-radius:9px;color:inherit}
+.voice-card button[aria-pressed=true]{background:#fbf7ee;color:#19484c;font-weight:650}
+.voice-card :focus-visible{outline:3px solid #ffd48c;outline-offset:2px}
+.voice-card .voice-count{display:block;font-size:clamp(2.6rem,6vw,4rem);font-weight:700;line-height:1.15;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.voice-card .voice-reading{margin:22px 0}
+.voice-card footer{border-top:1px solid #608183;padding-top:12px}
+.voice-card a{color:inherit;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.voice-card small{display:block;font-size:.875rem}
+
+p.note{color:var(--muted);font-size:.9rem;max-width:80ch}
+@media(max-width:520px){
+  main{padding:20px 0 40px;gap:18px}
+  .card,article,section{padding:16px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stats article:first-child,.stats .checkout{grid-column:1 / -1}
+  .stats strong{font-size:1.8rem}
+  th,td{overflow-wrap:anywhere}
+  #trend text{font-size:17px}
 }
-</style></head><body><main><header><b>Ucan Pake AI / Dashboard pemilik</b><a href="/">Buka website</a><form action="/admin/logout" method="post"><button>Keluar</button></form></header><h1>Kunjungan website</h1><div class="line"><p>{{period}}</p><nav aria-label="Periode laporan">{{periods}}</nav></div>
-<div class="stats"><article>Tampilan halaman<strong>{{total}}</strong></article><article>Tampilan hari ini<strong>{{today}}</strong></article><article>Tampilan produk<strong>{{products}}</strong></article></div>
-<div class="reports"><section><h2>Tren harian</h2><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section><section><h2>Halaman paling sering dibuka</h2><table><thead><tr><th>Halaman</th><td>Tampilan</td></tr></thead><tbody>{{table}}</tbody></table></section></div>
-<section style="margin-top:22px"><h2>Minat beli per produk</h2>
-<p>Jumlah tampilan dan klik menuju Lynk.id selama periode yang dipilih. Pembayaran berhasil bisa lo cek di Lynk.id.</p>
-<table><thead><tr><th>Produk</th><th>Tampilan</th><th>Klik checkout</th></tr></thead><tbody>{{product_rows}}</tbody></table></section>
-<p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard untuk memperbarui laporan.</p>{{voice_tracker}}</main><script>
+</style></head><body><main>
+<header><div class="brand"><span class="mark" aria-hidden="true">U</span>Ucan Pake AI <span class="sub">/ Dashboard pemilik</span></div><div class="actions"><a class="btn" href="/">Buka website</a><form action="/admin/logout" method="post"><button class="btn">Keluar</button></form></div></header>
+<div class="title"><div><p class="eyebrow">{{period}}</p><h1>Dari kunjungan ke <em>checkout</em></h1></div><nav aria-label="Periode laporan">{{periods}}</nav></div>
+<div class="stats">
+<article><p class="eyebrow">Tampilan halaman</p><strong>{{total}}</strong><small>Semua halaman, periode ini</small></article>
+<article><p class="eyebrow">Tampilan hari ini</p><strong>{{today}}</strong><small>Sejak 00.00 WIB</small></article>
+<article><p class="eyebrow">Tampilan produk</p><strong>{{products}}</strong><small>Halaman detail produk</small></article>
+<article class="checkout"><p class="eyebrow">Klik checkout</p><strong>{{clicks}}</strong><small>{{click_rate}}</small></article>
+</div>
+{{voice_tracker}}
+<div class="reports">
+<section><div class="line"><h2>Tren harian</h2><span class="hint">Arahkan ke titik buat rincian</span></div><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section>
+<section><h2>Halaman paling sering dibuka</h2><table><thead><tr><th>Halaman</th><th class="num">Tampilan</th></tr></thead><tbody>{{table}}</tbody></table></section>
+</div>
+<section><div class="line product-head"><div><h2>Minat beli per produk</h2><p>Tampilan detail produk dan klik ke Lynk.id selama periode ini. Pembayaran yang berhasil dicek di Lynk.id.</p></div><a class="btn btn-ink" href="https://lynk.id" target="_blank" rel="noopener noreferrer">Buka Lynk.id</a></div>
+<div class="scroll"><table><thead><tr><th>Produk</th><th class="num">Tampilan</th><th class="num">Klik checkout</th><th style="width:30%">Klik / tampilan</th></tr></thead><tbody>{{product_rows}}</tbody></table></div></section>
+<p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard buat memperbarui laporan.</p>
+</main><script>
 const rows = [...document.querySelectorAll(".daily-data li")];
 const days = rows.map(row => ({
   label: row.querySelector("span").textContent,
@@ -59,21 +132,30 @@ const baseline = 166;
 const x = index => left + index * (right - left) / (days.length - 1);
 const y = value => baseline - 140 * value / topValue;
 for (const tick of [0, topValue / 2, topValue]) {
-  draw(svg, "line", {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke:"#d7d5ca"});
+  draw(svg, "line", {x1:left, x2:right, y1:y(tick), y2:y(tick), stroke: tick ? "#e6e1d5" : "#d7d5ca", "stroke-dasharray": tick ? "3 4" : "none"});
   draw(svg, "text", {x:left-8, y:y(tick)+4, "text-anchor":"end"}, tick);
 }
+const linePoints = days.map((day, i) => x(i) + "," + y(day.count)).join(" ");
+draw(svg, "polygon", {
+  points: x(0) + "," + baseline + " " + linePoints + " " + x(days.length - 1) + "," + baseline,
+  fill:"#2f5d62", "fill-opacity":".1"
+});
 draw(svg, "polyline", {
-  points:days.map((day, i) => x(i) + "," + y(day.count)).join(" "),
-  fill:"none", stroke:"#2f5d62", "stroke-width":3, "stroke-linejoin":"round"
+  points:linePoints, fill:"none", stroke:"#2f5d62", "stroke-width":3, "stroke-linejoin":"round", "stroke-linecap":"round"
 });
 const report = document.querySelector("#day-report");
-const marker = draw(svg, "circle", {r:5, fill:"#e4572e", visibility:"hidden", "pointer-events":"none"});
+const guide = draw(svg, "line", {y2:baseline, stroke:"#e4572e", "stroke-dasharray":"3 3", visibility:"hidden", "pointer-events":"none"});
+const marker = draw(svg, "circle", {r:6, fill:"#e4572e", stroke:"#fffdf7", "stroke-width":2, visibility:"hidden", "pointer-events":"none"});
 function selectDay(day, i) {
   marker.setAttribute("cx", x(i));
   marker.setAttribute("cy", y(day.count));
   marker.setAttribute("visibility", "visible");
+  guide.setAttribute("x1", x(i));
+  guide.setAttribute("x2", x(i));
+  guide.setAttribute("y1", y(day.count));
+  guide.setAttribute("visibility", "visible");
   const heading = document.createElement("strong");
-  heading.textContent = day.label + " · Total " + day.count + " tampilan";
+  heading.textContent = day.label + " · " + day.count + " tampilan";
   const list = document.createElement("ul");
   for (const [page, count] of day.pages) {
     const item = document.createElement("li");
@@ -104,7 +186,7 @@ days.forEach((day, i) => {
     }
   });
 });
-svg.append(marker);
+svg.append(guide, marker);
 for (const i of [0, Math.floor(days.length / 2), days.length - 1]) {
   draw(svg, "text", {x:x(i), y:194, "text-anchor":"middle"}, days[i].label);
 }

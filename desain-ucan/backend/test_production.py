@@ -55,8 +55,8 @@ class ProductionFlow(unittest.TestCase):
             self.assertIn(flag,cookie)
         session = dict(HTTP_COOKIE=cookie.split(";")[0])
         report = self.request("/admin/dashboard",**session)
-        self.assertIn(b"Tampilan halaman<strong>2",report["body"])
-        self.assertIn(b"Tampilan produk<strong>1",report["body"])
+        self.assertIn(b'Tampilan halaman</p><strong>2',report["body"])
+        self.assertIn(b'Tampilan produk</p><strong>1',report["body"])
         self.assertNotIn(b"127.0.0.1",report["body"])
         self.assertEqual(self.request("/admin/logout","POST",**session)["code"],303)
         self.assertEqual(self.request("/admin/dashboard",**session)["code"],303)
@@ -88,7 +88,7 @@ class ProductionFlow(unittest.TestCase):
         cookie = auth["headers"]["Set-Cookie"].split(";")[0]
         for period, count in [(7,1),(30,3)]:
             rows = self.request("/admin/dashboard",QUERY_STRING=f"days={period}",HTTP_COOKIE=cookie)["body"]
-            self.assertIn(f"<th>SQL Untuk Data Analyst</th><td>1</td><td>{count}</td>".encode(),rows)
+            self.assertIn(f'<th>SQL Untuk Data Analyst</th><td class="num">1</td><td class="num"><b>{count}</b></td>'.encode(),rows)
 
     def test_host_private_paths_and_rate_limit(self):
         self.assertEqual(self.request("/",HTTP_HOST="other.test")["code"],400)
