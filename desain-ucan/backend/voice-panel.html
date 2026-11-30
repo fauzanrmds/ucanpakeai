@@ -1,75 +1,65 @@
-<section class="voice-card" aria-labelledby="voice-title">
+<section class="voice" aria-labelledby="voice-title">
   <div class="line">
-    <div><p class="voice-name">ElevenLabs · Ucan – Warm Indonesian Storyteller</p><h2 id="voice-title">Karakter terpakai</h2></div>
-    <fieldset aria-label="Periode pemakaian voice">
-      <button type="button" data-voice-period="7d" aria-pressed="true">7 hari</button>
-      <button type="button" data-voice-period="1y" aria-pressed="false">12 bulan</button>
-    </fieldset>
-  </div>
-  <div class="voice-reading" aria-live="polite" aria-atomic="true">
-    <strong class="voice-count" id="voice-count">—</strong>
-    <span id="voice-period-label">karakter dalam 7 hari terakhir</span>
-  </div>
-  <footer class="line">
-    <div>
-      <small id="voice-time"></small>
-      <small id="voice-status" role="status">Mengambil data dari Voice Library…</small>
+    <div><p class="eyebrow">Voice ElevenLabs</p><h2 id="voice-title">Ucan – Warm Indonesian Storyteller</h2></div>
+    <div class="voice-actions">
+      <span class="pill" id="voice-pill"><span aria-hidden="true"></span><span id="voice-status" role="status">Mengambil data dari Voice Library…</span></span>
+      <button type="button" class="btn" id="voice-refresh">Perbarui</button>
     </div>
+  </div>
+  <div class="voice-stats" aria-live="polite">
+    <article><p class="eyebrow">Karakter terpakai · 7 hari</p><strong id="voice-7d">—</strong></article>
+    <article><p class="eyebrow">Karakter terpakai · 12 bulan</p><strong id="voice-1y">—</strong></article>
+  </div>
+  <div class="line voice-foot">
+    <small id="voice-time">Dicek tiap 5 menit selama tab aktif.</small>
     <a href="https://elevenlabs.io/app/voice-lab?voiceId=9xbpr4eAs6X2XRr5hfZ3" target="_blank" rel="noopener noreferrer">Lihat metrik kreator di ElevenLabs</a>
-  </footer>
+  </div>
 </section>
 <script>
 (() => {
-  const buttons = document.querySelectorAll('[data-voice-period]');
-  const count = document.getElementById('voice-count');
-  const label = document.getElementById('voice-period-label');
-  const status = document.getElementById('voice-status');
-  const time = document.getElementById('voice-time');
+  const get = id => document.getElementById('voice-' + id);
   const format = new Intl.NumberFormat('id-ID');
   const date = new Intl.DateTimeFormat('id-ID', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta'});
-  let latest = null;
-  let period = '7d';
+  const refresh = get('refresh');
+  const pill = get('pill');
   let loading = false;
   let expired = false;
 
-  function showCount() {
-    const value = latest?.['usage_character_count_' + period];
-    count.textContent = Number.isFinite(value) ? format.format(value) : '—';
-    label.textContent = period === '7d' ? 'karakter dalam 7 hari terakhir' : 'karakter dalam 12 bulan terakhir';
+  function show(value) {
+    return Number.isFinite(value) ? format.format(value) : '—';
   }
-
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      period = button.dataset.voicePeriod;
-      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-      showCount();
-    });
+  function setStatus(text, state) {
+    get('status').textContent = text;
+    pill.dataset.state = state;
   }
 
   async function update() {
     if (loading || expired || document.hidden) return;
     loading = true;
+    refresh.disabled = true;
     try {
       const response = await fetch('/admin/voice', {cache: 'no-store'});
       if (response.status === 401) {
         expired = true;
-        status.textContent = 'Sesi admin habis. Login kembali untuk memperbarui data.';
+        setStatus('Sesi admin habis, login lagi', 'error');
         return;
       }
       if (!response.ok) throw new Error();
-      const result = await response.json();
-      if (result.latest) {
-        latest = result.latest;
-        time.textContent = 'Terakhir diambil ' + date.format(latest.checked * 1000) + ' WIB';
-        showCount();
+      const {latest, notice} = await response.json();
+      if (latest) {
+        get('7d').textContent = show(latest.usage_character_count_7d);
+        get('1y').textContent = show(latest.usage_character_count_1y);
+        get('time').textContent = 'Terakhir diambil ' + date.format(latest.checked * 1000) + ' WIB. Dicek tiap 5 menit selama tab aktif.';
       }
-      status.textContent = result.notice || 'Dicek tiap 5 menit selama tab aktif.';
+      setStatus(notice || 'Terhubung ke Voice Library', notice ? 'warn' : 'ok');
     } catch {
-      status.textContent = 'Gagal memperbarui data ElevenLabs. Akan dicoba lagi.';
+      setStatus('Gagal memperbarui, dicoba lagi nanti', 'error');
     } finally {
       loading = false;
+      refresh.disabled = expired;
     }
   }
+  refresh.addEventListener('click', update);
   document.addEventListener('visibilitychange', update);
   setInterval(update, 300000);
   update();

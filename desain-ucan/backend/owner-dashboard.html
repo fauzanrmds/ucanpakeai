@@ -62,18 +62,21 @@ tbody th{font-weight:500}
 .scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:560px}
 .product-head p{margin-top:4px;color:var(--muted);font-size:.95rem;max-width:62ch}
 
-.voice-card{padding:clamp(18px,3vw,32px);background:#174b50;color:#fbf7ee;border:0;box-shadow:4px 5px 0 #9cb8b2}
-.voice-card h2{margin:0;font-size:1.5rem}
-.voice-card .voice-name,.voice-card small{color:#d2e4df}
-.voice-card fieldset{display:flex;gap:4px;margin:0;padding:3px;border:1px solid #8badaa;border-radius:12px}
-.voice-card button{padding:9px 13px;min-height:44px;background:transparent;border:0;border-radius:9px;color:inherit}
-.voice-card button[aria-pressed=true]{background:#fbf7ee;color:#19484c;font-weight:650}
-.voice-card :focus-visible{outline:3px solid #ffd48c;outline-offset:2px}
-.voice-card .voice-count{display:block;font-size:clamp(2.6rem,6vw,4rem);font-weight:700;line-height:1.15;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.voice-card .voice-reading{margin:22px 0}
-.voice-card footer{border-top:1px solid #608183;padding-top:12px}
-.voice-card a{color:inherit;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
-.voice-card small{display:block;font-size:.875rem}
+.voice{background:#f6f1e4}
+.voice h2{margin-top:2px}
+.voice .eyebrow{color:var(--teal)}
+.voice-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#e2ece8;color:#23474b;font-size:.88rem;font-weight:600}
+.pill>span:first-child{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.pill[data-state=warn]{background:#f6e3c3;color:#6b4513}.pill[data-state=warn]>span:first-child{background:#c26f2e}
+.pill[data-state=error]{background:#f7dcd3;color:#8a2c12}.pill[data-state=error]>span:first-child{background:var(--orange)}
+.btn:disabled{opacity:.5;cursor:default}
+.voice-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.voice-stats article{box-shadow:none}
+.voice-stats strong{display:block;font-size:2.5rem;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:var(--teal);margin-top:8px;font-variant-numeric:tabular-nums}
+.voice-stats .eyebrow{color:var(--muted)}
+.voice-foot{margin-top:12px;font-size:.88rem;color:var(--muted)}
+.voice-foot a{color:var(--teal);font-weight:650;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 
 p.note{color:var(--muted);font-size:.9rem;max-width:80ch}
 @media(max-width:520px){
@@ -81,7 +84,8 @@ p.note{color:var(--muted);font-size:.9rem;max-width:80ch}
   .card,article,section{padding:16px}
   .stats{grid-template-columns:1fr 1fr;gap:10px}
   .stats article:first-child,.stats .checkout{grid-column:1 / -1}
-  .stats strong{font-size:1.8rem}
+  .stats strong,.voice-stats strong{font-size:1.8rem}
+  .voice-stats{grid-template-columns:1fr}
   th,td{overflow-wrap:anywhere}
   #trend text{font-size:17px}
 }
@@ -94,13 +98,13 @@ p.note{color:var(--muted);font-size:.9rem;max-width:80ch}
 <article><p class="eyebrow">Tampilan produk</p><strong>{{products}}</strong><small>Halaman detail produk</small></article>
 <article class="checkout"><p class="eyebrow">Klik checkout</p><strong>{{clicks}}</strong><small>{{click_rate}}</small></article>
 </div>
-{{voice_tracker}}
 <div class="reports">
 <section><div class="line"><h2>Tren harian</h2><span class="hint">Arahkan ke titik buat rincian</span></div><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section>
 <section><h2>Halaman paling sering dibuka</h2><table><thead><tr><th>Halaman</th><th class="num">Tampilan</th></tr></thead><tbody>{{table}}</tbody></table></section>
 </div>
 <section><div class="line product-head"><div><h2>Minat beli per produk</h2><p>Tampilan detail produk dan klik ke Lynk.id selama periode ini. Pembayaran yang berhasil dicek di Lynk.id.</p></div><a class="btn btn-ink" href="https://lynk.id" target="_blank" rel="noopener noreferrer">Buka Lynk.id</a></div>
 <div class="scroll"><table><thead><tr><th>Produk</th><th class="num">Tampilan</th><th class="num">Klik checkout</th><th style="width:30%">Klik / tampilan</th></tr></thead><tbody>{{product_rows}}</tbody></table></div></section>
+{{voice_tracker}}
 <p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard buat memperbarui laporan.</p>
 </main><script>
 const rows = [...document.querySelectorAll(".daily-data li")];
