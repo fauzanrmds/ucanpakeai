@@ -196,9 +196,12 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
   .desk-note { width: 72%; }
 }
 @media (max-width: 520px) {
-  .workbench { --stage-y: .77; --stage-zoom: .85; min-height: 480px; }
-  .workbench .desk-note { width: 88%; }
-  .workbench .character { width: 38%; }
+  .workbench { --stage-y: .77; --stage-zoom: .85; min-height: 330px; padding-block: 18px; }
+  .workbench .desk-note { width: 70%; }
+  .workbench .desk-note h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .workbench .desk-note p { font-size: .85rem; }
+  .workbench .desk-note small { margin-top: 10px; font-size: .72rem; }
+  .workbench .character { width: 34%; }
 }
 
 .products { grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); }
@@ -290,6 +293,31 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
 .products .info { display: flex; flex-direction: column; align-items: flex-start; flex: 1; }
 .products .info h3 { margin-bottom: auto; }
 .products .cover { height: auto; aspect-ratio: 1; }
+.start-badge {
+  display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 999px;
+  background: var(--orange); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+}
+.products .card:has(.start-badge) { border-color: var(--orange); box-shadow: 4px 5px 0 var(--orange); }
+
+/* HP: kartu produk ringkas (sampul kecil di kiri) biar tujuh produk nggak makan layar. */
+@media (max-width: 600px) {
+  .products { gap: 14px; }
+  .products .card { flex-direction: row; align-items: stretch; border-radius: 16px; }
+  .products .card .sale-art { width: 38%; flex-shrink: 0; align-self: center; aspect-ratio: 1; object-fit: contain; }
+  .topic-grid .topic-card { display: grid; grid-template-columns: 34% 1fr; align-items: stretch; }
+  .topic-grid .topic-card img { height: 100%; object-fit: cover; }
+  .topic-grid .topic-copy { padding: 12px 14px; }
+  .topic-grid .topic-copy h3 { font-size: 1.1rem; margin: 4px 0; }
+  .topic-grid .topic-copy p { font-size: .9rem; line-height: 1.45; }
+  .products .info { padding: 12px 14px; min-width: 0; }
+  .products .info small { font-size: .72rem; }
+  .products .info h3 { font-size: 1.05rem; line-height: 1.25; margin: 4px 0 auto; }
+  .products .sale-price { margin-block: 8px; gap: 8px; }
+  .products .sale-price strong { font-size: 1.05rem; }
+  .products .burst { width: 46px; height: 22px; font-size: .68rem; }
+  .products .product-link { padding: 8px 14px; margin-top: 4px; font-size: .9rem; }
+  .start-badge { font-size: .7rem; padding: 3px 8px; margin-bottom: 4px; }
+}
 
 .site-footer {
   width: 100%;
