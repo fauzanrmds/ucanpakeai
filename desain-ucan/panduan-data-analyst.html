@@ -9,64 +9,173 @@
   <link rel="icon" href="assets/favicon-round.png">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="sql/editor.css">
   <style>
-    main {max-width:46rem;padding:3rem 0}
+    main {padding:3rem 0}
+    .guide-next {display:flex;align-items:center;gap:1rem;margin:0 0 2rem}
+    .guide-next img {border-radius:6px}
+    .guide-next p {margin:0}
+    .guide-article {margin-bottom:3rem}
     h1 {font-size:clamp(2.5rem,6vw,4rem)}
     h2 {font-size:clamp(1.55rem,4vw,2rem);margin-bottom:.75rem}
-    section {padding:1.7rem 0;border-top:1px solid #bac2b8}
-    article > p, section p + p {margin:.85rem 0}
-    pre {overflow:auto;background:#e6ede1;padding:1rem;border-radius:.5rem}
+    .guide-article > section {padding:1.7rem 0;border-top:1px solid #bac2b8}
+    .guide-article > p, .guide-article section p + p {margin:.85rem 0}
+    .guide-article pre {overflow:auto;background:#e6ede1;padding:1rem;border-radius:.5rem}
+    #pakai-ai blockquote {
+      margin: 1rem 0;
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      background: #f7efdf;
+      border: 1px solid #c5bda9;
+      border-inline-start: 4px solid var(--teal);
+      border-radius: 12px;
+    }
   </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Article","headline":"Tutorial data analyst untuk pemula","inLanguage":"id","url":"https://ucanpakeai.com/panduan-data-analyst.html","author":{"@type":"Person","name":"Ucan","url":"https://ucanpakeai.com/#ucan"}}
+  </script>
+  <script>
+    function followMovedVideo() {
+      if (['#video', '#shorts'].includes(location.hash)) {
+        location.replace('cara-bikin-video-pakai-ai.html' + location.search + location.hash);
+      }
+    }
+    followMovedVideo();
+    window.addEventListener('hashchange', followMovedVideo);
   </script>
 </head>
 <body>
 <header>
   <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
   <nav aria-label="Navigasi utama">
-    <a href="/">Beranda</a>
-    <a href="/#video">Video</a>
-    <a href="/#rak">Rak digital</a>
+    <a href="/#kerja" aria-current="location">Kerja</a>
+    <a href="/#eksperimen">Eksperimen</a>
+    <a href="/#rak">Produk digital</a>
     <a href="/#ucan">Tentang</a>
   </nav>
 </header>
-<main><article>
-  <small>Catatan kerja · <a href="/#ucan">Ucan</a></small>
-  <h1>Tutorial data analyst untuk pemula</h1>
-  <p>Kerjaan data analyst sering mulai dari pertanyaan sederhana. Misalnya, cabang kedai mana yang omzetnya paling tinggi? Di tutorial ini lo bisa ngolah tujuh transaksi, ngecek hasilnya, lalu nulis kesimpulan yang bisa dipakai tim.</p>
-  <section id="mulai"><h2>Belajar data analyst mulai dari mana?</h2>
-    <p>Ambil satu tabel transaksi kecil dan jawab satu pertanyaan bisnis. Untuk omzet per cabang, kenali dulu arti satu baris, hitung jumlah barang kali harga satuan, lalu jumlahkan per cabang. Kerjain di Excel dulu supaya tiap angka kelihatan, terus ulangi di SQL. Bandingkan kedua hasilnya.</p>
-    <p><a href="/#roadmap">Lihat roadmap belajar 12 minggu</a>.</p>
-  </section>
-  <section id="karier"><h2>Gimana cara jadi data analyst dari nol?</h2>
-    <p>Mulai dari proyek yang bisa lo jelasin saat interview. Untuk proyek pertama, simpan tabel transaksi, query yang lo pakai, satu grafik perbandingan cabang, dan kesimpulan singkat. Orang yang baca portofolio lo harus bisa ngikutin cara lo sampai ke kesimpulan itu.</p>
-    <p>Di contoh Kopi Senja, Bandung dan Jakarta sama-sama menghasilkan Rp108.000. Kalau lo cuma menulis “Bandung paling laris”, pembaca bakal melewatkan Jakarta. Tulis ukuran yang lo bandingkan, sebutkan hasil seri itu, dan jelaskan bahwa datanya cuma tujuh transaksi contoh. <a href="/#roadmap">Ikuti urutan belajar dari spreadsheet sampai persiapan interview</a>.</p>
-  </section>
-  <section id="pakai-ai"><h2>Gimana data analyst pakai AI buat analisis data?</h2>
+<main>
+<section id="roadmap" class="roadmap" aria-labelledby="roadmap-title">
+  <div class="roadmap-intro">
+    <small>Roadmap data analyst</small>
+    <h1 id="roadmap-title">Dari nol sampai lamaran pertama.</h1>
+    <p>Mulai dari satu spreadsheet. Dalam rencana 12 minggu ini, lo bakal ngolah data, bikin portofolio, lalu bawa hasil kerja lo ke interview. Temponya bisa lo sesuaikan.</p>
+    <p><a href="#mulai">Mulai latihan dengan kasus kedai kopi</a></p>
+    <a href="produk/ebook-01.html#cuplikan">Intip latihan di e-book pemula <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="roadmap-steps">
+    <details open>
+      <summary><small>Minggu 1–3</small> Kenalan sama data lewat pengeluaran lo</summary>
+      <p>Catat tanggal, kategori, dan nominal pengeluaran di Excel atau Sheets. Rapikan kategori, cek transaksi dobel, lalu bikin tabel pivot. Bandingin rata-rata dan median belanja harian. Hari mana yang bikin angkanya beda jauh?</p>
+      <p>Lo punya <strong>satu rekap bulanan</strong> dan penjelasan singkat tentang pola belanja lo.</p>
+    </details>
+    <details>
+      <summary><small>Minggu 4–7</small> Jawab pertanyaan bisnis pakai SQL</summary>
+      <p>Pakai tabel transaksi kedai kopi buat mencari cabang dengan omzet tertinggi. Mulai dari SELECT dan GROUP BY, lalu gabungkan tabel produk pakai JOIN. Cocokkan total omzet sebelum dan sesudah tabel digabung.</p>
+      <p>Simpan <strong>query peringkat cabang</strong> yang bisa lo jalankan ulang dan jelaskan cara ngeceknya.</p>
+    </details>
+    <details>
+      <summary><small>Minggu 8</small> Bikin dashboard satu halaman</summary>
+      <p>Bayangin pemilik kedai nanya, “Cabang mana yang penjualannya mulai turun?” Pakai grafik garis buat nunjukin tren mingguan. Tulis satu temuan dan satu hal yang perlu dicek bareng tim cabang.</p>
+      <p>Bawa <strong>dashboard satu halaman</strong> itu ke diskusi tim.</p>
+    </details>
+    <details>
+      <summary><small>Minggu 9–10</small> Susun portofolio dan draf CV</summary>
+      <p>Ambil data publik, misalnya pengeluaran rumah tangga dari BPS. Pilih satu pertanyaan, jelaskan cara lo mengolah datanya, lalu tunjukin temuan dan batasannya. Ulangi dengan pertanyaan kedua dan cantumkan proyek yang paling relevan di CV.</p>
+      <p>Siapkan <strong>dua link studi kasus dan satu draf CV</strong> buat melamar.</p>
+    </details>
+    <details>
+      <summary><small>Minggu 11–12</small> Latihan interview dan kirim lamaran</summary>
+      <p>Cari lowongan junior yang tugasnya nyambung sama proyek lo. Sesuaikan CV, lalu latihan menjawab “Gimana lo tahu angka ini benar?” sambil nunjukin query atau tabelnya. Kirim lamaran dan catat kapan perlu follow-up.</p>
+      <p>Setelah <strong>lamaran pertama terkirim</strong>, simpan CV dan studi kasus yang lo kirim supaya siap pas dipanggil interview.</p>
+    </details>
+    <details>
+      <summary><small>Saat mulai kerja</small> Beresin request pertama dari tim</summary>
+      <p>Saat diminta laporan penjualan, sepakati dulu siapa yang pakai, keputusan apa yang mau diambil, dan apakah omzet sudah dikurangi retur. Cocokkan satu hari transaksi dengan angka tim sebelum lo kirim laporan lengkap.</p>
+      <p>Sertakan definisi metrik dan sumber angka di <strong>laporan pertama lo</strong> supaya tim bisa ngecek lagi.</p>
+    </details>
+  </div>
+</section>
+<aside class="guide-next">
+  <img src="assets/catatan/koleksi-belajar.jpg" alt="" width="72" height="48">
+  <div><h2>Udah mahir ngolah data?</h2>
+  <p><a href="#pakai-ai">Lanjut ke bagian pakai AI</a> buat nulis query, ngecek hasil, dan nyiapin balasan ke tim.</p></div>
+</aside>
+<div class="guide-article">
+  <section id="pakai-ai"><h2>Pakai AI buat analisis data</h2>
     <p>Mulai dengan ngasih AI pertanyaan bisnis dan nama kolom. Untuk latihan ini, coba prompt berikut.</p>
     <blockquote>Gue punya tabel transaksi dengan kolom cabang, qty, dan harga satuan. Tulis query SQLite untuk menghitung omzet per cabang. Nama cabang kadang beda huruf besar atau kecil. Jelasin cara ngecek apakah grand total tetap sama.</blockquote>
-    <p>Salin query hasilnya ke <a href="coba-sql.html">editor SQL gratis</a>. Jumlahkan omzet semua cabang dan bandingkan dengan Rp310.000 dari tabel asal. Baru setelah angkanya cocok, minta AI bantu merangkum hasilnya untuk tim. <a href="/#prompt">Coba prompt untuk pekerjaan data lainnya</a>.</p>
+    <p>Salin query hasilnya ke <a href="#coba-sql">editor SQL di bawah</a>. Jumlahkan omzet semua cabang dan bandingkan dengan Rp310.000 dari tabel asal. Baru setelah angkanya cocok, minta AI bantu merangkum hasilnya untuk tim. <a href="#prompt">Coba prompt untuk pekerjaan data lainnya</a>.</p>
   </section>
-  <section id="sql"><h2>Kenapa Bandung muncul dua kali di hasil GROUP BY?</h2>
-    <p>Di tujuh transaksi contoh Kopi Senja, nama cabang ditulis “Bandung” dan “bandung”. SQLite di latihan ini memisahkan kedua ejaan, jadi omzetnya terpecah jadi Rp72.000 dan Rp36.000. Samakan kapitalisasinya sebelum menjumlahkan omzet.</p>
-    <pre><code>SELECT UPPER(TRIM(cabang)) AS nama_cabang,
-       SUM(qty * harga) AS omzet
-FROM transaksi
-GROUP BY UPPER(TRIM(cabang));</code></pre>
-    <p>Hasil untuk BANDUNG adalah Rp108.000. <a href="coba-sql.html">Jalankan query pada tabel asli di latihan Kopi Senja</a>.</p>
+<section id="prompt" class="prompt-shelf" aria-labelledby="prompt-title">
+  <div class="section-title"><h2 id="prompt-title">Prompt dari meja kerja gue</h2></div>
+  <p class="prompt-intro">Pilih prompt yang sesuai sama kerjaan lo hari ini. Ganti bagian dalam [kurung siku] pakai contoh data dummy atau ringkasan yang aman dibagikan.</p>
+  <details id="prompt-pagi" open>
+    <summary>Cek tiga kerjaan tiap pagi</summary>
+    <pre class="prompt-text">Bantu gue cek tiga hal ini secara berurutan. Pakai ringkasan yang gue tempel di bawah.
+
+1. Dari [ringkasan email], mana yang mendesak atau minta data?
+2. Dari [status pipeline semalam], proses mana yang gagal atau terlambat?
+3. Bandingkan [angka dashboard hari ini] dengan [angka pembanding]. Tandai perubahan yang melewati [batas wajar].
+
+Kalau ada yang aneh, stop dan laporin temuan pertama beserta buktinya. Kalau ada bahan yang kurang, minta dulu. Kalau semua oke, lanjut ke tugas berikutnya.</pre>
+  </details>
+  <details>
+    <summary>Perjelas request “tolong bikinin data penjualan”</summary>
+    <pre class="prompt-text">Tim gue minta: “[isi request]”. Bantu gue nyusun balasan chat sebelum mulai narik data.
+
+Catat dulu hal yang sudah jelas. Lalu pilih maksimal tiga pertanyaan yang jawabannya bakal mengubah isi laporan. Pertimbangkan keputusan yang mau diambil, definisi metrik, periode, dan apakah datanya perlu dirinci per produk atau per cabang.
+
+Tulis balasannya dalam satu pesan singkat yang bisa gue kirim. Biarkan tim yang menjawab bagian yang masih ambigu.</pre>
+  </details>
+  <details id="prompt-cek-sql">
+    <summary>Cek angka sebelum kirim hasil query SQL</summary>
+    <pre class="prompt-text">Gue bikin laporan [metrik] per [misalnya: cabang per bulan]. Ini query gue:
+[tempel query dengan nama tabel dan kolom samaran]
+
+Bikinin tiga query pengecekan untuk [dialek SQL]:
+1. Cocokkan total sebelum dan sesudah JOIN pada periode dan filter yang sama.
+2. Cari kombinasi kunci yang muncul lebih dari sekali, lalu bandingkan jumlah baris dengan [jumlah yang diharapkan].
+3. Hitung nilai NULL di kolom yang dipakai untuk JOIN dan menghitung metrik.
+
+Untuk tiap cek, jelasin hasil seperti apa yang perlu gue telusuri. Gue bakal jalanin sendiri dan kasih hasilnya.</pre>
+  </details>
+</section>
+  <section id="mulai" aria-labelledby="latihan-title">
+    <h2 id="latihan-title">Latihan SQL: hitung omzet Kopi Senja</h2>
+    <p>Dari tujuh transaksi di bawah, cari cabang dengan omzet tertinggi. Jalankan query awal, cek kenapa Bandung muncul dua kali, lalu ubah query supaya tiap cabang cuma muncul sekali.</p>
+    <a data-sql-exercise href="coba-sql.html">Buka latihan SQL Kopi Senja</a>
   </section>
-  <section id="join"><h2>Kenapa omzet naik setelah JOIN?</h2>
-    <p>Kalau satu transaksi cocok dengan dua baris di tabel referensi, nilai transaksi itu ikut terjumlah dua kali. Misalnya transaksi Rp44.000 ketemu dua baris referensi cabang, kontribusinya menjadi Rp88.000. Bandingkan jumlah baris dan omzet sebelum dan sesudah JOIN, lalu telusuri ID transaksi yang muncul berulang. Pastikan tabel referensi punya satu baris yang tepat untuk tiap kunci yang dipakai.</p>
-    <p><a href="produk/ebook-02.html">Lihat materi SQL tentang selisih omzet</a>.</p>
-  </section>
-  <section id="excel"><h2>Gimana cara cek total PivotTable di Excel?</h2>
-    <p>Tambahkan kolom omzet dari jumlah barang kali harga satuan. Di PivotTable, taruh cabang di Rows dan omzet di Values dengan agregasi Sum. Untuk tujuh baris Kopi Senja, grand total harus Rp310.000. Kalau total cocok tapi Bandung masih terpisah di laporan lain, cek juga spasi dan ejaan nama cabangnya.</p>
-    <p><a href="produk/ebook-03.html">Intip latihan rekonsiliasi laporan Excel</a>.</p>
-  </section>
-  <section id="ai"><h2>Gimana cara ngecek query SQL buatan AI?</h2>
-    <p>Pilih satu cabang dan hitung manual dari data mentah. Untuk Bandung, dua kopi seharga Rp22.000, satu matcha Rp28.000, dan dua croissant seharga Rp18.000 menghasilkan Rp108.000. Kalau hasil query beda, periksa filter tanggal, penulisan cabang, lalu jumlah baris setelah JOIN.</p>
-    <p><a href="/#prompt">Buka kumpulan prompt kerja data Ucan</a>.</p>
-  </section>
-</article></main>
+</div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="footer-inner">
+    <div class="footer-directory">
+      <div class="footer-profile">
+        <a class="footer-brand" href="/"><img src="/assets/favicon-round.png" width="42" height="42" alt="">Ucan Pake AI</a>
+        <p>Catatan gue soal kerja, eksperimen sehari-hari, dan produk digital yang gue bikin dari pengalaman sendiri.</p>
+      </div>
+      <div class="footer-group">
+        <h2>Jelajahi</h2>
+        <a href="/#kerja">Kerja</a>
+        <a href="/#eksperimen">Eksperimen</a>
+        <a href="/#rak">Produk digital</a>
+        <a href="/#ucan">Tentang Ucan</a>
+      </div>
+      <div class="footer-group">
+        <h2>Produk digital</h2>
+        <a href="/produk/ebook-01.html">E-book pemula</a>
+        <a href="/produk/paket-lengkap.html">Paket lengkap</a>
+      </div>
+      <div class="footer-group">
+        <h2>Ikuti Ucan</h2>
+        <a href="https://www.youtube.com/@ucanpakeai">YouTube</a>
+        <a href="https://www.tiktok.com/@ucanpakeai">TikTok</a>
+        <a href="https://www.instagram.com/ucanpakeai/">Instagram</a>
+        <a href="https://x.com/fauzanrmds">X</a>
+      </div>
+    </div>
+    <div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Checkout produk digital melalui Lynk.id</span></div>
+  </div>
+</footer>
+<script src="prompt-copy.js"></script>
 </body></html>

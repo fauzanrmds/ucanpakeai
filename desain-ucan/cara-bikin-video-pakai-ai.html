@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="studio.css">
   <style>
-    main {max-width:50rem;padding:3rem 0}
+    main {padding:3rem 0}
     h1 {font-size:clamp(2.3rem,6vw,3.7rem)}
     h2 {font-size:clamp(1.45rem,3.6vw,1.9rem);margin-bottom:.75rem}
     h3 {font-size:1.1rem;margin:1.2rem 0 .4rem}
@@ -23,7 +23,9 @@
     article > p, section p + p, section p + ul, section ul + p {margin:.85rem 0}
     section ul, section ol {padding-left:1.25rem}
     section li + li {margin-top:.35rem}
-    .lead {font-size:1.1rem;max-width:42rem;margin:.9rem 0}
+    .lead {font-size:1.1rem;margin:.9rem 0}
+    .video-divider {border:0;border-top:1px solid #bac2b8;margin:0}
+    #video .shorts {margin-bottom:0}
     .progress {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.3rem 0 .3rem}
     .job {background:#fffdf7;border:1px solid #c5bda9;border-radius:16px;padding:14px 16px}
     .job-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -50,7 +52,6 @@
     .studio-note {font-size:.9rem;color:#5a5245}
     figure {margin:1.1rem 0}
     figure img {display:block;width:100%;height:auto;border-radius:14px;border:1px solid #c5bda9}
-    figcaption {font-size:.9rem;color:#5a5245;margin-top:.45rem}
     .check {background:#e6ede1;border-left:4px solid var(--teal);padding:.75rem 1rem;border-radius:0 10px 10px 0;margin:.9rem 0}
     .check strong {color:var(--teal)}
     .tools {width:100%;border-collapse:collapse;font-size:.97rem}
@@ -81,16 +82,34 @@
 <header>
   <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
   <nav aria-label="Navigasi utama">
-    <a href="/">Beranda</a>
-    <a href="/#video">Video</a>
-    <a href="/#rak">Rak digital</a>
+    <a href="/#kerja">Kerja</a>
+    <a href="/#eksperimen" aria-current="location">Eksperimen</a>
+    <a href="/#rak">Produk digital</a>
     <a href="/#ucan">Tentang</a>
   </nav>
 </header>
 <main><article>
-  <small>Catatan kerja · <a href="/#ucan">Ucan</a></small>
+  <small><a href="/#eksperimen">Eksperimen</a> · <a href="/#ucan">Ucan</a></small>
   <h1>Cara bikin video pakai AI, tanpa aplikasi edit</h1>
   <p class="lead">Shorts 3D gue dibikin dengan ngobrol sama AI. Gue ga buka aplikasi edit sama sekali. Ini langkah persis yang gue pakai, termasuk bagian yang tetep gue cek, karena AI-nya beberapa kali salah tanpa ngasih error.</p>
+<section id="video"><div class="section-title"><h2>Video pendek</h2>
+<div class="rail-controls" aria-label="Navigasi video">
+  <button type="button" aria-controls="shorts" id="previous" aria-label="Video sebelumnya" disabled><span aria-hidden="true">‹</span></button>
+  <button type="button" aria-controls="shorts" id="next" aria-label="Video berikutnya"><span aria-hidden="true">›</span></button>
+</div></div><div class="shorts" id="shorts" tabindex="0" role="region" aria-label="Koleksi video pendek"><article><video controls playsinline preload="none" aria-label="Dibayar buat nyari angka yang salah" poster="assets/ep01.jpg" src="../animasi/ep01/ep01.mp4"><track kind="captions" src="assets/ep01.vtt" srclang="id" label="Indonesia"></video><h3>Berburu angka salah</h3>
+  <a class="short-book" href="produk/ebook-02.html#cuplikan">Kasus JOIN dobel di e-book SQL <span aria-hidden="true">&rarr;</span></a></article>
+<article><video controls playsinline preload="none" aria-label="1 prompt, 3 cek data tiap pagi" poster="assets/ep02.jpg" src="../animasi/ep02/ep02.mp4"><track kind="captions" src="assets/ep02.vtt" srclang="id" label="Indonesia"></video><h3>1 prompt, 3 cek</h3>
+  <a class="short-book" href="panduan-data-analyst.html#prompt-pagi">Salin prompt pagi <span aria-hidden="true">&darr;</span></a>
+  <a class="short-book" href="produk/ebook-01.html#cuplikan">Template prompt lain di e-book pemula <span aria-hidden="true">&rarr;</span></a></article>
+<article><video controls playsinline preload="none" aria-label="3 jebakan AI saat ngolah data" poster="assets/ep03.jpg" src="../animasi/ep03/ep03.mp4"><track kind="captions" src="assets/ep03.vtt" srclang="id" label="Indonesia"></video><h3>3 jebakan AI</h3>
+  <a class="short-book" href="produk/ebook-02.html#isi">Bab NULL &amp; tanggal di e-book SQL <span aria-hidden="true">&rarr;</span></a>
+  <a class="short-book" href="produk/ebook-05.html#isi">Bab rata-rata di e-book statistika <span aria-hidden="true">&rarr;</span></a></article>
+<article><video controls playsinline preload="none" aria-label="Query SQL dari AI? Cek 3 hal ini" poster="assets/ep04.jpg" src="../animasi/ep04/ep04.mp4"><track kind="captions" src="assets/ep04.vtt" srclang="id" label="Indonesia"></video><h3>Cek SQL buatan AI</h3>
+  <a class="short-book" href="panduan-data-analyst.html#prompt-cek-sql">Salin prompt 3 cek query <span aria-hidden="true">&darr;</span></a>
+  <a class="short-book" href="produk/ebook-02.html#cuplikan">Telusuri total yang beda di e-book SQL <span aria-hidden="true">&rarr;</span></a></article>
+<article><video controls playsinline preload="none" aria-label="3 jenis data kantor yang jangan dikirim ke AI" poster="assets/ep05.jpg" src="../animasi/ep05/ep05.mp4"><track kind="captions" src="assets/ep05.vtt" srclang="id" label="Indonesia"></video><h3>3 data rahasia kantor</h3>
+  <a class="short-book" href="panduan-data-analyst.html#prompt">Salin prompt pakai data dummy <span aria-hidden="true">&darr;</span></a></article></div></section>
+  <hr class="video-divider">
   <div class="progress" aria-label="Progress produksi">
     <div class="job">
       <div class="job-head"><small>Short</small></div>
@@ -121,11 +140,10 @@
       </ul>
     </div>
   </div>
-  <p class="studio-note">Progress per 29 Nov 2026. Waktunya dihitung pas AI lagi kerja, belum termasuk jeda nunggu gue mutusin.</p>
+  <p class="studio-note">Waktunya dihitung pas AI lagi kerja, belum termasuk jeda nunggu gue mutusin.</p>
   <div class="studio">
     <img src="assets/tutorial/alur-produksi.jpg" width="1200" height="300" alt="Alur produksi dalam gaya kertas 3D: naskah, suara AI, tabel timing kata, kode adegan, render, lalu dicek Ucan">
   </div>
-  <p class="studio-note">Alurnya dari kiri ke kanan: dari naskah sampai dicek.</p>
 
   <section id="alat"><h2>Alat yang gue pakai</h2>
     <table class="tools">
@@ -156,7 +174,6 @@
     <p>AI dengerin suaranya lagi pakai faster-whisper, terus nyocokin hasilnya ke naskah. Hasilnya bukan video, tapi tabel: kata, detik mulai, detik selesai. Satu Short isinya 66 sampai 116 baris. Tabel ini yang nanti nentuin kapan tiap kertas muncul dan kapan caption nyala.</p>
     <figure>
       <img src="assets/tutorial/tabel-kata.jpg" width="1200" height="537" loading="lazy" alt="Tabel timing kata EP13 dalam gaya kertas 3D. Kata data muncul tiga kali: detik 16,50, 18,56, dan 27,02, ditandai ke-1, ke-2, ke-3">
-      <figcaption>Tabel timing kata asli dari EP13. Kata "data" muncul tiga kali, dan yang dimaksud yang ketiga.</figcaption>
     </figure>
     <p class="check"><strong>Yang gue cek:</strong> daftar kata yang muncul lebih dari sekali. Kalau gue minta "pas suaranya bilang data, munculin kartu", AI bakal ngambil kemunculan pertama. Di EP13, kemunculan pertama itu 10 detik lebih awal dari yang gue maksud.</p>
   </section>
@@ -188,7 +205,6 @@
     <p>Setelah jadi, ada cek otomatis yang ngeluarin angka, bukan cuma "oke": durasi, beda frame pertama dan terakhir, dan level suaranya. Terus AI bikin lembar frame buat gue liat sekilas.</p>
     <figure>
       <img src="assets/tutorial/lembar-cek-ep19.jpg" width="1200" height="711" loading="lazy" alt="Lembar frame EP19 versi 3D, potongan video tiap beberapa detik buat dicek sekilas">
-      <figcaption>Lembar frame asli EP19. Hasil ceknya: 30,60 detik, beda frame awal-akhir 1,9/255, puncak suara −1,2 dB.</figcaption>
     </figure>
   </section>
 
@@ -196,7 +212,6 @@
     <p>Cover juga digambar dari kertas yang sama, beda susunan per platform. YouTube Shorts pakai satu layar penuh. TikTok semua isinya masuk potongan 3:4 di grid profil. Instagram teksnya masuk kotak 1:1 di tengah.</p>
     <figure>
       <img src="assets/tutorial/hasil-ep21.jpg" width="1144" height="672" loading="lazy" alt="Tiga potongan frame Short EP21: kartu judul Data Analyst Digantiin AI, grafik tren omzet, dan dashboard">
-      <figcaption>Hasil akhirnya: tiga potongan frame dari EP21.</figcaption>
     </figure>
     <p class="check"><strong>Yang gue cek:</strong> label AI di YouTube. Menurut <a href="https://support.google.com/youtube/answer/14328491">Help Center YouTube</a>, animasi yang jelas ga realistis dan clone suara lo sendiri ga wajib dilabel. Kalau suaranya bukan suara lo, centang aja.</p>
   </section>
@@ -270,6 +285,37 @@ Kalau ada yang ga lolos, sebutin detiknya.</pre>
     </div>
   </section>
 </article></main>
+<footer class="site-footer" id="footer">
+  <div class="footer-inner">
+    <div class="footer-directory">
+      <div class="footer-profile">
+        <a class="footer-brand" href="/"><img src="/assets/favicon-round.png" width="42" height="42" alt="">Ucan Pake AI</a>
+        <p>Catatan gue soal kerja, eksperimen sehari-hari, dan produk digital yang gue bikin dari pengalaman sendiri.</p>
+      </div>
+      <div class="footer-group">
+        <h2>Jelajahi</h2>
+        <a href="/#kerja">Kerja</a>
+        <a href="/#eksperimen">Eksperimen</a>
+        <a href="/#rak">Produk digital</a>
+        <a href="/#ucan">Tentang Ucan</a>
+      </div>
+      <div class="footer-group">
+        <h2>Produk digital</h2>
+        <a href="/produk/ebook-01.html">E-book pemula</a>
+        <a href="/produk/paket-lengkap.html">Paket lengkap</a>
+      </div>
+      <div class="footer-group">
+        <h2>Ikuti Ucan</h2>
+        <a href="https://www.youtube.com/@ucanpakeai">YouTube</a>
+        <a href="https://www.tiktok.com/@ucanpakeai">TikTok</a>
+        <a href="https://www.instagram.com/ucanpakeai/">Instagram</a>
+        <a href="https://x.com/fauzanrmds">X</a>
+      </div>
+    </div>
+    <div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Checkout produk digital melalui Lynk.id</span></div>
+  </div>
+</footer>
+<script src="carousel.js"></script>
 <script src="prompt-copy.js"></script>
 <script type="module" src="video-ai-3d.js"></script>
 </body></html>

@@ -9,7 +9,7 @@
   },
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.ucanpakeai.com" }], "destination": "https://ucanpakeai.com/:path*", "permanent": true },
-    { "source": "/prompt", "destination": "/#prompt", "permanent": false }
+    { "source": "/prompt", "destination": "/panduan-data-analyst.html#prompt", "permanent": false }
   ],
   "rewrites": [
     { "source": "/admin", "destination": "/api/site?route=/admin" },

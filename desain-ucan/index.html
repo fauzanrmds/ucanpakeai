@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-round.png">
 <title>Belajar Data Analyst dengan SQL, Excel dan AI | Ucan Pake AI</title>
-<meta name="description" content="Catatan kerja data analyst: cara pake AI buat kerjaan data dan kantor, plus cara ngecek hasilnya. Prompt siap copas, roadmap 12 minggu, dan e-book Seri Data Analyst.">
+<meta name="description" content="E-book dari pengalaman Ucan jadi data analyst, cerita pakai AI buat kerja dan keseharian, serta eksperimen dengan model AI.">
 <link rel="canonical" href="https://ucanpakeai.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ucan Pake AI">
 <meta property="og:locale" content="id_ID">
 <meta property="og:url" content="https://ucanpakeai.com/">
 <meta property="og:title" content="Belajar Data Analyst dengan SQL, Excel dan AI | Ucan Pake AI">
-<meta property="og:description" content="Kerja pakai AI, tetap gue cek. Prompt siap copas, roadmap 12 minggu, dan e-book Seri Data Analyst.">
+<meta property="og:description" content="E-book dari pengalaman Ucan jadi data analyst, cerita pakai AI buat kerja dan keseharian, serta eksperimen dengan model AI.">
 <meta property="og:image" content="https://ucanpakeai.com/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,146 +22,88 @@
 <link rel="image_src" href="assets/og-image.jpg">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="studio.css">
-<script>if (location.hash === '#coba-sql') location.replace('coba-sql.html' + location.search);</script>
+<script>
+function followMovedSection() {
+  const hash = location.hash;
+  if (hash === '#coba-sql') {
+    location.replace('coba-sql.html' + location.search);
+  } else if (['#video', '#shorts'].includes(hash)) {
+    location.replace('cara-bikin-video-pakai-ai.html' + location.search + hash);
+  } else if (['#mulai', '#first-title', '#prompt', '#prompt-title',
+              '#prompt-pagi', '#prompt-cek-sql', '#roadmap', '#roadmap-title'].includes(hash)) {
+    const section = hash === '#first-title' ? '#roadmap' : hash;
+    location.replace('panduan-data-analyst.html' + location.search + section);
+  }
+}
+followMovedSection();
+window.addEventListener('hashchange', followMovedSection);
+</script>
 </head>
 <body>
 <header>
   <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
   <nav aria-label="Navigasi utama">
-    <a href="/" aria-current="page">Beranda</a>
-    <a href="/#video">Video</a>
-    <a href="/#rak">Rak digital</a>
-    <a href="/#ucan">Tentang</a>
+    <a href="#kerja">Kerja</a>
+    <a href="#eksperimen">Eksperimen</a>
+    <a href="#rak">Produk digital</a>
+    <a href="#ucan">Tentang</a>
   </nav>
 </header>
 
 <main>
 <section class="hero">
   <div class="intro">
-    <span class="label">Catatan kerja Ucan</span>
-    <h1>Kerja pakai AI.<br><em>Tetap gue cek.</em></h1>
-    <p>Gue Ucan. Gue mulai kerja di data tahun 2019, lalu jadi data analyst tahun 2021. Di sini gue bagiin catatan soal data dan AI lewat video pendek, e-book, dan latihan yang bisa lo coba sendiri.</p>
-    <div class="hero-actions"><a class="cta" href="coba-sql.html">Coba SQL gratis →</a><a class="secondary" href="panduan-data-analyst.html">Baca panduan data analyst</a></div>
+    <span class="label">Ucan Pake AI</span>
+    <h1>Dari bikin laporan<br><em>sampai bales komen.</em></h1>
+    <p>Gue Ucan. Gue nulis e-book dari pengalaman gue jadi data analyst. Di sini gue juga cerita gimana gue pakai AI buat kerja, bikin konten, dan urusan sehari-hari.</p>
+    <div class="hero-actions"><a class="cta" href="#rak">Lihat produk digital</a><a class="secondary" href="#eksperimen">Lihat eksperimen</a></div>
   </div>
   <div class="workbench">
     <div class="desk-chart" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <img class="character" src="assets/ucan-felt.png" width="440" height="858" alt="Ucan pakai hoodie biru dan kacamata, gaya kerajinan felt 3D">
     <div class="desk-note">
-      <h2>Di meja kerja gue</h2>
-      <p>Biasanya gue mulai dari satu pertanyaan tim, buka datanya, terus nyari cara paling sederhana buat jelasin hasilnya.</p>
-      <small>Ucan · Data Analyst</small>
+      <h2>Lagi gue coba</h2>
+      <p>Gue lagi nyobain beberapa model AI. Salah satu pertanyaan gue sederhana. Kalau AI bantu bales komen, jawabannya masih kedengeran kayak gue nggak?</p>
+      <small>Dari catatan Ucan</small>
     </div>
   </div>
 </section>
-<section id="mulai" class="watch-first" aria-labelledby="first-title">
-  <div><small>Mulai di sini · Video pengantar</small>
-    <h2 id="first-title">Dari request sampai jadi laporan.</h2>
-    <p>Ikutin enam tahap kerja gue sebagai data analyst. Lihat di mana AI bantu dan bagian mana yang mesti lo cek sendiri.</p>
-    <ol class="stage-list">
-      <li><strong>Nerima request.</strong> AI bantu nyari bagian yang ambigu dan nyusun pertanyaannya. Jawabannya tetep dari yang minta.</li>
-      <li><strong>Ngambil data.</strong> AI bisa nulis query SQL, tapi query yang jalan belum tentu bener.</li>
-      <li><strong>Bersihin data.</strong> AI bikin tabel pemetaan dulu, bukan langsung ganti datanya.</li>
-      <li><strong>Ngitung &amp; analisis.</strong> Yang sering kelewat: rata-rata dari rata-rata.</li>
-      <li><strong>Ngecek ulang.</strong> Cocokin total, jumlah baris, dan data kosong. Tahap ini paling sering dilewatin.</li>
-      <li><strong>Nyajiin hasil.</strong> AI bantu nyusun narasi. Data pribadi, angka yang belum dirilis, dan password jangan pernah ditempel ke AI.</li>
-    </ol>
-    <p>Mau nyobain sendiri? Di e-book pemula, lo bisa ngerjain 10 soal SQL dan 8 soal Excel pakai data Kopi Senja, terus cocokin hasil lo sama pembahasannya. <a href="produk/ebook-01.html#cuplikan">Intip cuplikan e-book pemula →</a></p>
-    <a class="roadmap-jump" href="#roadmap">Lihat roadmap belajar 12 minggu <span aria-hidden="true">↓</span></a></div>
-  <figure class="featured"><video controls playsinline preload="none" aria-label="Kerja data analyst itu ngapain sih?" poster="assets/yt01.jpg" src="../animasi/yt01/yt01_preview_720p.mp4"><track kind="captions" src="assets/yt01.vtt" srclang="id" label="Indonesia"></video><figcaption><small>Video pilihan · 3:23</small><h3>Kerja data analyst itu ngapain sih?</h3></figcaption></figure>
-</section>
-<section id="video"><div class="section-title"><h2>Video pendek</h2>
-<div class="rail-controls" aria-label="Navigasi video">
-  <button type="button" aria-controls="shorts" id="previous" aria-label="Video sebelumnya" disabled><span aria-hidden="true">‹</span></button>
-  <button type="button" aria-controls="shorts" id="next" aria-label="Video berikutnya"><span aria-hidden="true">›</span></button>
-</div></div><p class="shorts-howto">Gimana video-video ini dibikin? <a href="cara-bikin-video-pakai-ai.html">Lihat cara gue bikin video pakai AI →</a></p><div class="shorts" id="shorts" tabindex="0" role="region" aria-label="Koleksi video pendek"><article><video controls playsinline preload="none" aria-label="Dibayar buat nyari angka yang salah" poster="assets/ep01.jpg" src="../animasi/ep01/ep01.mp4"><track kind="captions" src="assets/ep01.vtt" srclang="id" label="Indonesia"></video><h3>Berburu angka salah</h3>
-  <a class="short-book" href="produk/ebook-02.html#cuplikan">Kasus JOIN dobel di e-book SQL <span aria-hidden="true">&rarr;</span></a></article>
-<article><video controls playsinline preload="none" aria-label="1 prompt, 3 cek data tiap pagi" poster="assets/ep02.jpg" src="../animasi/ep02/ep02.mp4"><track kind="captions" src="assets/ep02.vtt" srclang="id" label="Indonesia"></video><h3>1 prompt, 3 cek</h3>
-  <a class="short-book" href="#prompt-pagi">Salin prompt pagi <span aria-hidden="true">&darr;</span></a>
-  <a class="short-book" href="produk/ebook-01.html#cuplikan">Template prompt lain di e-book pemula <span aria-hidden="true">&rarr;</span></a></article>
-<article><video controls playsinline preload="none" aria-label="3 jebakan AI saat ngolah data" poster="assets/ep03.jpg" src="../animasi/ep03/ep03.mp4"><track kind="captions" src="assets/ep03.vtt" srclang="id" label="Indonesia"></video><h3>3 jebakan AI</h3>
-  <a class="short-book" href="produk/ebook-02.html#isi">Bab NULL &amp; tanggal di e-book SQL <span aria-hidden="true">&rarr;</span></a>
-  <a class="short-book" href="produk/ebook-05.html#isi">Bab rata-rata di e-book statistika <span aria-hidden="true">&rarr;</span></a></article>
-<article><video controls playsinline preload="none" aria-label="Query SQL dari AI? Cek 3 hal ini" poster="assets/ep04.jpg" src="../animasi/ep04/ep04.mp4"><track kind="captions" src="assets/ep04.vtt" srclang="id" label="Indonesia"></video><h3>Cek SQL buatan AI</h3>
-  <a class="short-book" href="#prompt-cek-sql">Salin prompt 3 cek query <span aria-hidden="true">&darr;</span></a>
-  <a class="short-book" href="produk/ebook-02.html#cuplikan">Telusuri total yang beda di e-book SQL <span aria-hidden="true">&rarr;</span></a></article>
-<article><video controls playsinline preload="none" aria-label="3 jenis data kantor yang jangan dikirim ke AI" poster="assets/ep05.jpg" src="../animasi/ep05/ep05.mp4"><track kind="captions" src="assets/ep05.vtt" srclang="id" label="Indonesia"></video><h3>3 data rahasia kantor</h3>
-  <a class="short-book" href="#prompt">Salin prompt pakai data dummy <span aria-hidden="true">&darr;</span></a></article></div></section>
-<section id="prompt" class="prompt-shelf" aria-labelledby="prompt-title">
-  <div class="section-title"><h2 id="prompt-title">Prompt dari meja kerja gue</h2></div>
-  <p class="prompt-intro">Ini versi siap copas dari cara gue pakai AI di video. Ganti bagian dalam [kurung siku] pakai contoh data dummy atau ringkasan yang aman dibagikan.</p>
-  <details id="prompt-pagi" open>
-    <summary>Cek tiga kerjaan tiap pagi</summary>
-    <pre class="prompt-text">Bantu gue cek tiga hal ini secara berurutan. Pakai ringkasan yang gue tempel di bawah.
-
-1. Dari [ringkasan email], mana yang mendesak atau minta data?
-2. Dari [status pipeline semalam], proses mana yang gagal atau terlambat?
-3. Bandingkan [angka dashboard hari ini] dengan [angka pembanding]. Tandai perubahan yang melewati [batas wajar].
-
-Kalau ada yang aneh, stop dan laporin temuan pertama beserta buktinya. Kalau ada bahan yang kurang, minta dulu. Kalau semua oke, lanjut ke tugas berikutnya.</pre>
-  </details>
-  <details>
-    <summary>Perjelas request “tolong bikinin data penjualan”</summary>
-    <pre class="prompt-text">Tim gue minta: “[isi request]”. Bantu gue nyusun balasan chat sebelum mulai narik data.
-
-Catat dulu hal yang sudah jelas. Lalu pilih maksimal tiga pertanyaan yang jawabannya bakal mengubah isi laporan. Pertimbangkan keputusan yang mau diambil, definisi metrik, periode, dan apakah datanya perlu dirinci per produk atau per cabang.
-
-Tulis balasannya dalam satu pesan singkat yang bisa gue kirim. Biarkan tim yang menjawab bagian yang masih ambigu.</pre>
-  </details>
-  <details id="prompt-cek-sql">
-    <summary>Cek angka sebelum kirim hasil query SQL</summary>
-    <pre class="prompt-text">Gue bikin laporan [metrik] per [misalnya: cabang per bulan]. Ini query gue:
-[tempel query dengan nama tabel dan kolom samaran]
-
-Bikinin tiga query pengecekan untuk [dialek SQL]:
-1. Cocokkan total sebelum dan sesudah JOIN pada periode dan filter yang sama.
-2. Cari kombinasi kunci yang muncul lebih dari sekali, lalu bandingkan jumlah baris dengan [jumlah yang diharapkan].
-3. Hitung nilai NULL di kolom yang dipakai untuk JOIN dan menghitung metrik.
-
-Untuk tiap cek, jelasin hasil seperti apa yang perlu gue telusuri. Gue bakal jalanin sendiri dan kasih hasilnya.</pre>
-  </details>
-</section>
-<section id="roadmap" class="roadmap" aria-labelledby="roadmap-title">
-  <div class="roadmap-intro">
-    <small>Roadmap data analyst</small>
-    <h2 id="roadmap-title">Dari nol sampai lamaran pertama.</h2>
-    <p>Mulai dari satu spreadsheet. Dalam rencana 12 minggu ini, lo bakal ngolah data, bikin portofolio, lalu bawa hasil kerja lo ke interview. Temponya bisa lo sesuaikan.</p>
-    <a href="produk/ebook-01.html#cuplikan">Intip latihan di e-book pemula <span aria-hidden="true">→</span></a>
+<section id="kerja" aria-labelledby="kerja-title">
+  <div class="section-title"><h2 id="kerja-title">Kerja</h2></div>
+  <p class="topic-intro">Gue udah kerja sebagai data analyst kurang lebih enam tahun. Di sini gue berbagi pengalaman pakai AI di kerjaan, dari memperjelas pertanyaan tim sampai ngecek angka sebelum laporan dikirim. Kalau lo baru mulai dari nol, lo bisa mulai dari contoh penjualan kedai kopi di bawah.</p>
+  <div class="topic-grid work-cards">
+    <a class="topic-card" href="panduan-data-analyst.html">
+      <img src="assets/catatan/kasus-penjualan.jpg" width="625" height="416" alt="" loading="lazy">
+      <div class="topic-copy"><small>Panduan pemula</small><h3>Roadmap belajar data analyst</h3><p>Ikuti rencana 12 minggu dari spreadsheet sampai portofolio. Ada kasus penjualan kedai kopi buat latihan.</p></div>
+    </a>
+    <a class="topic-card" href="coba-sql.html">
+      <img src="assets/catatan/latihan-sql.jpg" width="625" height="416" alt="" loading="lazy">
+      <div class="topic-copy"><small>Latihan SQL</small><h3>Kok cabang Bandung muncul dua kali?</h3><p>Coba jalanin query langsung di browser. Cek nama cabangnya, lalu hitung ulang omzetnya.</p></div>
+    </a>
   </div>
-  <div class="roadmap-steps">
-    <details open>
-      <summary><small>Minggu 1–3</small> Kenalan sama data lewat pengeluaran lo</summary>
-      <p>Catat tanggal, kategori, dan nominal pengeluaran di Excel atau Sheets. Rapikan kategori, cek transaksi dobel, lalu bikin tabel pivot. Bandingin rata-rata dan median belanja harian. Hari mana yang bikin angkanya beda jauh?</p>
-      <p>Lo punya <strong>satu rekap bulanan</strong> dan penjelasan singkat tentang pola belanja lo.</p>
-    </details>
-    <details>
-      <summary><small>Minggu 4–7</small> Jawab pertanyaan bisnis pakai SQL</summary>
-      <p>Pakai tabel transaksi kedai kopi buat mencari cabang dengan omzet tertinggi. Mulai dari SELECT dan GROUP BY, lalu gabungkan tabel produk pakai JOIN. Cocokkan total omzet sebelum dan sesudah tabel digabung.</p>
-      <p>Simpan <strong>query peringkat cabang</strong> yang bisa lo jalankan ulang dan jelaskan cara ngeceknya.</p>
-    </details>
-    <details>
-      <summary><small>Minggu 8</small> Bikin dashboard satu halaman</summary>
-      <p>Bayangin pemilik kedai nanya, “Cabang mana yang penjualannya mulai turun?” Pakai grafik garis buat nunjukin tren mingguan. Tulis satu temuan dan satu hal yang perlu dicek bareng tim cabang.</p>
-      <p>Bawa <strong>dashboard satu halaman</strong> itu ke diskusi tim.</p>
-    </details>
-    <details>
-      <summary><small>Minggu 9–10</small> Susun portofolio dan draf CV</summary>
-      <p>Ambil data publik, misalnya pengeluaran rumah tangga dari BPS. Pilih satu pertanyaan, jelaskan cara lo mengolah datanya, lalu tunjukin temuan dan batasannya. Ulangi dengan pertanyaan kedua dan cantumkan proyek yang paling relevan di CV.</p>
-      <p>Siapkan <strong>dua link studi kasus dan satu draf CV</strong> buat melamar.</p>
-    </details>
-    <details>
-      <summary><small>Minggu 11–12</small> Latihan interview dan kirim lamaran</summary>
-      <p>Cari lowongan junior yang tugasnya nyambung sama proyek lo. Sesuaikan CV, lalu latihan menjawab “Gimana lo tahu angka ini benar?” sambil nunjukin query atau tabelnya. Kirim lamaran dan catat kapan perlu follow-up.</p>
-      <p>Setelah <strong>lamaran pertama terkirim</strong>, simpan CV dan studi kasus yang lo kirim supaya siap pas dipanggil interview.</p>
-    </details>
-    <details>
-      <summary><small>Saat mulai kerja</small> Beresin request pertama dari tim</summary>
-      <p>Saat diminta laporan penjualan, sepakati dulu siapa yang pakai, keputusan apa yang mau diambil, dan apakah omzet sudah dikurangi retur. Cocokkan satu hari transaksi dengan angka tim sebelum lo kirim laporan lengkap.</p>
-      <p>Sertakan definisi metrik dan sumber angka di <strong>laporan pertama lo</strong> supaya tim bisa ngecek lagi.</p>
-    </details>
+</section>
+<section id="eksperimen" aria-labelledby="catatan">
+  <div class="section-title"><h2 id="catatan">Eksperimen</h2></div>
+  <p class="topic-intro">Di luar kerjaan, gue juga pakai AI buat hal-hal yang gue suka atau sekadar bikin gue penasaran. Di sini gue cerita soal proses bikin konten, urusan sehari-hari, dan model AI yang lagi gue cobain.</p>
+  <div class="topic-grid experiment-cards">
+    <a class="topic-card" href="cara-bikin-video-pakai-ai.html">
+      <img src="assets/catatan/bikin-konten.jpg" width="625" height="416" alt="" loading="lazy">
+      <div class="topic-copy"><small>Bikin konten</small><h3>Gimana gue bikin video pakai AI?</h3><p>Dari nulis naskah sampai nyusun adegan 3D, ini proses di balik video yang lo lihat di channel gue.</p></div>
+    </a>
+    <article class="topic-card">
+      <img src="assets/catatan/bales-komen.jpg" width="625" height="416" alt="" loading="lazy">
+      <div class="topic-copy"><small>Sehari-hari</small><h3>Bales komen pakai AI</h3><p>Kadang gue minta bantuan AI buat balesin komen. Yang bikin gue penasaran, kalau isinya udah pas tapi bahasanya kaku, apa jawabannya masih kedengeran kayak gue?</p></div>
+    </article>
+    <article class="topic-card">
+      <img src="assets/catatan/model-ai.jpg" width="625" height="416" alt="" loading="lazy">
+      <div class="topic-copy"><small>Lagi gue coba</small><h3>Satu komen, beberapa model AI</h3><p>Gue lagi nyobain model AI lain. Gue pengin kasih mereka komen yang sama, terus bandingin pilihan kata di tiap balasan.</p></div>
+    </article>
   </div>
 </section>
 <section id="rak" aria-labelledby="rak-title">
-  <div class="section-title"><h2 id="rak-title">Rak digital</h2><small>1 paket · 6 e-book</small></div>
+  <div class="section-title"><h2 id="rak-title">Produk digital</h2><small>1 paket · 6 e-book</small></div>
+  <p class="shelf-intro"><strong>Seri Data Analyst.</strong> Enam e-book dari pengalaman gue di bidang data. Lo bisa pilih topik yang lagi lo butuhin atau ambil paket lengkap.</p>
+  <!-- Disembunyikan sampai template siap dijual: <p class="template-note"><strong>Template buatan gue</strong> &middot; Templatenya sudah ada. Gue mau desain ulang dulu sebelum mulai jual di sini.</p> -->
   <div class="products">
     <article class="card">
       <img class="sale-art" src="assets/seri-data/paket-lengkap.jpg" alt="Sampul enam e-book Seri Data Analyst" loading="lazy">
@@ -218,38 +160,32 @@ Untuk tiap cek, jelasin hasil seperti apa yang perlu gue telusuri. Gue bakal jal
   <div class="footer-inner">
     <div class="footer-directory">
       <div class="footer-profile">
-        <a class="footer-brand" href="#"><img src="assets/favicon-round.png" width="42" height="42" alt="">Ucan Pake AI</a>
-        <p class="footer-motto">Kerja pakai AI. Tetap gue cek.</p>
-        <p>Gue Ucan, data analyst. Di sini gue bagiin cara nulis query, baca angka, dan ngecek hasil AI sebelum laporan dikirim.</p>
+        <a class="footer-brand" href="/"><img src="/assets/favicon-round.png" width="42" height="42" alt="">Ucan Pake AI</a>
+        <p>Catatan gue soal kerja, eksperimen sehari-hari, dan produk digital yang gue bikin dari pengalaman sendiri.</p>
       </div>
       <div class="footer-group">
-        <h2>Belajar</h2>
-        <a href="#mulai">Video pengantar</a>
-        <a href="#roadmap">Roadmap data analyst</a>
-        <a href="#prompt">Prompt siap copas</a>
-        <a href="cara-bikin-video-pakai-ai.html">Bikin video pakai AI</a>
-        <a href="#video">Video pendek</a>
-        <a href="#ucan">Tentang Ucan</a>
+        <h2>Jelajahi</h2>
+        <a href="/#kerja">Kerja</a>
+        <a href="/#eksperimen">Eksperimen</a>
+        <a href="/#rak">Produk digital</a>
+        <a href="/#ucan">Tentang Ucan</a>
       </div>
       <div class="footer-group">
-        <h2>Rak digital</h2>
-        <a href="#rak">Semua produk</a>
-        <a href="produk/ebook-01.html">E-book pemula</a>
-        <a href="produk/paket-lengkap.html">Paket lengkap</a>
+        <h2>Produk digital</h2>
+        <a href="/produk/ebook-01.html">E-book pemula</a>
+        <a href="/produk/paket-lengkap.html">Paket lengkap</a>
       </div>
       <div class="footer-group">
         <h2>Ikuti Ucan</h2>
-        <a href="https://www.youtube.com/@ucanpakeai">YouTube · @ucanpakeai</a>
-        <a href="https://www.tiktok.com/@ucanpakeai">TikTok · @ucanpakeai</a>
-        <a href="https://www.instagram.com/ucanpakeai/">Instagram · @ucanpakeai</a>
-        <a href="https://x.com/fauzanrmds">X · @fauzanrmds</a>
+        <a href="https://www.youtube.com/@ucanpakeai">YouTube</a>
+        <a href="https://www.tiktok.com/@ucanpakeai">TikTok</a>
+        <a href="https://www.instagram.com/ucanpakeai/">Instagram</a>
+        <a href="https://x.com/fauzanrmds">X</a>
       </div>
     </div>
     <div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Checkout produk digital melalui Lynk.id</span></div>
   </div>
 </footer>
-<script src="carousel.js"></script>
-<script src="prompt-copy.js"></script>
 <script type="module" src="hero-3d.js"></script>
 </body>
 </html>

@@ -20,8 +20,17 @@ for (const page of products) files.set(page, path.join(site, page));
 // Only publish images, captions and videos actually used by the public HTML.
 const publicPages = [...files.keys()].filter(name => name.endsWith(".html"));
 const canonicalUrls = [];
+const sqlPage = await readFile(files.get("coba-sql.html"), "utf8");
+const exercise = sqlPage.match(/<!-- awal latihan Kopi Senja -->([\s\S]+?)<!-- akhir latihan Kopi Senja -->/);
+if (!exercise) throw new Error("Missing Kopi Senja exercise in coba-sql.html");
+const renderedPages = new Map();
 for (const page of publicPages) {
-  const html = await readFile(files.get(page), "utf8");
+  let html = await readFile(files.get(page), "utf8");
+  if (page === "panduan-data-analyst.html") {
+    html = html.replace(/<a data-sql-exercise\b[^>]*>[^<]*<\/a>/, () => exercise[1].trim())
+      .replace("</body>", '<script src="sql/editor.js?v=2"></script>\n</body>');
+  }
+  renderedPages.set(page, html);
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   const expected = "https://ucanpakeai.com/" + (page === "index.html" ? "" : page);
   if (canonical !== expected) throw new Error("Incorrect canonical URL in " + page);
@@ -53,8 +62,8 @@ for (const [name, source] of files) {
   if (!(await stat(source)).isFile()) throw new Error("Missing public file: " + name);
   const dest = path.join(output, name);
   await mkdir(path.dirname(dest), {recursive: true});
-  if (process.env.VERCEL_ENV === "production" && name.endsWith(".html")) {
-    let html = await readFile(source, "utf8");
+  if (process.env.VERCEL_ENV === "production" && renderedPages.has(name)) {
+    let html = renderedPages.get(name);
     const page = "/" + name;
     if (!html.includes("</body>")) throw new Error("Missing analytics insertion point in " + page);
     const tracking = '<script>fetch("/metrics/view?page=' + encodeURIComponent(page)
@@ -64,6 +73,8 @@ for (const [name, source] of files) {
       html = html.replace(/(<a class="checkout" href=")https:\/\/lynk\.id\/[\w/-]+\/checkout"/g, '$1/checkout/' + slug + '"');
     }
     await writeFile(dest, html.replace("</body>", tracking + "</body>"));
+  } else if (renderedPages.has(name)) {
+    await writeFile(dest, renderedPages.get(name));
   } else {
     await copyFile(source, dest);
   }

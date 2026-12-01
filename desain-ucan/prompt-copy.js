@@ -24,11 +24,19 @@ for (const prompt of document.querySelectorAll(".prompt-text")) {
   });
 }
 
-// Link ke prompt tertentu (mis. #prompt-cek-sql) langsung buka kotaknya.
+// Buka juga koleksi kerja kalau tautan lama menuju salah satu isinya.
 function openLinkedPrompt() {
   const id = decodeURIComponent(location.hash.slice(1));
-  const target = id && document.getElementById(id);
-  if (target instanceof HTMLDetailsElement) target.open = true;
+  const target = document.getElementById(id);
+  if (!target) return;
+  let revealed = false;
+  for (let box = target.closest("details"); box; box = box.parentElement.closest("details")) {
+    if (!box.open) {
+      box.open = true;
+      revealed = true;
+    }
+  }
+  if (revealed) target.scrollIntoView();
 }
 openLinkedPrompt();
 window.addEventListener("hashchange", openLinkedPrompt);
