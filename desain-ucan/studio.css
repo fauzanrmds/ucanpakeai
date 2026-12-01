@@ -450,3 +450,12 @@ header.is-hidden { transform: translateY(-100%); }
 header.is-floating { border-bottom-color: transparent; clip-path: inset(0 -100vmax -12px); box-shadow: 0 0 0 100vmax var(--paper), 0 6px 10px -8px rgba(43, 58, 85, .45); }
 html { scroll-padding-top: 84px; }
 @media (prefers-reduced-motion: reduce) { header { transition: none; } }
+
+/* Layar lebar: link footer dirapetin. 44px cuma perlu buat layar sentuh. */
+@media (min-width: 601px) {
+  .footer-group { gap: 2px; }
+  .footer-group h2 { margin-bottom: 6px; }
+}
+@media (min-width: 601px) and (pointer: fine) {
+  .footer-group a { min-height: 32px; }
+}
