@@ -429,3 +429,24 @@ a.topic-card:is(:hover, :focus-visible) h3 { color: var(--teal); }
 @media (max-width: 720px) {
   .topic-grid { grid-template-columns: 1fr; }
 }
+
+/* HP: footer ringkas. Link disusun menyamping (tetap setinggi 44px buat jempol). */
+@media (max-width: 600px) {
+  .footer-directory { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 32px 0 24px; }
+  .footer-profile p { margin-top: 8px; font-size: .92rem; }
+  .footer-group { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+  .footer-group h2 { flex-basis: 100%; margin: 0; font-size: 1rem; }
+  .footer-credits { gap: 4px; padding: 16px 0; font-size: .82rem; }
+}
+
+/* Header nempel di atas: ngumpet pas scroll ke bawah, muncul lagi pas scroll ke atas (header-scroll.js). */
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax);
+  transition: transform .25s ease;
+}
+header.is-hidden { transform: translateY(-100%); }
+header.is-floating { border-bottom-color: transparent; clip-path: inset(0 -100vmax -12px); box-shadow: 0 0 0 100vmax var(--paper), 0 6px 10px -8px rgba(43, 58, 85, .45); }
+html { scroll-padding-top: 84px; }
+@media (prefers-reduced-motion: reduce) { header { transition: none; } }

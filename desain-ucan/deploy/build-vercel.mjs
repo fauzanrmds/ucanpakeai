@@ -10,7 +10,7 @@ const files = new Map();
 for (const name of ["editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"]) {
   files.set("sql/" + name, path.join(site, "sql", name));
 }
-for (const name of ["index.html", "coba-sql.html", "panduan-data-analyst.html", "cara-bikin-video-pakai-ai.html", "robots.txt", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js",
+for (const name of ["index.html", "coba-sql.html", "panduan-data-analyst.html", "cara-bikin-video-pakai-ai.html", "robots.txt", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js",
   "hero-3d.js", "hero-3d-scene.js", "video-ai-3d.js", "video-ai-3d-scene.js", "vendor/three-desk.min.js", "vendor/three-LICENSE"]) {
   files.set(name, path.join(site, name));
 }
