@@ -459,3 +459,10 @@ html { scroll-padding-top: 84px; }
 @media (min-width: 601px) and (pointer: fine) {
   .footer-group a { min-height: 32px; }
 }
+
+/* Daftar isi paket template: satu kategori per baris, bisa dibuka. */
+.template-list details { margin: 0; padding: .2rem 0; border-top: 1px solid #d8dfd5; }
+.template-list details:last-child { border-bottom: 1px solid #d8dfd5; }
+.template-list summary { padding: .7rem 0; line-height: 1.4; }
+.template-list summary small { margin-left: .5em; color: var(--teal); font-size: .75rem; }
+.template-list p { margin: 0 0 .9rem; color: #3d4a60; }
