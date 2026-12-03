@@ -67,7 +67,7 @@ class ProductionFlow(unittest.TestCase):
     def test_checkout_counts_by_product_and_period(self):
         from datetime import datetime, timedelta
         from server import CHECKOUTS, WIB
-        self.assertEqual(len(CHECKOUTS), 7)
+        self.assertEqual(len(CHECKOUTS), 9)
         for route, (page, destination) in CHECKOUTS.items():
             self.assertIn(f'href="{route}"'.encode(), self.request(page)["body"])
             self.assertEqual(self.request(route, "HEAD")["headers"]["Location"], destination)
@@ -78,7 +78,7 @@ class ProductionFlow(unittest.TestCase):
         for agent in ("WhatsApp/2.23.20.0", "facebookexternalhit/1.1", "TelegramBot (like TwitterBot)", "Twitterbot/1.0"):
             self.assertEqual(self.request(route, HTTP_USER_AGENT=agent)["headers"]["Location"], destination)
         self.assertEqual(self.request(route, HTTP_SEC_PURPOSE="prefetch")["headers"]["Location"], destination)
-        self.assertEqual(self.request("/checkout/template-excel")["code"],404)
+        self.assertEqual(self.request("/checkout/tidak-ada")["code"],404)
         with closing(sqlite3.connect(self.db)) as conn:
             self.assertEqual(conn.execute("SELECT page,hits FROM checkout_clicks").fetchall(),[(page,1)])
             day = (datetime.now(WIB).date()-timedelta(days=10)).isoformat()
