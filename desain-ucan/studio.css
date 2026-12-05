@@ -262,6 +262,11 @@ aside { background: #ede3d1; border-left: 5px solid var(--orange); border-radius
   .checkout-bar { transition: none; }
 }
 .checkout-bar strong { font-size: 1.125rem; }
+.checkout-bar-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.checkout-bar-info small { font: 600 .78rem/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; text-transform: none; color: #5a6475; }
+.get-list { margin: 1rem 0 .4rem; padding: .85rem 1rem; background: #fffdf7; border: 1px solid #e3dccd; border-radius: 12px; }
+.get-list p { margin: 0 0 .4rem; }
+.get-list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; font-size: .95rem; }
 .checkout-bar .checkout { margin: 0; width: auto; padding: 10px 16px; text-align: center; }
 .availability { display: block; }
 @media (max-width: 720px) {
