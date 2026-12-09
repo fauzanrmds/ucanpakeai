@@ -47,3 +47,26 @@ npx vercel deploy --environment preview
 Pada environment Production, sambungkan database Upstash for Redis dengan `KV_REST_API_URL` dan `KV_REST_API_TOKEN`. Simpan verifier admin sebagai variabel sensitif `UCAN_ADMIN_VERIFIER` dalam format `saltHex.verifierHex` dari konfigurasi scrypt di `owner.py`. Saat mengganti password, perbarui verifier, hapus sesi `ucan:session` di Redis, lalu redeploy Production. Host admin yang diizinkan adalah `ucanpakeai.com` dan `ucanpakeai.vercel.app`.
 
 Pada production, browser mengirim satu event saat beranda atau halaman produk dimuat. Route checkout mencatat klik dan mengarahkan pembeli ke Lynk.id. Redis menyimpan agregat per hari WIB. Preview menggunakan tautan Lynk.id langsung.
+
+## Voice Intelligence di `/admin/voice`
+
+Modul ini memantau voice ElevenLabs di Voice Library dan pendapatannya. Halaman, data, impor CSV, dan pengaturan memakai login admin yang sama. Semua data tersimpan di Redis yang sama dengan awalan `ucan:vi:`, tanpa tanggal kedaluwarsa.
+
+**Environment Production di Vercel**
+
+- `ELEVENLABS_API_KEY`: key dengan izin baca Voice Library. Pagination `GET /v1/shared-voices` wajib login, jadi key ini dipakai server saja.
+- `CRON_SECRET`: string acak minimal 32 karakter, misalnya dari `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Endpoint `/cron/voice` hanya jalan dengan header `Authorization: Bearer <CRON_SECRET>`.
+
+**Jadwal tiap 30 menit**
+
+Workflow `.github/workflows/voice-snapshot.yml` memanggil `https://ucanpakeai.com/cron/voice` tiap 30 menit. Simpan nilai `CRON_SECRET` yang sama sebagai secret repository GitHub bernama `VOICE_CRON_SECRET`, lalu push workflow ke `main`. Jalankan sekali lewat tab Actions → Voice snapshot → Run workflow untuk menguji. Jadwal GitHub bisa telat beberapa menit; snapshot menyimpan waktu aslinya. Kalau project Vercel memakai paket Pro, Vercel Cron bisa memanggil path yang sama karena Vercel mengirim header `Authorization: Bearer $CRON_SECRET` sendiri. Paket Hobby membatasi Cron Vercel ke sekali sehari.
+
+Satu kali sinkronisasi memindai urutan `trending` bahasa `id` per 100 voice sampai voice utama ketemu, maksimal 30 halaman (bisa diubah di Pengaturan). Snapshot yang lebih muda dari 10 menit membuat panggilan terjadwal dilewati. Tombol **Perbarui sekarang** dibatasi sekali per 5 menit. Kegagalan API dicatat di log sinkronisasi dan tidak menghapus riwayat.
+
+**Pendapatan**
+
+ElevenLabs belum menyediakan API resmi untuk earnings kreator, jadi data masuk lewat CSV dari dashboard ElevenLabs: Earnings, Characters, dan Requests “by voice ID, usage category and request source”. Impor ulang ekspor yang lebih baru menimpa angka per tanggal, kategori, dan sumber tanpa menggandakan. Hari terakhir dalam sebuah ekspor diberi label parsial sampai ekspor berikutnya mencakup hari itu.
+
+**Tes**
+
+Dari folder `desain-ucan`, jalankan `python backend/test_voice_intel.py`. Tes memakai Redis tiruan di memori dan respons Voice Library tiruan.

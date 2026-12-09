@@ -1,0 +1,659 @@
+"""Voice Intelligence: Voice Library snapshots, ElevenLabs earnings exports and daily targets.
+
+Everything lives in the admin's private Redis (Upstash REST). Each function takes a `redis`
+callable shaped like api.site.redis, so tests can pass an in-memory store instead.
+"""
+import csv
+import hashlib
+import io
+import json
+import math
+import re
+import time
+from datetime import date, datetime, timedelta, timezone
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+WIB = timezone(timedelta(hours=7))
+NS = "ucan:vi:"
+API = "https://api.elevenlabs.io/v1/shared-voices"
+SLOT = 1800
+PRIMARY_ID = "9xbpr4eAs6X2XRr5hfZ3"
+CSV_METRICS = {"Earnings": "earnings", "Characters": "characters", "Requests": "requests"}
+CSV_HEADER = ["Time", "voice_id", "voice_name", "usage_category", "request_source"]
+TARGET_METRICS = ("earnings", "characters", "paid_characters", "requests", "added_users", "paid_share")
+SUMMABLE = ("earnings", "characters", "paid_characters", "requests", "added_users")
+DEFAULTS = {
+    "voices": [{"id": PRIMARY_ID, "name": "Ucan - Warm Indonesian Storyteller",
+                "published_at": "2026-11-29T17:00:00+07:00", "primary": True}],
+    "language": "id",
+    "page_limit": 30,
+    "usd_idr": 16500,
+    "targets": {"earnings": [3, 4, 5], "characters": [400000, 500000, 650000],
+                "paid_characters": [70000, 90000, 110000], "requests": [900, 1100, 1400],
+                "added_users": [100, 150, 200], "paid_share": [15, 18, 20]},
+}
+# PRD §2.2: the first reading taken through the API, kept as the opening historical observation.
+SEED = {"t": int(datetime(2026, 12, 9, 14, 39, 18, tzinfo=WIB).timestamp()), "rank": 281, "total": 7359,
+        "added": 4434, "c7": 6549427, "c1y": 9334881, "scanned": None, "flag": "seed"}
+MAX_CSV_BYTES = 2 * 1024 * 1024
+MAX_RANGE_DAYS = 400
+RAW_RANGE_DAYS = 45
+
+
+class SyncError(Exception):
+    pass
+
+
+class ImportProblem(ValueError):
+    pass
+
+
+# ---------- time helpers ----------
+
+def wib_day(ts):
+    return datetime.fromtimestamp(ts, WIB).date().isoformat()
+
+
+def day_start(day):
+    return int(datetime.fromisoformat(day).replace(tzinfo=WIB).timestamp())
+
+
+def shift(day, days):
+    return (date.fromisoformat(day) + timedelta(days=days)).isoformat()
+
+
+def span(start, end):
+    first, last = date.fromisoformat(start), date.fromisoformat(end)
+    return [(first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)]
+
+
+def pairs(flat):
+    flat = flat or []
+    return zip(flat[::2], flat[1::2])
+
+
+# ---------- configuration ----------
+
+def load_config(redis):
+    cfg = json.loads(json.dumps(DEFAULTS))
+    stored = redis(["GET", NS + "config"])
+    if stored:
+        data = json.loads(stored)
+        cfg.update({k: v for k, v in data.items() if k in cfg and k != "targets"})
+        cfg["targets"].update({k: v for k, v in data.get("targets", {}).items() if k in TARGET_METRICS})
+    return cfg
+
+
+def primary(cfg):
+    return next(v for v in cfg["voices"] if v.get("primary"))
+
+
+def save_settings(redis, payload):
+    if not isinstance(payload, dict):
+        raise ValueError("Format pengaturan tidak dikenal.")
+    cfg = load_config(redis)
+    for metric, values in (payload.get("targets") or {}).items():
+        if metric not in TARGET_METRICS or not isinstance(values, list) or len(values) != 3:
+            raise ValueError("Isi minimum, target, dan stretch untuk setiap metrik.")
+        try:
+            numbers = [float(v) for v in values]
+        except (TypeError, ValueError):
+            raise ValueError("Target harus berupa angka.") from None
+        if not all(math.isfinite(n) and n >= 0 for n in numbers) or not numbers[0] <= numbers[1] <= numbers[2]:
+            raise ValueError("Urutan target harus minimum ≤ target ≤ stretch dan tidak negatif.")
+        if metric == "paid_share" and numbers[2] > 100:
+            raise ValueError("Paid character share maksimal 100%.")
+        cfg["targets"][metric] = [int(n) if n.is_integer() else n for n in numbers]
+    if "usd_idr" in payload:
+        try:
+            rate = float(payload["usd_idr"])
+        except (TypeError, ValueError):
+            raise ValueError("Kurs USD/IDR harus berupa angka.") from None
+        if not 1000 <= rate <= 100000:
+            raise ValueError("Kurs USD/IDR di luar rentang wajar.")
+        cfg["usd_idr"] = rate
+    if "page_limit" in payload:
+        if not isinstance(payload["page_limit"], int) or not 1 <= payload["page_limit"] <= 80:
+            raise ValueError("Batas halaman pemindaian antara 1 dan 80.")
+        cfg["page_limit"] = payload["page_limit"]
+    redis(["SET", NS + "config", json.dumps(cfg)])
+    return cfg
+
+
+# ---------- ElevenLabs Voice Library ----------
+
+def api_get(key, params, deadline):
+    request = Request(API + "?" + urlencode(params), headers={"xi-api-key": key, "Accept": "application/json"})
+    for attempt in range(4):
+        try:
+            with urlopen(request, timeout=10) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            exc.close()
+            if exc.code in (401, 403):
+                raise SyncError(f"Akses Voice Library ditolak (HTTP {exc.code}). Periksa API key.") from None
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                raise SyncError(f"ElevenLabs mengembalikan HTTP {exc.code}.") from None
+            wait = exc.headers.get("Retry-After", "")
+            delay = max(2 ** attempt, int(wait) if wait.isdigit() else 0)
+        except (URLError, TimeoutError, ValueError):
+            if attempt == 3:
+                raise SyncError("Koneksi ke ElevenLabs gagal.") from None
+            delay = 2 ** attempt
+        if time.monotonic() + delay > deadline:
+            raise SyncError("Waktu sinkronisasi habis saat menunggu ElevenLabs.")
+        time.sleep(delay)
+
+
+def voice_meta(record):
+    keep = ("voice_id", "name", "category", "language", "locale", "date_unix", "cloned_by_count",
+            "usage_character_count_7d", "usage_character_count_1y", "play_api_usage_character_count_1y",
+            "free_users_allowed", "featured", "rate", "notice_period", "gender", "age", "accent",
+            "use_case", "descriptive")
+    meta = {k: record.get(k) for k in keep}
+    meta["verified_languages"] = [
+        {k: v.get(k) for k in ("language", "model_id", "accent", "locale")}
+        for v in record.get("verified_languages") or [] if isinstance(v, dict)]
+    return meta
+
+
+def snapshot(record, rank, total, scanned, flag, now):
+    return {"t": now, "rank": rank, "total": total, "added": record.get("cloned_by_count"),
+            "c7": record.get("usage_character_count_7d"), "c1y": record.get("usage_character_count_1y"),
+            "scanned": scanned, "flag": flag}
+
+
+def collect(redis, key, *, reason="schedule", now=None, fetch=None, budget=50):
+    """Take one trending snapshot for every configured voice. Never deletes history."""
+    now = int(now or time.time())
+    cfg = load_config(redis)
+    voice = primary(cfg)
+    if reason == "schedule":
+        latest = redis(["GET", NS + "meta:" + voice["id"]])
+        if latest and now - json.loads(latest)["snapshot"]["t"] < 600:
+            return {"status": "skipped", "message": "Snapshot terakhir masih kurang dari 10 menit."}
+    if not redis(["SET", NS + "lock", now, "EX", 90, "NX"]):
+        return {"status": "busy", "message": "Sinkronisasi lain sedang berjalan."}
+    try:
+        return _collect(redis, key, cfg, reason, now, fetch, budget)
+    finally:
+        redis(["DEL", NS + "lock"])
+
+
+def _collect(redis, key, cfg, reason, now, fetch, budget):
+    plant_seed(redis, cfg)
+    tracked = [v["id"] for v in cfg["voices"]]
+    found, seen, top = {}, set(), []
+    total, calls, page, error, exhausted, shifted = None, 0, 0, None, False, False
+    if not key:
+        error = "ELEVENLABS_API_KEY belum diatur di server."
+    else:
+        deadline = time.monotonic() + budget
+        fetch = fetch or (lambda params: api_get(key, params, deadline))
+        try:
+            while True:
+                data = fetch({"language": cfg["language"], "sort": "trending", "page_size": 100, "page": page})
+                calls += 1
+                batch = data["voices"]
+                if total is None and isinstance(data.get("total_count"), int):
+                    total = data["total_count"]
+                for record in batch:
+                    identity = record["voice_id"]
+                    if identity in seen:
+                        shifted = True
+                        continue
+                    seen.add(identity)
+                    if page == 0:
+                        top.append({"rank": len(seen), "id": identity, "name": record.get("name"),
+                                    "added": record.get("cloned_by_count"),
+                                    "c7": record.get("usage_character_count_7d"),
+                                    "c1y": record.get("usage_character_count_1y"),
+                                    "published": record.get("date_unix"), "category": record.get("category")})
+                    if identity in tracked and identity not in found:
+                        found[identity] = (len(seen), record)
+                if len(found) == len(tracked):
+                    break
+                if data.get("has_more") is not True or not batch:
+                    exhausted = True
+                    break
+                page += 1
+                if page >= cfg["page_limit"]:
+                    break
+            for identity in tracked:
+                if identity not in found:
+                    data = fetch({"search": identity, "page_size": 100})
+                    calls += 1
+                    match = next((r for r in data["voices"] if r["voice_id"] == identity), None)
+                    if match:
+                        found[identity] = (None, match)
+        except SyncError as exc:
+            error = str(exc)
+        except (KeyError, TypeError, AttributeError):
+            error = "Format respons ElevenLabs tidak sesuai dugaan."
+    day = wib_day(now)
+    saved = 0
+    for identity, (rank, record) in found.items():
+        flag = ("absent" if exhausted else "outside") if rank is None else ("shifted" if shifted else None)
+        snap = snapshot(record, rank, total, len(seen), flag, now)
+        if redis(["HSETNX", f"{NS}snap:{identity}:{day}", now, json.dumps(snap)]):
+            saved += 1
+        meta = voice_meta(record)
+        meta["snapshot"] = snap
+        redis(["SET", NS + "meta:" + identity, json.dumps(meta)])
+        if rank:
+            update_best(redis, identity, rank, now)
+        refresh_daily(redis, identity, day, now)
+    commands = []
+    if top:
+        commands.append(["SET", NS + "top100", json.dumps({"t": now, "total": total, "voices": top})])
+    if total:
+        commands.append(["HSET", NS + "market", day, json.dumps({"t": now, "total": total})])
+    missing = [v for v in tracked if v not in found or found[v][0] is None]
+    status = "ok" if not error and not missing else ("partial" if saved else "error")
+    entry = {"t": now, "end": int(time.time()), "reason": reason, "status": status, "requests": calls,
+             "fetched": len(seen), "saved": saved, "pages": page + 1 if calls else 0,
+             "error": error or (f"{len(missing)} voice di luar jangkauan pemindaian." if missing else None)}
+    commands += [["LPUSH", NS + "sync", json.dumps(entry)], ["LTRIM", NS + "sync", 0, 1999]]
+    redis(commands, pipeline=True)
+    return entry
+
+
+def plant_seed(redis, cfg):
+    if primary(cfg)["id"] != PRIMARY_ID:
+        return
+    if redis(["HSETNX", f"{NS}snap:{PRIMARY_ID}:{wib_day(SEED['t'])}", SEED["t"], json.dumps(SEED)]):
+        update_best(redis, PRIMARY_ID, SEED["rank"], SEED["t"])
+        refresh_daily(redis, PRIMARY_ID, wib_day(SEED["t"]), SEED["t"])
+
+
+def update_best(redis, identity, rank, now):
+    best = redis(["GET", NS + "best:" + identity])
+    if not best or rank < json.loads(best)["rank"]:
+        redis(["SET", NS + "best:" + identity, json.dumps({"rank": rank, "t": now})])
+
+
+def parse_snaps(flat):
+    return sorted((json.loads(v) for _, v in pairs(flat)), key=lambda s: s["t"])
+
+
+def refresh_daily(redis, identity, day, now):
+    today, before = redis([["HGETALL", f"{NS}snap:{identity}:{day}"],
+                           ["HGETALL", f"{NS}snap:{identity}:{shift(day, -1)}"]], pipeline=True)
+    snaps = parse_snaps(today)
+    if snaps:
+        redis(["HSET", NS + "daily:" + identity, day, json.dumps(daily_row(day, snaps, parse_snaps(before), now))])
+
+
+def daily_row(day, snaps, before, now):
+    start = day_start(day)
+    carried = bool(before) and start - before[-1]["t"] <= 3600
+    opening, closing = (before[-1] if carried else snaps[0]), snaps[-1]
+    ranks = [s["rank"] for s in snaps if s.get("rank")]
+    elapsed = min(86400, max(0, now - start))
+
+    def delta(field):
+        a, b = opening.get(field), closing.get(field)
+        return b - a if isinstance(a, int) and isinstance(b, int) else None
+    return {
+        "date": day, "open_t": opening["t"], "close_t": closing["t"],
+        "open_exact": carried or snaps[0]["t"] - start <= 900,
+        "added_open": opening.get("added"), "added_close": closing.get("added"), "new_added": delta("added"),
+        "c1y_open": opening.get("c1y"), "c1y_close": closing.get("c1y"), "est_chars": delta("c1y"),
+        "c7_close": closing.get("c7"), "total_close": closing.get("total"),
+        "best": min(ranks) if ranks else None, "worst": max(ranks) if ranks else None,
+        "avg": round(sum(ranks) / len(ranks), 1) if ranks else None, "closing_rank": closing.get("rank"),
+        "count": len(snaps), "completeness": round(min(1, len(snaps) / (elapsed // SLOT + 1)), 3),
+    }
+
+
+# ---------- earnings exports ----------
+
+def parse_export(text):
+    rows = list(csv.reader(io.StringIO(text.lstrip("﻿"))))
+    if not rows or rows[0][:5] != CSV_HEADER or len(rows[0]) != 6 or rows[0][5] not in CSV_METRICS:
+        raise ImportProblem("Kolom tidak cocok dengan ekspor ElevenLabs (Earnings, Characters, atau Requests "
+                            "by voice ID, usage category, and request source).")
+    metric = CSV_METRICS[rows[0][5]]
+    values, names = {}, {}
+    for line, row in enumerate(rows[1:], 2):
+        if not any(cell.strip() for cell in row):
+            continue
+        try:
+            if len(row) != 6:
+                raise ValueError
+            stamp, identity, name, category, source, raw = (cell.strip() for cell in row)
+            moment = datetime.fromisoformat(re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", stamp))
+            if moment.tzinfo is None:
+                moment = moment.replace(tzinfo=WIB)
+            if not re.fullmatch(r"[A-Za-z0-9]{10,40}", identity):
+                raise ValueError
+            for label in (category, source):
+                if not label or len(label) > 60 or "|" in label:
+                    raise ValueError
+            number = float(raw)
+            if not math.isfinite(number) or number < 0 or number > 1e12:
+                raise ValueError
+            if metric != "earnings" and not number.is_integer():
+                raise ValueError
+        except ValueError:
+            raise ImportProblem(f"Baris {line} tidak valid. Pastikan file belum diedit.") from None
+        field = "|".join((identity, moment.astimezone(WIB).date().isoformat(), category, source))
+        if field in values:
+            raise ImportProblem(f"Baris {line} ganda untuk tanggal, kategori, dan sumber yang sama.")
+        values[field] = number if metric == "earnings" else int(number)
+        names[identity] = name[:120]
+    if not values:
+        raise ImportProblem("File tidak berisi data.")
+    return metric, values, names
+
+
+def import_export(redis, name, data, *, dry, now=None):
+    if len(data) > MAX_CSV_BYTES:
+        raise ImportProblem("Ukuran file maksimal 2 MB.")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ImportProblem("File harus CSV UTF-8 dari ElevenLabs.") from None
+    metric, values, names = parse_export(text)
+    key = NS + "csv:" + metric
+    fields = list(values)
+    current = redis(["HMGET", key, *fields])
+    inserted = sum(old is None for old in current)
+    updated = sum(old is not None and float(old) != values[f] for f, old in zip(fields, current))
+    decreased = sum(old is not None and values[f] < float(old) for f, old in zip(fields, current))
+    days = sorted({f.split("|")[1] for f in fields})
+    digest = hashlib.sha256(data).hexdigest()
+    seen = any(json.loads(e).get("hash") == digest for e in redis(["LRANGE", NS + "imports", 0, 199]) or [])
+    summary = {"file": name, "type": metric, "rows": len(values), "from": days[0], "to": days[-1],
+               "inserted": inserted, "updated": updated, "unchanged": len(values) - inserted - updated,
+               "decreased": decreased, "voices": names, "hash": digest, "seen_before": seen}
+    if dry:
+        return summary
+    flat = [part for field in fields for part in (field, repr(values[field]) if metric == "earnings" else values[field])]
+    log = {k: summary[k] for k in ("file", "type", "rows", "from", "to", "inserted", "updated", "hash")}
+    log.update(t=int(now or time.time()), status="ok")
+    # An export stops at the moment it was taken, so its last day is partial until a later export covers it.
+    commands = [["HSET", key, *flat], ["HSET", NS + "csv:partial", f"{metric}|{days[-1]}", 1]]
+    if len(days) > 1:
+        commands.append(["HDEL", NS + "csv:partial", *(f"{metric}|{d}" for d in days[:-1])])
+    redis(commands + [["LPUSH", NS + "imports", json.dumps(log)], ["LTRIM", NS + "imports", 0, 199]], pipeline=True)
+    return summary
+
+
+def log_failed_import(redis, name, problem, now=None):
+    entry = {"t": int(now or time.time()), "file": name, "status": "error", "error": str(problem)}
+    redis([["LPUSH", NS + "imports", json.dumps(entry)], ["LTRIM", NS + "imports", 0, 199]], pipeline=True)
+
+
+def earnings_days(identity, earnings, characters, requests):
+    days = {}
+    for metric, flat in (("earnings", earnings), ("characters", characters), ("requests", requests)):
+        for field, value in pairs(flat):
+            owner, day, category, source = field.split("|", 3)
+            if owner != identity:
+                continue
+            row = days.setdefault(day, {"date": day, "present": [], "by_source": {}, "by_category": {}})
+            if metric not in row["present"]:
+                row["present"].append(metric)
+                row[metric] = row[metric + "_paid"] = row[metric + "_free"] = 0
+            amount = float(value) if metric == "earnings" else int(value)
+            row[metric] += amount
+            row[metric + ("_paid" if category.lower().startswith("paid") else "_free")] += amount
+            for group, label in (("by_source", source), ("by_category", category)):
+                bucket = row[group].setdefault(label, {})
+                bucket[metric] = bucket.get(metric, 0) + amount
+    for row in days.values():
+        row["paid_characters"] = row.get("characters_paid")
+        row["paid_share"] = (100 * row["characters_paid"] / row["characters"]
+                             if row.get("characters") else None)
+    return days
+
+
+# ---------- report ----------
+
+def resolve_period(period, start, end, today, published):
+    if period == "custom":
+        try:
+            first, last = date.fromisoformat(start).isoformat(), date.fromisoformat(end).isoformat()
+        except (TypeError, ValueError):
+            raise ValueError("Tanggal tidak valid.") from None
+        if first > last:
+            first, last = last, first
+        if (date.fromisoformat(last) - date.fromisoformat(first)).days >= MAX_RANGE_DAYS:
+            raise ValueError(f"Rentang maksimal {MAX_RANGE_DAYS} hari.")
+        return first, min(last, today)
+    month_start = today[:8] + "01"
+    choices = {"today": (today, today), "yesterday": (shift(today, -1),) * 2, "7d": (shift(today, -6), today),
+               "14d": (shift(today, -13), today), "30d": (shift(today, -29), today),
+               "month": (month_start, today), "lifetime": (max(published, shift(today, -MAX_RANGE_DAYS + 1)), today)}
+    if period not in choices:
+        raise ValueError("Periode tidak dikenal.")
+    return choices[period]
+
+
+def status_for(value, levels):
+    if value is None:
+        return None
+    low, mid, high = levels
+    return "stretch" if value >= high else "target" if value >= mid else "minimum" if value >= low else "below"
+
+
+def spearman(xs, ys):
+    def ranks(values):
+        order = sorted(range(len(values)), key=lambda i: values[i])
+        result = [0.0] * len(values)
+        i = 0
+        while i < len(order):
+            j = i
+            while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                result[order[k]] = (i + j) / 2 + 1
+            i = j + 1
+        return result
+    rx, ry = ranks(xs), ranks(ys)
+    mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
+    cov = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    var = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+    return round(cov / var, 3) if var else None
+
+
+def report(redis, *, period="30d", start=None, end=None, now=None):
+    now = int(now or time.time())
+    cfg = load_config(redis)
+    voice = primary(cfg)
+    identity = voice["id"]
+    today = wib_day(now)
+    published = datetime.fromisoformat(voice["published_at"])
+    first, last = resolve_period(period, start, end, today, published.astimezone(WIB).date().isoformat())
+    days = span(first, last)
+    raw_days = sorted(set(days[-RAW_RANGE_DAYS:]) | {today, shift(today, -1)})
+    base = [["GET", NS + "meta:" + identity], ["GET", NS + "best:" + identity],
+            ["HGETALL", NS + "daily:" + identity], ["HGETALL", NS + "csv:earnings"],
+            ["HGETALL", NS + "csv:characters"], ["HGETALL", NS + "csv:requests"],
+            ["LRANGE", NS + "sync", 0, 49], ["LRANGE", NS + "imports", 0, 29], ["HGETALL", NS + "market"],
+            ["HGETALL", NS + "csv:partial"]]
+    results = redis(base + [["HGETALL", f"{NS}snap:{identity}:{d}"] for d in raw_days], pipeline=True)
+    meta, best, daily_flat, earn_flat, char_flat, req_flat, syncs, imports, market, partial_flat = results[:10]
+    snaps_by_day = {d: parse_snaps(flat) for d, flat in zip(raw_days, results[10:])}
+    meta = json.loads(meta) if meta else None
+    daily = {d: json.loads(v) for d, v in pairs(daily_flat)}
+    csv_days = earnings_days(identity, earn_flat, char_flat, req_flat)
+    edge = max(csv_days, default=None)
+    flagged = {tuple(field.split("|", 1)) for field, _ in pairs(partial_flat)}
+
+    def partial(day, metric):
+        return day >= today or (metric, day) in flagged
+    for d, row in csv_days.items():
+        row["partial_metrics"] = [m for m in row["present"] if partial(d, m)]
+        row["partial"] = bool(row["partial_metrics"])
+    syncs = [json.loads(e) for e in syncs or []]
+    imports = [json.loads(e) for e in imports or []]
+
+    recent = snaps_by_day[shift(today, -1)] + snaps_by_day[today]
+    ranked = [s for s in recent if s.get("rank")]
+    latest = (meta or {}).get("snapshot") or (recent[-1] if recent else None)
+    current = latest if latest and latest.get("rank") else None
+
+    def change_from(age, tolerance):
+        if not current:
+            return None
+        options = [s for s in ranked if s["t"] < current["t"] and abs(current["t"] - s["t"] - age) <= tolerance]
+        if not options:
+            return None
+        then = min(options, key=lambda s: abs(current["t"] - s["t"] - age))
+        return {"from": then["rank"], "to": current["rank"], "gain": then["rank"] - current["rank"], "t": then["t"]}
+
+    best = json.loads(best) if best else None
+    today_row, yesterday_row = daily.get(today), daily.get(shift(today, -1))
+    projection = None
+    if today_row and today_row["open_exact"] and today_row["new_added"] is not None:
+        observed = today_row["close_t"] - today_row["open_t"]
+        if observed >= 3 * 3600:
+            whole = day_start(today) + 86400 - today_row["open_t"]
+            projection = round(today_row["new_added"] * whole / observed)
+    same_time = None
+    yesterday_snaps = snaps_by_day[shift(today, -1)]
+    if yesterday_row and yesterday_snaps:
+        clock = now - 86400
+        earlier = [s for s in yesterday_snaps if s["t"] <= clock and s.get("added") is not None]
+        if earlier and yesterday_row["added_open"] is not None and clock - earlier[-1]["t"] <= 3600:
+            same_time = earlier[-1]["added"] - yesterday_row["added_open"]
+
+    def csv_value(day, metric):
+        row = csv_days.get(day)
+        needed = "characters" if metric in ("paid_characters", "paid_share") else metric
+        return row.get(metric) if row and needed in row["present"] else None
+
+    complete = sorted(d for d, r in csv_days.items() if "earnings" in r["present"] and not partial(d, "earnings"))
+    with_earnings = sorted(d for d, r in csv_days.items() if "earnings" in r["present"])
+    lifetime = sum(csv_days[d]["earnings"] for d in with_earnings)
+    both = [d for d in with_earnings if "characters" in csv_days[d]["present"]]
+    chars_total = sum(csv_days[d]["characters"] for d in both)
+    paid_total = sum(csv_days[d]["characters_paid"] for d in both)
+    earn_both = sum(csv_days[d]["earnings"] for d in both)
+    with_requests = [d for d in with_earnings if "requests" in csv_days[d]["present"]]
+    requests_total = sum(csv_days[d]["requests"] for d in with_requests)
+    earn_requests = sum(csv_days[d]["earnings"] for d in with_requests)
+
+    def window(days_back):
+        chosen = [d for d in with_earnings if d >= shift(today, -days_back + 1)]
+        return {"value": sum(csv_days[d]["earnings"] for d in chosen), "days": len(chosen), "of": days_back}
+
+    def ratio(a, b, scale=1):
+        return a / b * scale if b else None
+    added_now = latest.get("added") if latest else None
+    dod = None
+    if len(complete) >= 2:
+        a, b = csv_days[complete[-2]]["earnings"], csv_days[complete[-1]]["earnings"]
+        dod = {"from": complete[-2], "to": complete[-1], "pct": ratio(b - a, a, 100)}
+    highest = max(complete, key=lambda d: csv_days[d]["earnings"], default=None)
+    month = [d for d in with_earnings if d[:7] == today[:7]]
+    earnings = {
+        "today": csv_value(today, "earnings"), "yesterday": csv_value(shift(today, -1), "earnings"),
+        "today_partial": partial(today, "earnings"),
+        "yesterday_partial": partial(shift(today, -1), "earnings"),
+        "dod": dod, "last7": window(7), "last30": window(30),
+        "mtd": {"value": sum(csv_days[d]["earnings"] for d in month), "days": len(month)},
+        "lifetime": lifetime if with_earnings else None,
+        "average_daily": ratio(sum(csv_days[d]["earnings"] for d in complete), len(complete)),
+        "highest": {"date": highest, "value": csv_days[highest]["earnings"]} if highest else None,
+        "per_million_chars": ratio(earn_both, chars_total, 1e6),
+        "per_million_paid_chars": ratio(earn_both, paid_total, 1e6),
+        "per_thousand_requests": ratio(earn_requests, requests_total, 1e3),
+        "per_added_user": ratio(lifetime, added_now) if with_earnings and added_now else None,
+        "paid_share": ratio(paid_total, chars_total, 100),
+        "complete_days": len(complete), "edge": edge,
+        "last_import": next((e["t"] for e in imports if e.get("status") == "ok"), None),
+    }
+
+    def metric_value(day, metric):
+        if metric == "added_users":
+            row = daily.get(day)
+            return row["new_added"] if row else None
+        return csv_value(day, metric)
+
+    def metric_partial(day, metric):
+        if day >= today:
+            return True
+        if metric == "added_users":
+            row = daily.get(day)
+            return bool(row) and (not row["open_exact"] or day_start(day) + 86400 - row["close_t"] > 3600)
+        return partial(day, "characters" if metric in ("paid_characters", "paid_share") else metric)
+
+    targets = cfg["targets"]
+    evaluation = []
+    for day in reversed(days):
+        metrics = {}
+        for metric in TARGET_METRICS:
+            value = metric_value(day, metric)
+            levels = targets[metric]
+            metrics[metric] = {"value": value, "status": status_for(value, levels), "partial": metric_partial(day, metric),
+                               "pct": ratio(value, levels[1], 100) if value is not None else None,
+                               "remaining": max(0, levels[1] - value) if value is not None else None}
+        evaluation.append({"date": day, "metrics": metrics})
+    streak = 0
+    for day in reversed(complete):
+        if csv_days[day]["earnings"] >= targets["earnings"][1]:
+            streak += 1
+        else:
+            break
+    elapsed_days = int(today[8:])
+    monthly = {}
+    for metric in SUMMABLE:
+        values = [metric_value(d, metric) for d in span(today[:8] + "01", today)]
+        known = [v for v in values if v is not None]
+        monthly[metric] = {"actual": sum(known) if known else None, "days_with_data": len(known),
+                           "target": targets[metric][1] * elapsed_days}
+
+    correlation = []
+    joined = []
+    for day in days:
+        row, money = daily.get(day), csv_days.get(day)
+        if day >= today or not row:
+            continue
+        joined.append({"closing_rank": row["closing_rank"], "new_added": row["new_added"], "est_chars": row["est_chars"],
+                       "earnings": money.get("earnings") if money and "earnings" in money["present"] and not partial(day, "earnings") else None,
+                       "characters": money.get("characters") if money and "characters" in money["present"] and not partial(day, "characters") else None,
+                       "age": (day_start(day) - published.timestamp()) / 86400})
+    for x, y in (("closing_rank", "new_added"), ("closing_rank", "est_chars"), ("closing_rank", "earnings"),
+                 ("characters", "earnings"), ("age", "new_added")):
+        points = [(r[x], r[y]) for r in joined if r[x] is not None and r[y] is not None]
+        correlation.append({"x": x, "y": y, "n": len(points),
+                            "rho": spearman(*zip(*points)) if len(points) >= 7 else None})
+
+    last_ok = next((e for e in syncs if e.get("status") in ("ok", "partial")), None)
+    fresh_age = now - latest["t"] if latest and latest.get("flag") != "seed" else None
+    status = {
+        "id": identity, "name": (meta or {}).get("name") or voice["name"], "published_at": voice["published_at"],
+        "age_days": (now - published.timestamp()) / 86400, "category": (meta or {}).get("category"),
+        "verified_languages": (meta or {}).get("verified_languages") or [],
+        "free_users_allowed": (meta or {}).get("free_users_allowed"), "featured": (meta or {}).get("featured"),
+        "notice_period": (meta or {}).get("notice_period"), "last_sync": last_ok, "last_attempt": syncs[0] if syncs else None,
+        "freshness": None if fresh_age is None else "fresh" if fresh_age < 2700 else "late" if fresh_age < 10800 else "stale",
+        "snapshot_age": fresh_age,
+    }
+    kpis = {
+        "current": current, "latest": latest, "change_30m": change_from(SLOT, 900), "change_24h": change_from(86400, 5400),
+        "percentile": ratio(current["rank"], current["total"], 100) if current and current.get("total") else None,
+        "best": best, "added": added_now, "new_today": today_row["new_added"] if today_row else None,
+        "new_today_exact": bool(today_row and today_row["open_exact"]), "new_yesterday": yesterday_row["new_added"] if yesterday_row else None,
+        "same_time_yesterday": same_time, "projection_today": projection,
+        "c7": latest.get("c7") if latest else None, "c1y": latest.get("c1y") if latest else None,
+        "chars_today": csv_value(today, "characters"),
+    }
+    snapshots = [[s["t"], s.get("rank"), s.get("total"), s.get("added"), s.get("c7"), s.get("c1y"), s.get("flag")]
+                 for d in raw_days if first <= d <= last for s in snaps_by_day[d]]
+    return {
+        "generated": now, "today": today, "period": {"key": period, "from": first, "to": last, "raw": len(days) <= RAW_RANGE_DAYS},
+        "config": {"targets": targets, "usd_idr": cfg["usd_idr"], "page_limit": cfg["page_limit"], "language": cfg["language"]},
+        "status": status, "kpis": kpis, "earnings": earnings,
+        "targets": {"days": evaluation, "streak": streak, "monthly": monthly},
+        "snapshots": snapshots, "daily": [daily[d] for d in days if d in daily],
+        "csv": [csv_days[d] for d in days if d in csv_days],
+        "lifetime_csv_before": sum(csv_days[d]["earnings"] for d in with_earnings if d < first),
+        "market": {d: json.loads(v) for d, v in pairs(market) if first <= d <= last},
+        "correlation": correlation, "syncs": syncs[:20], "imports": imports,
+    }

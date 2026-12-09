@@ -1,0 +1,837 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Voice Intelligence · Ucan Pake AI</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-round.png">
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/studio.css">
+<style>
+/* Halaman admin memakai base.css + studio.css situs; di sini cuma tambahan buat dashboard. */
+:root{--line:#c5bda9;--card:#fffdf7;--beige:#ede3d1;--muted:#5a6475;--soft:#e6e1d5;
+--s1:#008f9a;--s2:#e4572e;--s3:#6a4ce2;--s4:#a87a00;--grid:#ebe5d8;--axis:#c5bda9;
+--good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--up:#006c10;--down:#b3261e}
+[hidden]{display:none!important}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #c26f2e;outline-offset:3px}
+header nav form{margin:0}
+.nav-button{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:inherit;font-weight:700;cursor:pointer}
+.nav-button:is(:hover,:focus-visible){color:var(--teal);background:var(--beige)}
+.admin{padding-block:clamp(2rem,5vw,4rem) clamp(3rem,6vw,5rem);transition:opacity .2s}
+.admin.loading .data{opacity:.5}
+.page-head h1{font-size:clamp(2.4rem,5vw,4rem);margin:12px 0 14px}
+.page-head .lede{max-width:62ch}
+.head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
+.admin .cta,.admin .secondary{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.admin .cta{border:0;color:#fff}
+.admin .secondary{background:transparent;color:var(--ink)}
+.admin .secondary:hover:not(:disabled){background:var(--beige)}
+.admin :is(.cta,.secondary):disabled{opacity:.5;cursor:default}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#e2ece8;color:#1d4b45;font-size:.92rem;font-weight:650}
+.pill[data-state=late]{background:#f6e3c3;color:#6b4513}.pill[data-state=stale],.pill[data-state=error]{background:#f7dcd3;color:#8a2c12}.pill[data-state=none]{background:var(--beige);color:var(--muted)}
+.subnav{display:flex;justify-content:flex-start;gap:4px;margin-top:clamp(28px,4vw,44px);padding:6px 0;border-block:1px solid #a4afa6;overflow-x:auto;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{white-space:nowrap}
+.subnav a:is(:hover,:focus-visible,[aria-current]){color:var(--teal);background:var(--beige)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:14px 0 6px}
+.filters .label{margin-right:6px}
+.filters button{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:700;cursor:pointer}
+.filters button:is(:hover,[aria-pressed=true]){background:var(--beige);color:var(--teal)}
+.filters .custom{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:6px}
+.filters input[type=date]{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.range-note{color:var(--muted);font-size:.95rem}
+#alert{margin-top:16px;border-radius:12px;padding:12px 16px;background:#f7dcd3;color:#8a2c12;font-weight:650}
+.section-title{margin-top:clamp(28px,4vw,44px)}
+.section-title small{color:var(--muted);text-align:right}
+.data>.section-title:first-child{margin-top:clamp(16px,2vw,24px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:3px 5px 0 #d6cbb7;padding:clamp(16px,2.4vw,26px);min-width:0}
+.panel h3{font-size:1.12rem;line-height:1.3}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.hint{font-size:.92rem;color:var(--muted)}
+.block{display:block}
+.note{font-size:.95rem;color:var(--muted);max-width:80ch}
+.stack{display:flex;flex-direction:column;gap:clamp(16px,2vw,24px)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(16px,2vw,24px);align-items:start}
+.overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,2vw,24px);margin-top:clamp(16px,2vw,24px)}
+@media(max-width:860px){.overview{grid-template-columns:1fr}}
+.rank-card{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(22px,3vw,34px);box-shadow:5px 6px 0 var(--orange);align-self:start}
+.rank-card small{color:#ffd699}
+.rank-card .big{font-size:clamp(3.2rem,7vw,4.8rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin:16px 0 10px}
+.rank-card p{color:#e6e1d5}
+.rank-card .deltas{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-weight:650}
+.rank-card .deltas span{background:rgba(255,255,255,.1);border-radius:8px;padding:4px 10px}
+.rank-card .time{margin-top:14px;font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.data>.tiles{margin-top:0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.stat small{color:var(--teal)}
+.stat strong{display:block;font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin-top:6px;overflow-wrap:anywhere}
+.stat .sub{display:block;margin-top:4px;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.stat .delta{font-weight:650}
+.up{color:var(--up)!important}.down{color:var(--down)!important}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#f1e6cf;color:#6b4513;vertical-align:middle;margin-left:6px}
+.chart{position:relative;margin-top:12px;min-height:120px}
+.chart svg{display:block;overflow:visible}
+.chart svg text{font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart svg .end{fill:var(--ink);font-weight:650}
+.chart .empty{display:grid;place-items:center;min-height:120px;color:var(--muted);font-size:.92rem;background:#f6f2e8;border-radius:12px;text-align:center;padding:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.88rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.legend i.l{height:2px;width:16px;border-radius:2px}
+.legend i.w{opacity:.25}
+.tip{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(43,58,85,.15);padding:8px 10px;font-size:.86rem;line-height:1.45;min-width:150px;max-width:260px}
+.tip b.h{display:block;font-weight:650;color:var(--muted);margin-bottom:4px}
+.tip div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip div span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.tip div span i{display:inline-block;width:12px;height:2px;border-radius:2px}
+.tip div strong{color:var(--ink)}
+details.table{margin-top:10px}
+details.table summary{min-height:44px;display:flex;align-items:center;font-size:.95rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--soft);vertical-align:middle}
+thead th{font:650 .78rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.045em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status-dot{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:650}
+.status-dot b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:.7rem}
+.st-stretch b,.st-target b{background:var(--good)}.st-minimum b{background:var(--warning);color:#0b0b0b}.st-below b{background:var(--critical)}.st-none b{background:#b9b4a7}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.meter{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.meter small{color:var(--teal)}
+.meter .bar{height:10px;border-radius:99px;background:#ece5d6;overflow:hidden;margin:10px 0 6px}
+.meter .bar i{display:block;height:100%;border-radius:99px}
+.meter .bar.st-target i,.meter .bar.st-stretch i{background:var(--good)}.meter .bar.st-minimum i{background:var(--warning)}.meter .bar.st-below i{background:var(--critical)}
+.meter strong{font-size:1.45rem;font-weight:800}
+.panel-head.meter-head{align-items:center}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:20px;text-align:center;background:#faf6ec;margin-top:14px}
+.drop.over{border-color:var(--teal);background:#e6ede1}
+.drop input{margin-top:8px}
+.msg{margin-top:10px;font-size:.95rem}.msg.error{color:var(--down)}.msg.ok{color:var(--up)}
+.form-grid{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(3,minmax(80px,1fr));gap:8px 10px;align-items:center;margin-top:14px}
+.form-grid input,.settings input{width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.form-grid .head{font:650 .78rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-weight:650}
+.toggle{display:inline-flex;gap:2px}
+.toggle button{min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:700;font-size:.92rem;cursor:pointer}
+.toggle button:is(:hover,[aria-pressed=true]){background:var(--beige);color:var(--teal)}
+.admin-footer{margin-top:0}
+.admin-footer .footer-credits{border-top:0}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr 1fr 1fr}.form-grid .metric{grid-column:1/-1;margin-top:6px}.form-grid .head.metric{display:none}.stat strong{font-size:1.45rem}.filters .custom{margin-left:0}}
+</style></head><body>
+<header>
+  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+  <nav aria-label="Navigasi admin">
+    <a href="/admin/dashboard">Website</a>
+    <a href="/admin/voice" aria-current="page">Voice</a>
+    <form action="/admin/logout" method="post"><button class="nav-button">Keluar</button></form>
+  </nav>
+</header>
+<main class="admin">
+<section class="page-head" aria-labelledby="voice-name">
+  <small class="label">Dashboard pemilik · Voice Library ElevenLabs</small>
+  <h1 id="voice-name">Ucan – Warm Indonesian <em>Storyteller</em></h1>
+  <p class="lede">Rank trending, added users, pemakaian karakter, dan pendapatan voice lo dalam satu halaman. Snapshot diambil otomatis tiap 30 menit.</p>
+  <div class="head-actions"><span class="pill" id="fresh" data-state="none"><span aria-hidden="true" id="fresh-icon">○</span><span id="fresh-text" role="status">Memuat data…</span></span><button type="button" class="secondary" id="sync">Perbarui sekarang</button></div>
+  <p id="alert" role="alert" hidden></p>
+</section>
+<nav class="subnav" aria-label="Bagian Voice Intelligence">
+<a href="#ringkasan">Ringkasan</a><a href="#analitik">Analitik voice</a><a href="#pendapatan">Pendapatan</a><a href="#target">Target harian</a><a href="#pengaturan">Pengaturan</a></nav>
+<div class="filters" role="group" aria-label="Periode laporan"><small class="label">Periode</small>
+<button type="button" data-period="today">Hari ini</button><button type="button" data-period="yesterday">Kemarin</button><button type="button" data-period="7d">7 hari</button><button type="button" data-period="14d">14 hari</button><button type="button" data-period="30d">30 hari</button><button type="button" data-period="month">Bulan ini</button><button type="button" data-period="lifetime">Sejak rilis</button>
+<span class="custom"><label class="hint" for="from">Dari</label><input type="date" id="from"><label class="hint" for="to">s.d.</label><input type="date" id="to"><button type="button" data-period="custom">Terapkan</button></span></div>
+<p class="range-note" id="range-note"></p>
+
+<div class="data" data-tab="ringkasan">
+<div class="overview"><section class="rank-card" aria-labelledby="rank-label"><small id="rank-label">Trending rank saat ini</small><div class="big" id="rank-now">—</div><p id="rank-sub">Menunggu snapshot pertama.</p><div class="deltas" id="rank-deltas"></div><p class="time" id="rank-time"></p></section>
+<div class="tiles" id="tiles"></div></div>
+<div class="section-title"><h2>Tren</h2><small>Ikut periode di atas</small></div>
+<div class="grid2">
+<section class="panel"><div class="panel-head"><h3>Riwayat trending rank</h3><span class="hint">Rank 1 di paling atas</span></div><div class="chart" id="q-rank"></div></section>
+<section class="panel"><div class="panel-head"><h3>Pendapatan harian</h3><span class="hint">Dari CSV ElevenLabs · USD</span></div><div class="chart" id="q-revenue"></div></section>
+<section class="panel"><div class="panel-head"><h3>Pertumbuhan added users</h3><span class="hint">Total dari Voice Library</span></div><div class="chart" id="q-added"></div></section>
+<section class="panel"><div class="panel-head"><h3>Karakter berbayar vs gratis</h3><span class="hint">Dari CSV ElevenLabs</span></div><div class="chart" id="q-paid"></div></section>
+</div>
+<div class="section-title"><h2>Target hari ini</h2><a href="#target" class="secondary">Lihat semua target</a></div>
+<div class="meters" id="q-meters"></div>
+<div class="section-title"><h2>Status voice</h2></div>
+<section class="panel"><dl class="kv" id="status"></dl></section>
+</div>
+
+<div class="data" data-tab="analitik" hidden>
+<div class="section-title"><h2>Trending rank</h2><div class="toggle" role="group" aria-label="Granularitas"><button type="button" data-gran="30m" aria-pressed="true">30 menit</button><button type="button" data-gran="hour" aria-pressed="false">Per jam</button><button type="button" data-gran="day" aria-pressed="false">Harian</button></div></div>
+<section class="panel"><p class="hint" id="rank-summary"></p><div class="chart" id="a-rank"></div></section>
+<div class="section-title"><h2>Pertumbuhan</h2></div>
+<div class="grid2">
+<section class="panel"><h3>Added users baru per hari</h3><p class="hint">Selisih total added users dari penutupan hari sebelumnya, plus rata-rata bergulir 7 hari</p><div class="chart" id="a-new"></div></section>
+<section class="panel"><h3>Total added users</h3><p class="hint">Field <code>cloned_by_count</code> tiap snapshot</p><div class="chart" id="a-added"></div></section>
+<section class="panel"><h3>Karakter 7 hari terakhir</h3><p class="hint">Angka bergulir dari Voice Library, bukan pemakaian harian</p><div class="chart" id="a-c7"></div></section>
+<section class="panel"><h3>Estimasi karakter tambahan per hari</h3><p class="hint">Selisih karakter 12 bulan antar-penutupan hari. Estimasi, cek CSV buat angka resmi</p><div class="chart" id="a-inc"></div></section>
+</div>
+<div class="section-title"><h2>Korelasi performa</h2></div>
+<section class="panel"><p class="note">Spearman antar-hari dalam periode ini. Korelasi bukan sebab-akibat. Butuh minimal 7 hari yang datanya lengkap. Untuk rank, angka kecil berarti lebih baik, jadi korelasi negatif dengan added users artinya rank membaik saat added users naik.</p><div class="scroll"><table><thead><tr><th>Hubungan</th><th class="num">Hari</th><th class="num">Spearman ρ</th><th>Bacaan</th></tr></thead><tbody id="corr"></tbody></table></div></section>
+<div class="section-title"><h2>Data harian</h2><small>* sebagian hari</small></div>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th class="num">Rank tutup</th><th class="num">Terbaik</th><th class="num">Terburuk</th><th class="num">Added users</th><th class="num">Baru</th><th class="num">Est. karakter</th><th class="num">Snapshot</th></tr></thead><tbody id="daily-table"></tbody></table></div></section>
+</div>
+
+<div class="data" data-tab="pendapatan" hidden>
+<div class="section-title"><h2>Impor CSV</h2><small>Dari dashboard ElevenLabs</small></div>
+<section class="panel"><p class="note">Earnings, Characters, dan Requests “by voice ID, usage category and request source”. Bisa sekaligus banyak file. Impor ulang file yang lebih baru menimpa angka lama, tidak menggandakan.</p>
+<div class="drop" id="drop"><p><strong>Tarik file CSV ke sini</strong> atau pilih dari komputer</p><input type="file" id="files" accept=".csv,text/csv" multiple></div>
+<div id="preview"></div><p class="msg" id="import-msg" role="status"></p></section>
+<div class="section-title"><h2>Angka pendapatan</h2><small>USD · kurs di Pengaturan</small></div>
+<div class="tiles" id="earn-tiles"></div>
+<div class="section-title"><h2>Grafik</h2></div>
+<div class="grid2">
+<section class="panel"><h3>Pendapatan harian</h3><p class="hint">Batang = per hari, garis = rata-rata bergulir 7 hari</p><div class="chart" id="e-daily"></div></section>
+<section class="panel"><h3>Pendapatan kumulatif</h3><p class="hint">Total sejak data pertama</p><div class="chart" id="e-cum"></div></section>
+<section class="panel"><h3>Pendapatan per sumber</h3><p class="hint">Kolom <code>request_source</code> di CSV</p><div class="chart" id="e-source"></div></section>
+<section class="panel"><h3>Karakter berbayar vs gratis</h3><div class="chart" id="e-chars"></div></section>
+<section class="panel"><h3>Request berbayar vs gratis</h3><div class="chart" id="e-req"></div></section>
+<section class="panel"><h3>Porsi karakter berbayar</h3><p class="hint">Karakter berbayar ÷ total karakter</p><div class="chart" id="e-share"></div></section>
+<section class="panel"><h3>Efisiensi monetisasi</h3><p class="hint">Pendapatan per 1 juta karakter, per hari</p><div class="chart" id="e-eff"></div></section>
+<section class="panel"><h3>Pendapatan vs trending rank</h3><p class="hint">Satu titik per hari lengkap. Bukan bukti sebab-akibat</p><div class="chart" id="e-scatter"></div></section>
+<section class="panel"><h3>Perbandingan bulanan</h3><p class="hint">Bulan berjalan masih parsial</p><div class="chart" id="e-month"></div></section>
+</div>
+<div class="section-title"><h2>Data harian</h2></div>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th class="num">Pendapatan</th><th class="num">Karakter</th><th class="num">Berbayar</th><th class="num">Request</th><th class="num">Porsi berbayar</th><th class="num">$/1 jt karakter</th></tr></thead><tbody id="earn-table"></tbody></table></div></section>
+<div class="section-title"><h2>Riwayat impor</h2></div>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Waktu</th><th>File</th><th>Tipe</th><th>Rentang</th><th class="num">Baru</th><th class="num">Diperbarui</th><th>Status</th></tr></thead><tbody id="imports"></tbody></table></div></section>
+</div>
+
+<div class="data" data-tab="target" hidden>
+<div class="section-title"><h2 id="target-title">Target hari ini</h2><small>Hari kalender 00.00–23.59 WIB</small></div>
+<div class="meters" id="t-meters"></div><p class="note" id="t-note" style="margin-top:14px"></p>
+<div class="section-title"><h2>Bulan ini</h2></div>
+<div class="tiles" id="t-tiles"></div>
+<div class="section-title"><h2>Riwayat pencapaian</h2></div>
+<section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Pendapatan</th><th>Karakter</th><th>Berbayar</th><th>Request</th><th>Added users</th><th>Porsi berbayar</th></tr></thead><tbody id="t-history"></tbody></table></div></section>
+</div>
+
+<div class="data" data-tab="pengaturan" hidden>
+<div class="section-title"><h2>Target harian</h2><small>Minimum ≤ target ≤ stretch</small></div>
+<section class="panel"><p class="note">Dipakai di Ringkasan dan Target harian.</p>
+<form id="settings-form"><div class="form-grid" id="target-form"></div>
+<div class="settings"><label>Kurs USD → IDR<input type="number" id="usd-idr" min="1000" max="100000" step="1" required></label><label>Batas pemindaian (halaman × 100 voice)<input type="number" id="page-limit" min="1" max="80" step="1" required></label></div>
+<p style="margin-top:18px"><button class="cta" type="submit">Simpan pengaturan</button></p><p class="msg" id="settings-msg" role="status"></p></form></section>
+<div class="section-title"><h2>Log sinkronisasi</h2><small>Otomatis tiap 30 menit</small></div>
+<section class="panel"><p class="note">Gagal sinkron tidak menghapus riwayat.</p><div class="scroll"><table><thead><tr><th>Waktu</th><th>Pemicu</th><th>Status</th><th class="num">Request API</th><th class="num">Voice dibaca</th><th class="num">Disimpan</th><th>Catatan</th></tr></thead><tbody id="syncs"></tbody></table></div></section>
+</div>
+<p class="note" style="margin-top:clamp(28px,4vw,44px)">Data publik Voice Library (rank, added users, karakter) diambil dari API resmi ElevenLabs. Pendapatan, karakter, dan request harian berasal dari CSV milik akun lo. Angka yang belum ada ditulis N/A, bukan nol.</p>
+</main>
+<footer class="site-footer admin-footer"><div class="footer-inner"><div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Dashboard pemilik · data privat</span></div></div></footer>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const COLOR = {s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), s4: css("--s4"), grid: css("--grid"), axis: css("--axis"), card: css("--card"), ink: css("--ink"), muted: css("--muted")};
+const nf = new Intl.NumberFormat("id-ID");
+const nf1 = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
+const nf2 = new Intl.NumberFormat("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const compact = new Intl.NumberFormat("id-ID", {notation: "compact", maximumFractionDigits: 1});
+const dayFmt = new Intl.DateTimeFormat("id-ID", {day: "numeric", month: "short", timeZone: "UTC"});
+const longDay = new Intl.DateTimeFormat("id-ID", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+const stampFmt = new Intl.DateTimeFormat("id-ID", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"});
+const clockFmt = new Intl.DateTimeFormat("id-ID", {hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"});
+const monthFmt = new Intl.DateTimeFormat("id-ID", {month: "short", year: "numeric", timeZone: "UTC"});
+const NA = "N/A";
+const num = v => v == null ? NA : nf.format(v);
+const usd = v => v == null ? NA : "$" + nf2.format(v);
+const pct = (v, d = 1) => v == null ? NA : new Intl.NumberFormat("id-ID", {maximumFractionDigits: d}).format(v) + "%";
+const day = iso => dayFmt.format(new Date(iso + "T00:00:00Z"));
+const stamp = t => t ? stampFmt.format(new Date(t * 1000)) + " WIB" : NA;
+const METRICS = {earnings: "Pendapatan", characters: "Karakter", paid_characters: "Karakter berbayar", requests: "Request", added_users: "Added users baru", paid_share: "Porsi karakter berbayar"};
+const metricFmt = (m, v) => m === "earnings" ? usd(v) : m === "paid_share" ? pct(v) : num(v);
+const STATUS = {stretch: ["★", "Stretch tercapai"], target: ["✓", "Target tercapai"], minimum: ["●", "Minimum tercapai"], below: ["✕", "Di bawah minimum"]};
+let DATA = null, period = "30d", gran = "30m", selected = null;
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v; else if (k === "text") el.textContent = v; else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+function s(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+  if (parent) parent.append(el);
+  return el;
+}
+function statusBadge(status, partial) {
+  const [icon, label] = STATUS[status] || ["–", "Belum ada data"];
+  return h("span", {class: "status-dot st-" + (status || "none")}, h("b", {"aria-hidden": "true", text: icon}), label, partial ? h("span", {class: "tag", text: "Parsial"}) : null);
+}
+function rankGain(change) {
+  if (!change) return null;
+  const g = change.gain;
+  return {text: g > 0 ? `▲ naik ${nf.format(g)} posisi` : g < 0 ? `▼ turun ${nf.format(-g)} posisi` : "• tetap", cls: g > 0 ? "up" : g < 0 ? "down" : ""};
+}
+
+/* ---------- charts ---------- */
+function niceStep(span, count) {
+  const raw = span / count, mag = 10 ** Math.floor(Math.log10(raw || 1)), e = raw / mag;
+  return (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag;
+}
+function ticksFor(lo, hi, integer) {
+  if (lo === hi) { hi = lo + (integer ? 1 : Math.abs(lo) || 1); lo = Math.max(0, lo - (integer ? 1 : 0)); }
+  let step = niceStep(hi - lo, 4);
+  if (integer) step = Math.max(1, Math.round(step));
+  const start = Math.floor(lo / step) * step, out = [];
+  for (let v = start; v <= hi + step * 0.001; v += step) out.push(+v.toFixed(8));
+  if (out[out.length - 1] < hi) out.push(+(out[out.length - 1] + step).toFixed(8));
+  return out;
+}
+const registry = new Map();
+const observer = new ResizeObserver(entries => { for (const e of entries) if (registry.has(e.target)) render(e.target); });
+function chart(el, cfg) { registry.set(el, cfg); observer.observe(el); render(el); }
+function render(el) {
+  const cfg = registry.get(el), width = el.clientWidth;
+  if (!width || el._w === width && el._cfg === cfg) return;
+  el._w = width; el._cfg = cfg;
+  el.replaceChildren();
+  (cfg.kind === "scatter" ? drawScatter : drawSeries)(el, cfg, width);
+}
+function emptyState(el, text) { el.append(h("div", {class: "empty", text: text || "Belum ada data untuk periode ini."})); }
+function legend(el, series) {
+  if (series.length < 2) return;
+  el.append(h("div", {class: "legend"}, series.map(sr => h("span", null, h("i", {class: sr.type === "line" ? "l" : sr.type === "range" ? "w" : "", style: "background:" + sr.color}), sr.name))));
+}
+function tableView(el, headers, rows) {
+  const box = h("details", {class: "table"}, h("summary", {text: "Lihat tabel"}));
+  box.addEventListener("toggle", () => {
+    if (!box.open || box.querySelector("table")) return;
+    box.append(h("div", {class: "scroll"}, h("table", null, h("thead", null, h("tr", null, headers.map((t, i) => h("th", {class: i ? "num" : null, text: t})))),
+      h("tbody", null, rows.map(r => h("tr", null, r.map((c, i) => h("td", {class: i ? "num" : null, text: c}))))))));
+  });
+  el.append(box);
+}
+function timeTicks(lo, hi) {
+  const hours = [1, 3, 6, 12, 24, 48, 72, 168, 336, 720], spanH = (hi - lo) / 3600;
+  const step = (hours.find(x => spanH / x <= 6) || 720) * 3600, off = 7 * 3600, out = [];
+  for (let t = Math.ceil((lo + off) / step) * step - off; t <= hi; t += step) out.push(t);
+  return {ticks: out, daily: step >= 86400};
+}
+function drawSeries(el, cfg, width) {
+  const series = cfg.series.filter(sr => sr.values.some(v => v != null && (sr.type !== "range" || v[0] != null)));
+  if (!series.length || !cfg.x.length) return emptyState(el, cfg.empty);
+  legend(el, series);
+  const H = cfg.height || 220, isTime = cfg.kind === "time", n = cfg.x.length;
+  const stacks = {};
+  const bars = series.filter(sr => sr.type === "bar");
+  const tops = cfg.x.map((_, i) => bars.reduce((a, sr) => a + (sr.values[i] || 0), 0));
+  let values = [];
+  for (const sr of series) for (const v of sr.values) if (v != null) sr.type === "range" ? values.push(v[0], v[1]) : values.push(v);
+  values.push(...tops.filter(v => v));
+  for (const a of cfg.annotations || []) values.push(a.y);
+  let lo = Math.min(...values), hi = Math.max(...values);
+  if (cfg.zero !== false && !cfg.invert) lo = Math.min(0, lo);
+  if (cfg.invert) { lo = Math.max(1, lo); }
+  const ticks = ticksFor(lo, hi, cfg.integer);
+  if (cfg.invert) ticks.forEach((t, i) => { if (t < 1) ticks[i] = 1; });
+  const yLo = Math.min(...ticks), yHi = Math.max(...ticks);
+  const yFmt = cfg.yTick || (v => Math.abs(v) >= 10000 ? compact.format(v) : nf.format(v));
+  const labelW = Math.max(...ticks.map(t => yFmt(t).length)) * 7 + 12;
+  const lineSeries = series.filter(sr => sr.type === "line");
+  const endLabel = lineSeries.length === 1 && !bars.length && cfg.endLabel !== false;
+  const M = {l: labelW, r: endLabel ? 64 : 14, t: 10, b: 26};
+  const W = width, PW = W - M.l - M.r, PH = H - M.t - M.b;
+  const svg = s("svg", {width: W, height: H, role: "img", "aria-label": cfg.label || "Grafik", tabindex: 0});
+  el.append(svg);
+  const y = v => cfg.invert ? M.t + (v - yLo) / (yHi - yLo || 1) * PH : M.t + PH - (v - yLo) / (yHi - yLo || 1) * PH;
+  const xs = isTime ? (() => { const a = cfg.domain ? cfg.domain[0] : cfg.x[0], b = cfg.domain ? cfg.domain[1] : cfg.x[n - 1]; return t => M.l + (b === a ? PW / 2 : (t - a) / (b - a) * PW); })()
+    : i => M.l + (i + 0.5) * PW / n;
+  const xAt = i => isTime ? xs(cfg.x[i]) : xs(i);
+  for (const t of ticks) {
+    s("line", {x1: M.l, x2: M.l + PW, y1: y(t), y2: y(t), stroke: t === (cfg.invert ? yHi : yLo) ? COLOR.axis : COLOR.grid, "stroke-width": 1}, svg);
+    s("text", {x: M.l - 8, y: y(t) + 4, "text-anchor": "end"}, svg).textContent = yFmt(t);
+  }
+  if (isTime) {
+    const a = cfg.domain ? cfg.domain[0] : cfg.x[0], b = cfg.domain ? cfg.domain[1] : cfg.x[n - 1];
+    const {ticks: tt, daily} = timeTicks(a, b);
+    tt.forEach(t => s("text", {x: xs(t), y: H - 6, "text-anchor": "middle"}, svg).textContent =
+      daily || (t + 7 * 3600) % 86400 === 0 ? dayFmt.format(new Date((t + 7 * 3600) * 1000)) : clockFmt.format(new Date(t * 1000)));
+  } else {
+    const every = Math.ceil(n / Math.max(2, Math.floor(PW / 70)));
+    cfg.x.forEach((x, i) => { if (i % every === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / every) * every >= every / 2) s("text", {x: xAt(i), y: H - 6, "text-anchor": "middle"}, svg).textContent = cfg.xLabel ? cfg.xLabel(x) : x; });
+  }
+  for (const a of cfg.annotations || []) {
+    s("line", {x1: M.l, x2: M.l + PW, y1: y(a.y), y2: y(a.y), stroke: COLOR.muted, "stroke-width": 1, opacity: .55}, svg);
+    s("text", {x: M.l + 6, y: y(a.y) + (cfg.invert ? 14 : -6), "font-weight": 600}, svg).textContent = a.label;
+  }
+  const bw = Math.min(24, PW / n * 0.62);
+  for (const sr of series.filter(sr => sr.type === "range")) {
+    let run = [];
+    const flush = () => { if (run.length > 1) s("polygon", {points: run.map(([x, a]) => x + "," + y(a)).concat(run.slice().reverse().map(([x, , b]) => x + "," + y(b))).join(" "), fill: sr.color, "fill-opacity": .14}, svg); run = []; };
+    sr.values.forEach((v, i) => { if (v && v[0] != null) run.push([xAt(i), v[0], v[1]]); else flush(); });
+    flush();
+  }
+  cfg.x.forEach((_, i) => {
+    let base = 0;
+    const segs = bars.map(sr => ({sr, v: sr.values[i]})).filter(p => p.v);
+    segs.forEach((p, k) => {
+      const y0 = y(base), y1 = y(base + p.v), top = k === segs.length - 1;
+      const yy = top ? y1 : y1 + 2, hh = Math.max(0, y0 - yy), x0 = xAt(i) - bw / 2, r = top ? Math.min(4, hh, bw / 2) : 0;
+      if (hh > 0) s("path", {d: `M${x0},${y0}V${yy + r}Q${x0},${yy} ${x0 + r},${yy}H${x0 + bw - r}Q${x0 + bw},${yy} ${x0 + bw},${yy + r}V${y0}Z`, fill: p.sr.color}, svg);
+      base += p.v;
+    });
+  });
+  for (const sr of lineSeries) {
+    let d = "", pen = false, last = null, alone = [];
+    sr.values.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      const px = xAt(i), py = y(v);
+      const prevNull = i === 0 || sr.values[i - 1] == null, nextNull = i === n - 1 || sr.values[i + 1] == null;
+      if (prevNull && nextNull) alone.push([px, py]);
+      d += (pen ? "L" : "M") + px.toFixed(1) + "," + py.toFixed(1); pen = true; last = [px, py, v];
+    });
+    if (sr.area) {
+      const pts = sr.values.map((v, i) => v == null ? null : [xAt(i), y(v)]).filter(Boolean);
+      if (pts.length > 1) s("path", {d: `M${pts[0][0]},${y(cfg.invert ? yHi : Math.max(0, yLo))}` + pts.map(p => `L${p[0]},${p[1]}`).join("") + `L${pts[pts.length - 1][0]},${y(cfg.invert ? yHi : Math.max(0, yLo))}Z`, fill: sr.color, "fill-opacity": .1}, svg);
+    }
+    s("path", {d, fill: "none", stroke: sr.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    for (const [px, py] of alone) s("circle", {cx: px, cy: py, r: 4, fill: sr.color, stroke: COLOR.card, "stroke-width": 2}, svg);
+    if (last) {
+      s("circle", {cx: last[0], cy: last[1], r: 4, fill: sr.color, stroke: COLOR.card, "stroke-width": 2}, svg);
+      if (endLabel) s("text", {x: last[0] + 8, y: last[1] + 4, class: "end"}, svg).textContent = (sr.format || yFmt)(last[2]);
+    }
+  }
+  // hover + keyboard
+  const tip = h("div", {class: "tip", hidden: true});
+  el.append(tip);
+  const hair = s("line", {y1: M.t, y2: M.t + PH, stroke: COLOR.muted, "stroke-width": 1, visibility: "hidden", "pointer-events": "none"}, svg);
+  const wash = s("rect", {y: M.t, height: PH, width: PW / n, fill: COLOR.ink, "fill-opacity": .06, visibility: "hidden", "pointer-events": "none"}, svg);
+  const dots = lineSeries.map(sr => s("circle", {r: 5, fill: sr.color, stroke: COLOR.card, "stroke-width": 2, visibility: "hidden", "pointer-events": "none"}, svg));
+  const hit = s("rect", {x: M.l, y: M.t, width: PW, height: PH, fill: "transparent"}, svg);
+  let current = -1;
+  function show(i) {
+    if (i < 0 || i >= n) return;
+    current = i;
+    const px = xAt(i);
+    if (isTime) { hair.setAttribute("x1", px); hair.setAttribute("x2", px); hair.setAttribute("visibility", "visible"); }
+    else { wash.setAttribute("x", px - PW / n / 2); wash.setAttribute("visibility", "visible"); }
+    lineSeries.forEach((sr, k) => { const v = sr.values[i]; if (v == null) dots[k].setAttribute("visibility", "hidden"); else { dots[k].setAttribute("cx", px); dots[k].setAttribute("cy", y(v)); dots[k].setAttribute("visibility", "visible"); } });
+    const rows = [h("b", {class: "h", text: cfg.tipTitle ? cfg.tipTitle(cfg.x[i], i) : cfg.x[i]})];
+    for (const sr of series) {
+      const v = sr.values[i];
+      const shown = v == null ? NA : sr.type === "range" ? (v[0] == null ? NA : (sr.format || yFmt)(v[0]) + " – " + (sr.format || yFmt)(v[1])) : (sr.format || yFmt)(v);
+      rows.push(h("div", null, h("span", null, h("i", {style: "background:" + sr.color}), sr.name), h("strong", {text: shown})));
+    }
+    for (const extra of cfg.tipExtra ? cfg.tipExtra(i) : []) rows.push(h("div", null, h("span", {text: extra[0]}), h("strong", {text: extra[1]})));
+    tip.replaceChildren(...rows);
+    tip.hidden = false;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(W - tw, px + 12 > W - tw ? px - tw - 12 : px + 12)) + "px";
+    tip.style.top = (el.querySelector(".legend") ? 30 : 0) + 4 + "px";
+  }
+  function hide() { tip.hidden = true; hair.setAttribute("visibility", "hidden"); wash.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); }
+  function nearest(evt) {
+    const box = svg.getBoundingClientRect(), px = evt.clientX - box.left;
+    if (!isTime) return Math.max(0, Math.min(n - 1, Math.floor((px - M.l) / (PW / n))));
+    let best = 0, gap = Infinity;
+    cfg.x.forEach((_, i) => { const d = Math.abs(xAt(i) - px); if (d < gap) { gap = d; best = i; } });
+    return best;
+  }
+  hit.addEventListener("pointermove", e => show(nearest(e)));
+  hit.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", () => show(current < 0 ? n - 1 : current));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(Math.max(0, Math.min(n - 1, (current < 0 ? n - 1 : current) + (e.key === "ArrowLeft" ? -1 : 1)))); }
+    if (e.key === "Escape") hide();
+  });
+  tableView(el, [cfg.tableX || "Waktu", ...series.map(sr => sr.name)], cfg.x.map((x, i) => [cfg.tipTitle ? cfg.tipTitle(x, i) : x,
+    ...series.map(sr => { const v = sr.values[i]; return v == null ? NA : sr.type === "range" ? (v[0] == null ? NA : (sr.format || yFmt)(v[0]) + " – " + (sr.format || yFmt)(v[1])) : (sr.format || yFmt)(v); })]));
+}
+function drawScatter(el, cfg, width) {
+  const pts = cfg.points;
+  if (pts.length < 2) return emptyState(el, cfg.empty);
+  const H = cfg.height || 240, xt = ticksFor(Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.x)), true), yt = ticksFor(0, Math.max(...pts.map(p => p.y)));
+  const yFmt = cfg.yTick, labelW = Math.max(...yt.map(t => yFmt(t).length)) * 7 + 12;
+  const M = {l: labelW, r: 14, t: 10, b: 40}, PW = width - M.l - M.r, PH = H - M.t - M.b;
+  const x = v => M.l + (v - xt[0]) / (xt[xt.length - 1] - xt[0] || 1) * PW, y = v => M.t + PH - (v - yt[0]) / (yt[yt.length - 1] - yt[0] || 1) * PH;
+  const svg = s("svg", {width, height: H, role: "img", "aria-label": cfg.label});
+  el.append(svg);
+  for (const t of yt) { s("line", {x1: M.l, x2: M.l + PW, y1: y(t), y2: y(t), stroke: t === yt[0] ? COLOR.axis : COLOR.grid}, svg); s("text", {x: M.l - 8, y: y(t) + 4, "text-anchor": "end"}, svg).textContent = yFmt(t); }
+  for (const t of xt) s("text", {x: x(t), y: M.t + PH + 18, "text-anchor": "middle"}, svg).textContent = nf.format(t);
+  s("text", {x: M.l + PW / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = cfg.xName;
+  const tip = h("div", {class: "tip", hidden: true});
+  el.append(tip);
+  for (const p of pts) {
+    const g = s("g", {tabindex: 0, role: "img", "aria-label": cfg.describe(p)}, svg);
+    s("circle", {cx: x(p.x), cy: y(p.y), r: 12, fill: "transparent"}, g);
+    const dot = s("circle", {cx: x(p.x), cy: y(p.y), r: 5, fill: COLOR.s1, stroke: COLOR.card, "stroke-width": 2}, g);
+    const on = () => { dot.setAttribute("r", 7); tip.replaceChildren(h("b", {class: "h", text: cfg.title(p)}), ...cfg.rows(p).map(r => h("div", null, h("span", {text: r[0]}), h("strong", {text: r[1]})))); tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(width - tip.offsetWidth, x(p.x) + 12)) + "px"; tip.style.top = Math.max(0, y(p.y) - 60) + "px"; };
+    const off = () => { dot.setAttribute("r", 5); tip.hidden = true; };
+    g.addEventListener("pointerenter", on); g.addEventListener("pointerleave", off); g.addEventListener("focus", on); g.addEventListener("blur", off);
+  }
+  tableView(el, [cfg.xName, cfg.yName, "Tanggal"], pts.map(p => [nf.format(p.x), yFmt(p.y), cfg.title(p)]));
+}
+
+/* ---------- data helpers ---------- */
+function rolling(values, size) {
+  return values.map((own, i) => { if (own == null) return null; const w = values.slice(Math.max(0, i - size + 1), i + 1).filter(v => v != null); return w.length >= Math.min(size, 3) ? w.reduce((a, b) => a + b, 0) / w.length : null; });
+}
+function periodDays(d) {
+  const out = [], a = new Date(d.period.from + "T00:00:00Z"), b = new Date(d.period.to + "T00:00:00Z");
+  for (let t = a; t <= b; t = new Date(t.getTime() + 86400000)) out.push(t.toISOString().slice(0, 10));
+  return out;
+}
+const byDate = (rows) => Object.fromEntries(rows.map(r => [r.date, r]));
+function rankPoints(d) {
+  const snaps = d.snapshots.filter(r => r[1] != null);
+  if (gran === "30m") return snaps.map(r => ({t: r[0], rank: r[1], total: r[2], flag: r[6]}));
+  const groups = new Map();
+  for (const r of snaps) groups.set(Math.floor((r[0] + 25200) / 3600), r);
+  return [...groups.values()].map(r => ({t: r[0], rank: r[1], total: r[2], flag: r[6]}));
+}
+const flagText = f => ({seed: "Snapshot awal (dari PRD)", shifted: "Urutan bergeser saat dipindai", outside: "Di luar jangkauan pemindaian", absent: "Tidak ada di daftar"})[f] || null;
+function domainFor(d) { const a = Date.parse(d.period.from + "T00:00:00+07:00") / 1000, b = Math.min(Date.parse(d.period.to + "T00:00:00+07:00") / 1000 + 86400, d.generated); return [a, b]; }
+
+/* ---------- sections ---------- */
+function tile(label, value, opts = {}) {
+  return h("div", {class: "stat"}, h("small", {text: label}), h("strong", {text: value}),
+    opts.delta ? h("span", {class: "sub delta " + (opts.delta.cls || ""), text: opts.delta.text}) : null,
+    opts.sub ? h("span", {class: "sub", text: opts.sub}) : null, opts.partial ? h("span", {class: "sub"}, h("span", {class: "tag", style: "margin-left:0", text: "Parsial"})) : null);
+}
+function renderHeader(d) {
+  const st = d.status, fresh = $("fresh");
+  const name = (st.name || "").replace(/\s+-\s+/, " – "), cut = name.lastIndexOf(" ");
+  $("voice-name").replaceChildren(name.slice(0, cut + 1), h("em", {text: name.slice(cut + 1)}));
+  const state = st.freshness || "none";
+  fresh.dataset.state = state;
+  $("fresh-icon").textContent = {fresh: "●", late: "▲", stale: "✕", none: "○"}[state];
+  $("fresh-text").textContent = {fresh: "Data segar", late: "Snapshot terlambat", stale: "Snapshot basi, cek jadwal", none: "Belum ada sinkronisasi API"}[state]
+    + (st.snapshot_age != null ? " · " + Math.round(st.snapshot_age / 60) + " menit lalu" : "");
+  $("range-note").textContent = (d.period.from === d.period.to ? longDay.format(new Date(d.period.from + "T00:00:00Z")) : day(d.period.from) + " – " + day(d.period.to)) + " · WIB";
+}
+function renderOverview(d) {
+  const k = d.kpis, e = d.earnings, cur = k.current;
+  $("rank-now").textContent = cur ? "#" + nf.format(cur.rank) : (k.latest && k.latest.flag ? "Di luar jangkauan" : NA);
+  $("rank-sub").textContent = cur ? `Top ${pct(k.percentile, 2)} dari ${num(cur.total)} voice Bahasa Indonesia` : k.latest ? flagText(k.latest.flag) || "Rank belum tersedia" : "Menunggu snapshot pertama.";
+  const deltas = [["30 menit", rankGain(k.change_30m)], ["24 jam", rankGain(k.change_24h)]];
+  $("rank-deltas").replaceChildren(...deltas.map(([label, g]) => h("span", {text: label + ": " + (g ? g.text : NA)})));
+  $("rank-time").textContent = k.latest ? "Snapshot " + stamp(k.latest.t) + (k.latest.flag === "seed" ? " · snapshot awal" : "") : "";
+  const csvTime = e.last_import ? "Impor CSV " + stamp(e.last_import) : "Belum ada impor CSV";
+  const snapTime = k.latest ? "Snapshot " + stamp(k.latest.t) : NA;
+  const tgt = d.targets.days.find(r => r.date === d.today) || d.targets.days[0];
+  const earnT = tgt && tgt.date === d.today ? tgt.metrics.earnings : null;
+  const newDelta = k.new_today == null ? null : {text: (k.new_today >= 0 ? "+" : "") + nf.format(k.new_today) + " hari ini" + (k.new_today_exact ? "" : " (sejak snapshot pertama)"), cls: k.new_today > 0 ? "up" : ""};
+  $("tiles").replaceChildren(
+    tile("Rank terbaik tercatat", k.best ? "#" + nf.format(k.best.rank) : NA, {sub: k.best ? stamp(k.best.t) : null}),
+    tile("Added users", num(k.added), {delta: newDelta, sub: snapTime}),
+    tile("Karakter 7 hari", num(k.c7), {sub: snapTime}),
+    tile("Karakter 12 bulan", num(k.c1y), {sub: "Bergulir setahun · " + snapTime}),
+    tile("Karakter hari ini", num(k.chars_today), {sub: csvTime, partial: k.chars_today != null}),
+    tile("Pendapatan hari ini", usd(e.today), {sub: e.today != null ? csvTime : "Impor CSV hari ini dulu", partial: e.today != null && e.today_partial}),
+    tile("Pendapatan kemarin", usd(e.yesterday), {sub: csvTime, partial: e.yesterday != null && e.yesterday_partial}),
+    tile("Pendapatan bulan ini", usd(e.mtd.value), {sub: e.mtd.days + " hari ada data"}),
+    tile("Pendapatan sejak rilis", usd(e.lifetime), {sub: e.lifetime != null ? "≈ Rp" + nf.format(Math.round(e.lifetime * d.config.usd_idr)) : csvTime}),
+    tile("Target pendapatan hari ini", earnT && earnT.value != null ? pct(earnT.pct, 0) : NA, {sub: "Target " + usd(d.config.targets.earnings[1])}),
+  );
+  const days = periodDays(d), csv = byDate(d.csv), daily = byDate(d.daily);
+  const pts = rankPoints(d);
+  chart($("q-rank"), {kind: "time", label: "Riwayat trending rank", x: pts.map(p => p.t), domain: domainFor(d), invert: true, integer: true, height: 200,
+    series: [{name: "Trending rank", type: "line", color: COLOR.s1, values: pts.map(p => p.rank), format: v => "#" + nf.format(v)}],
+    yTick: v => "#" + nf.format(v), tipTitle: t => stamp(t), tableX: "Waktu", empty: "Belum ada snapshot rank di periode ini."});
+  chart($("q-revenue"), {kind: "band", label: "Pendapatan harian", x: days, xLabel: day, height: 200, tableX: "Tanggal",
+    series: [{name: "Pendapatan", type: "bar", color: COLOR.s1, values: days.map(x => csv[x] && csv[x].present.includes("earnings") ? csv[x].earnings : null), format: usd}],
+    yTick: v => "$" + nf.format(v), tipTitle: x => day(x) + (csv[x] && csv[x].partial ? " (parsial)" : ""), empty: "Belum ada CSV pendapatan di periode ini."});
+  chart($("q-added"), {kind: "band", label: "Total added users", x: days, xLabel: day, height: 200, tableX: "Tanggal", zero: false,
+    series: [{name: "Added users", type: "line", color: COLOR.s1, values: days.map(x => daily[x] ? daily[x].added_close : null), format: num}],
+    tipTitle: x => day(x) + " (penutupan)", empty: "Belum ada snapshot di periode ini."});
+  chart($("q-paid"), paidChart(days, csv, "characters", "Karakter"));
+  meters($("q-meters"), d, d.targets.days.find(r => r.date === d.today));
+  const st = d.status;
+  const langs = st.verified_languages.map(v => v.language + (v.model_id ? " (" + v.model_id + ")" : "")).join(", ");
+  const rows = [["Voice", st.name], ["Voice ID", st.id], ["Umur sejak rilis", nf1.format(st.age_days) + " hari · rilis " + stamp(Date.parse(st.published_at) / 1000)],
+    ["Kategori Voice Library", st.category || NA], ["Bahasa terverifikasi", langs || NA], ["Pengguna gratis boleh pakai", st.free_users_allowed == null ? NA : st.free_users_allowed ? "Ya" : "Tidak"],
+    ["Quality rating", "N/A (tidak tersedia di API)"],
+    ["Sinkron API terakhir berhasil", st.last_sync ? stamp(st.last_sync.t) + " · " + st.last_sync.requests + " request" : "Belum ada"],
+    ["Percobaan terakhir", st.last_attempt ? stamp(st.last_attempt.t) + " · " + st.last_attempt.status + (st.last_attempt.error ? " · " + st.last_attempt.error : "") : "Belum ada"]];
+  $("status").replaceChildren(...rows.flatMap(([a, b]) => [h("dt", {text: a}), h("dd", {text: b})]));
+}
+function paidChart(days, csv, metric, label) {
+  const has = x => csv[x] && csv[x].present.includes(metric);
+  return {kind: "band", label: label + " berbayar vs gratis", x: days, xLabel: day, height: 200, tableX: "Tanggal",
+    series: [{name: "Berbayar", type: "bar", color: COLOR.s1, values: days.map(x => has(x) ? csv[x][metric + "_paid"] : null), format: num},
+             {name: "Gratis", type: "bar", color: COLOR.s2, values: days.map(x => has(x) ? csv[x][metric + "_free"] : null), format: num}],
+    tipTitle: x => day(x) + (csv[x] && csv[x].partial ? " (parsial)" : ""), empty: "Belum ada CSV " + label.toLowerCase() + " di periode ini."};
+}
+function meters(el, d, row) {
+  if (!row) { el.replaceChildren(h("p", {class: "hint", text: "Hari ini di luar periode yang dipilih."})); return; }
+  el.replaceChildren(...Object.keys(METRICS).map(m => {
+    const t = row.metrics[m], levels = d.config.targets[m];
+    const width = t.value == null ? 0 : Math.min(100, t.value / levels[2] * 100);
+    return h("div", {class: "meter"}, h("div", {class: "panel-head meter-head"}, h("small", {text: METRICS[m]}), statusBadge(t.status, t.value != null && t.partial)),
+      h("strong", {text: metricFmt(m, t.value)}), h("span", {class: "hint", text: t.value == null ? "" : " · " + pct(t.pct, 0) + " dari target"}),
+      h("div", {class: "bar st-" + (t.status || "none"), role: "img", "aria-label": METRICS[m] + " " + metricFmt(m, t.value) + ", stretch " + metricFmt(m, levels[2])}, h("i", {style: "width:" + width + "%"})),
+      h("span", {class: "hint block", text: `Min ${metricFmt(m, levels[0])} · Target ${metricFmt(m, levels[1])} · Stretch ${metricFmt(m, levels[2])}` + (t.remaining ? ` · kurang ${metricFmt(m, t.remaining)}` : "")}));
+  }));
+}
+function renderAnalytics(d) {
+  const days = periodDays(d), daily = byDate(d.daily);
+  let rank;
+  if (gran === "day") {
+    rank = {kind: "band", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal",
+      series: [{name: "Rentang harian (terbaik–terburuk)", type: "range", color: COLOR.s1, values: days.map(x => daily[x] && daily[x].best ? [daily[x].best, daily[x].worst] : null), format: v => "#" + nf.format(v)},
+               {name: "Rank penutupan", type: "line", color: COLOR.s1, values: days.map(x => daily[x] ? daily[x].closing_rank : null), format: v => "#" + nf.format(v)}]};
+  } else {
+    const pts = rankPoints(d);
+    rank = {kind: "time", x: pts.map(p => p.t), domain: domainFor(d), tipTitle: t => stamp(t), tableX: "Waktu",
+      series: [{name: "Trending rank", type: "line", color: COLOR.s1, values: pts.map(p => p.rank), format: v => "#" + nf.format(v)}],
+      tipExtra: i => [["Persentil", "Top " + pct(pts[i].rank / pts[i].total * 100, 2)], ...(flagText(pts[i].flag) ? [["Catatan", flagText(pts[i].flag)]] : [])]};
+  }
+  const ranks = d.snapshots.map(r => r[1]).filter(v => v != null);
+  const best = d.kpis.best;
+  rank.annotations = best ? [{y: best.rank, label: "Terbaik #" + nf.format(best.rank)}] : [];
+  $("rank-summary").textContent = ranks.length ? `Periode ini: terbaik #${nf.format(Math.min(...ranks))}, terburuk #${nf.format(Math.max(...ranks))}, ${nf.format(ranks.length)} snapshot.` : "";
+  chart($("a-rank"), Object.assign(rank, {label: "Riwayat trending rank", invert: true, integer: true, height: 260, yTick: v => "#" + nf.format(v), empty: "Belum ada snapshot rank di periode ini."}));
+  const fresh = days.map(x => daily[x] ? daily[x].new_added : null);
+  chart($("a-new"), {kind: "band", label: "Added users baru per hari", x: days, xLabel: day, tableX: "Tanggal", tipTitle: x => day(x) + (daily[x] && !daily[x].open_exact ? " (sebagian hari)" : ""),
+    series: [{name: "Baru per hari", type: "bar", color: COLOR.s1, values: fresh, format: num}, {name: "Rata-rata 7 hari", type: "line", color: COLOR.s2, values: rolling(fresh, 7), format: v => nf1.format(v)}],
+    empty: "Butuh snapshot minimal satu hari penuh."});
+  const snaps = d.snapshots.filter(r => r[3] != null);
+  chart($("a-added"), {kind: "time", label: "Total added users", x: snaps.map(r => r[0]), domain: domainFor(d), zero: false, tipTitle: t => stamp(t),
+    series: [{name: "Added users", type: "line", color: COLOR.s1, values: snaps.map(r => r[3]), format: num}]});
+  const c7 = d.snapshots.filter(r => r[4] != null);
+  chart($("a-c7"), {kind: "time", label: "Karakter 7 hari", x: c7.map(r => r[0]), domain: domainFor(d), zero: false, tipTitle: t => stamp(t),
+    series: [{name: "Karakter 7 hari", type: "line", color: COLOR.s1, values: c7.map(r => r[4]), format: num}]});
+  chart($("a-inc"), {kind: "band", label: "Estimasi karakter tambahan per hari", x: days, xLabel: day, tableX: "Tanggal", tipTitle: x => day(x) + (daily[x] && !daily[x].open_exact ? " (sebagian hari)" : ""),
+    series: [{name: "Estimasi karakter", type: "bar", color: COLOR.s1, values: days.map(x => daily[x] && daily[x].est_chars != null && daily[x].est_chars >= 0 ? daily[x].est_chars : null), format: num}],
+    tipExtra: i => { const r = daily[days[i]]; return r && r.est_chars < 0 ? [["Catatan", "Selisih negatif: jendela bergulir atau koreksi data"]] : []; }});
+  const names = {closing_rank: "Rank penutupan", new_added: "added users baru", est_chars: "estimasi karakter", earnings: "pendapatan", characters: "karakter (CSV)", age: "umur voice"};
+  $("corr").replaceChildren(...d.correlation.map(c => h("tr", null, h("td", {text: names[c.x] + " ↔ " + names[c.y]}), h("td", {class: "num", text: nf.format(c.n)}),
+    h("td", {class: "num", text: c.rho == null ? NA : nf2.format(c.rho)}),
+    h("td", {text: c.rho == null ? "Data belum cukup (min. 7 hari)" : Math.abs(c.rho) < 0.3 ? "Lemah" : Math.abs(c.rho) < 0.6 ? "Sedang" : "Kuat"}))));
+  $("daily-table").replaceChildren(...[...d.daily].reverse().map(r => h("tr", null, h("td", {text: day(r.date) + (r.open_exact ? "" : " *")}),
+    ...[r.closing_rank ? "#" + nf.format(r.closing_rank) : NA, r.best ? "#" + nf.format(r.best) : NA, r.worst ? "#" + nf.format(r.worst) : NA, num(r.added_close), num(r.new_added), num(r.est_chars), nf.format(r.count) + " · " + pct(r.completeness * 100, 0)].map(v => h("td", {class: "num", text: v})))));
+  if (!d.daily.length) $("daily-table").replaceChildren(h("tr", null, h("td", {colspan: 8, text: "Belum ada data harian di periode ini."})));
+}
+function renderEarnings(d) {
+  const e = d.earnings, days = periodDays(d), csv = byDate(d.csv), cfg = d.config;
+  const rp = v => v == null ? null : "≈ Rp" + nf.format(Math.round(v * cfg.usd_idr));
+  const dod = e.dod ? {text: (e.dod.pct >= 0 ? "▲ " : "▼ ") + pct(Math.abs(e.dod.pct)) + ` (${day(e.dod.from)} → ${day(e.dod.to)})`, cls: e.dod.pct >= 0 ? "up" : "down"} : null;
+  $("earn-tiles").replaceChildren(
+    tile("Hari ini", usd(e.today), {sub: rp(e.today), partial: e.today != null && e.today_partial}),
+    tile("Kemarin", usd(e.yesterday), {sub: rp(e.yesterday), partial: e.yesterday != null && e.yesterday_partial}),
+    tile("Pertumbuhan hari ke hari", dod ? pct(e.dod.pct) : NA, {delta: dod, sub: "Dua hari lengkap terakhir"}),
+    tile("7 hari terakhir", usd(e.last7.value), {sub: e.last7.days + "/7 hari ada data"}),
+    tile("30 hari terakhir", usd(e.last30.value), {sub: e.last30.days + "/30 hari ada data"}),
+    tile("Bulan berjalan", usd(e.mtd.value), {sub: rp(e.mtd.value)}),
+    tile("Sejak rilis", usd(e.lifetime), {sub: rp(e.lifetime)}),
+    tile("Rata-rata harian", usd(e.average_daily), {sub: e.complete_days + " hari lengkap"}),
+    tile("Harian tertinggi", e.highest ? usd(e.highest.value) : NA, {sub: e.highest ? day(e.highest.date) : null}),
+    tile("Per 1 juta karakter", usd(e.per_million_chars)),
+    tile("Per 1 juta karakter berbayar", usd(e.per_million_paid_chars)),
+    tile("Per 1.000 request", usd(e.per_thousand_requests)),
+    tile("Per added user", e.per_added_user == null ? NA : "$" + new Intl.NumberFormat("id-ID", {maximumFractionDigits: 4}).format(e.per_added_user), {sub: "Pendapatan sejak rilis ÷ added users"}),
+    tile("Porsi karakter berbayar", pct(e.paid_share), {sub: "Sepanjang data CSV"}),
+  );
+  const has = (x, m) => csv[x] && csv[x].present.includes(m);
+  const rev = days.map(x => has(x, "earnings") ? csv[x].earnings : null);
+  const tipDay = x => day(x) + (csv[x] && csv[x].partial ? " (parsial)" : "");
+  chart($("e-daily"), {kind: "band", label: "Pendapatan harian", x: days, xLabel: day, tableX: "Tanggal", tipTitle: tipDay, yTick: v => "$" + nf.format(v),
+    series: [{name: "Pendapatan", type: "bar", color: COLOR.s1, values: rev, format: usd}, {name: "Rata-rata 7 hari", type: "line", color: COLOR.s2, values: rolling(rev, 7), format: usd}],
+    empty: "Belum ada CSV pendapatan di periode ini."});
+  let run = d.lifetime_csv_before;
+  const cum = days.map(x => has(x, "earnings") ? (run += csv[x].earnings) : null);
+  chart($("e-cum"), {kind: "band", label: "Pendapatan kumulatif", x: days, xLabel: day, tableX: "Tanggal", tipTitle: tipDay, yTick: v => "$" + nf.format(v),
+    series: [{name: "Kumulatif", type: "line", color: COLOR.s1, area: true, values: cum, format: usd}], empty: "Belum ada CSV pendapatan di periode ini."});
+  const known = ["Website", "API", "Mobile App"], order = [...known, "Lainnya"], colors = [COLOR.s1, COLOR.s2, COLOR.s3, COLOR.s4];
+  const srcValue = (x, src) => { if (!has(x, "earnings")) return null; let v = 0; for (const [k, b] of Object.entries(csv[x].by_source)) if ((known.includes(k) ? k : "Lainnya") === src) v += b.earnings || 0; return v; };
+  const others = [...new Set(d.csv.flatMap(r => Object.keys(r.by_source)).filter(k => !known.includes(k)))];
+  chart($("e-source"), {kind: "band", label: "Pendapatan per sumber", x: days, xLabel: day, tableX: "Tanggal", tipTitle: tipDay, yTick: v => "$" + nf.format(v),
+    series: order.map((src, i) => ({name: src === "Lainnya" && others.length ? "Lainnya (" + others.join(", ") + ")" : src, type: "bar", color: colors[i], values: days.map(x => srcValue(x, src)), format: usd})).filter(sr => sr.values.some(v => v)),
+    empty: "Belum ada CSV pendapatan di periode ini."});
+  chart($("e-chars"), paidChart(days, csv, "characters", "Karakter"));
+  chart($("e-req"), paidChart(days, csv, "requests", "Request"));
+  chart($("e-share"), {kind: "band", label: "Porsi karakter berbayar", x: days, xLabel: day, tableX: "Tanggal", tipTitle: tipDay, yTick: v => nf.format(v) + "%",
+    annotations: [{y: cfg.targets.paid_share[1], label: "Target " + cfg.targets.paid_share[1] + "%"}],
+    series: [{name: "Porsi berbayar", type: "line", color: COLOR.s1, values: days.map(x => has(x, "characters") ? csv[x].paid_share : null), format: v => pct(v)}]});
+  chart($("e-eff"), {kind: "band", label: "Pendapatan per 1 juta karakter", x: days, xLabel: day, tableX: "Tanggal", tipTitle: tipDay, yTick: v => "$" + nf.format(v),
+    series: [{name: "$ per 1 juta karakter", type: "line", color: COLOR.s1, values: days.map(x => has(x, "earnings") && has(x, "characters") && csv[x].characters ? csv[x].earnings / csv[x].characters * 1e6 : null), format: usd}]});
+  const daily = byDate(d.daily);
+  const pts = days.filter(x => has(x, "earnings") && !csv[x].partial && daily[x] && daily[x].closing_rank).map(x => ({x: daily[x].closing_rank, y: csv[x].earnings, date: x}));
+  chart($("e-scatter"), {kind: "scatter", label: "Pendapatan vs trending rank", points: pts, xName: "Rank penutupan (kecil = lebih baik)", yName: "Pendapatan", yTick: v => "$" + nf.format(v),
+    title: p => day(p.date), rows: p => [["Rank", "#" + nf.format(p.x)], ["Pendapatan", usd(p.y)]], describe: p => `${day(p.date)}: rank #${p.x}, ${usd(p.y)}`,
+    empty: "Butuh minimal 2 hari yang punya rank dan CSV lengkap."});
+  const months = {};
+  for (const r of d.csv) if (r.present.includes("earnings")) months[r.date.slice(0, 7)] = (months[r.date.slice(0, 7)] || 0) + r.earnings;
+  const mk = Object.keys(months).sort();
+  chart($("e-month"), {kind: "band", label: "Pendapatan per bulan", x: mk, xLabel: m => monthFmt.format(new Date(m + "-01T00:00:00Z")), tipTitle: m => monthFmt.format(new Date(m + "-01T00:00:00Z")) + (m === d.today.slice(0, 7) ? " (berjalan)" : ""), tableX: "Bulan", yTick: v => "$" + nf.format(v),
+    series: [{name: "Pendapatan", type: "bar", color: COLOR.s1, values: mk.map(m => months[m]), format: usd}], empty: "Belum ada CSV pendapatan di periode ini."});
+  $("earn-table").replaceChildren(...[...d.csv].reverse().map(r => h("tr", null, h("td", null, day(r.date), r.partial ? h("span", {class: "tag", text: "Parsial"}) : null),
+    ...[r.present.includes("earnings") ? usd(r.earnings) : NA, r.present.includes("characters") ? num(r.characters) : NA, r.present.includes("characters") ? num(r.characters_paid) : NA,
+      r.present.includes("requests") ? num(r.requests) : NA, pct(r.paid_share), r.present.includes("earnings") && r.characters ? usd(r.earnings / r.characters * 1e6) : NA].map(v => h("td", {class: "num", text: v})))));
+  if (!d.csv.length) $("earn-table").replaceChildren(h("tr", null, h("td", {colspan: 7, text: "Belum ada CSV untuk periode ini. Impor file dari ElevenLabs di atas."})));
+  $("imports").replaceChildren(...d.imports.map(i => h("tr", null, h("td", {text: stamp(i.t)}), h("td", {text: i.file}), h("td", {text: i.type || "–"}),
+    h("td", {text: i.from ? day(i.from) + " – " + day(i.to) : "–"}), h("td", {class: "num", text: i.inserted ?? "–"}), h("td", {class: "num", text: i.updated ?? "–"}),
+    h("td", {text: i.status === "ok" ? "Berhasil" : "Gagal: " + (i.error || "")}))));
+  if (!d.imports.length) $("imports").replaceChildren(h("tr", null, h("td", {colspan: 7, text: "Belum ada impor."})));
+}
+function renderTargets(d) {
+  const row = d.targets.days[0];
+  $("target-title").textContent = row ? "Target " + (row.date === d.today ? "hari ini" : longDay.format(new Date(row.date + "T00:00:00Z"))) : "Target";
+  meters($("t-meters"), d, row);
+  const k = d.kpis, notes = [];
+  if (row && row.date === d.today) {
+    if (k.projection_today != null) notes.push(`Proyeksi linear added users baru sampai 23.59: ${num(k.projection_today)} (bukan janji, cuma laju saat ini).`);
+    if (k.same_time_yesterday != null) notes.push(`Kemarin di jam yang sama: ${num(k.same_time_yesterday)} added users baru.`);
+    notes.push("Metrik dari CSV mengikuti waktu ekspor terakhir, jadi hari ini selalu parsial.");
+  }
+  $("t-note").textContent = notes.join(" ");
+  const m = d.targets.monthly;
+  $("t-tiles").replaceChildren(
+    tile("Hari beruntun capai target pendapatan", nf.format(d.targets.streak) + " hari", {sub: "Hari lengkap, target " + usd(d.config.targets.earnings[1])}),
+    ...["earnings", "characters", "requests", "added_users"].map(metric => tile(METRICS[metric] + " bulan ini", metricFmt(metric, m[metric].actual),
+      {sub: "Target kumulatif " + metricFmt(metric, m[metric].target) + (m[metric].actual != null ? " · " + pct(m[metric].actual / m[metric].target * 100, 0) : "") + " · " + m[metric].days_with_data + " hari ada data"})));
+  const order = ["earnings", "characters", "paid_characters", "requests", "added_users", "paid_share"];
+  $("t-history").replaceChildren(...d.targets.days.map(r => h("tr", null, h("td", {text: day(r.date)}),
+    ...order.map(mt => { const t = r.metrics[mt]; return h("td", null, t.value == null ? h("span", {class: "hint", text: NA}) : h("div", null, h("div", {text: metricFmt(mt, t.value)}), statusBadge(t.status, t.partial))); }))));
+}
+function renderSettings(d) {
+  const form = $("target-form");
+  if (!form.dataset.ready) {
+    form.replaceChildren(h("span", {class: "head metric", text: "Metrik"}), h("span", {class: "head", text: "Minimum"}), h("span", {class: "head", text: "Target"}), h("span", {class: "head", text: "Stretch"}),
+      ...Object.keys(METRICS).flatMap(m => [h("label", {class: "metric", for: "t-" + m + "-0", text: METRICS[m] + (m === "earnings" ? " (USD)" : m === "paid_share" ? " (%)" : "")}),
+        ...[0, 1, 2].map(i => h("input", {type: "number", id: "t-" + m + "-" + i, min: 0, step: "any", required: true, value: d.config.targets[m][i], "aria-label": METRICS[m] + " " + ["minimum", "target", "stretch"][i]}))]));
+    $("usd-idr").value = d.config.usd_idr; $("page-limit").value = d.config.page_limit;
+    form.dataset.ready = "1";
+  }
+  $("syncs").replaceChildren(...d.syncs.map(r => h("tr", null, h("td", {text: stamp(r.t)}), h("td", {text: r.reason === "manual" ? "Manual" : "Jadwal"}),
+    h("td", {text: {ok: "Berhasil", partial: "Sebagian", error: "Gagal"}[r.status] || r.status}), h("td", {class: "num", text: num(r.requests)}),
+    h("td", {class: "num", text: num(r.fetched)}), h("td", {class: "num", text: num(r.saved)}), h("td", {text: r.error || ""}))));
+  if (!d.syncs.length) $("syncs").replaceChildren(h("tr", null, h("td", {colspan: 7, text: "Belum ada sinkronisasi. Jalankan Perbarui sekarang atau aktifkan jadwal."})));
+}
+
+/* ---------- loading & actions ---------- */
+function alertBox(text) { const a = $("alert"); a.textContent = text || ""; a.hidden = !text; }
+async function load() {
+  const main = document.querySelector("main");
+  main.classList.add("loading");
+  const q = new URLSearchParams({period});
+  if (period === "custom") { q.set("from", $("from").value); q.set("to", $("to").value); }
+  try {
+    const res = await fetch("/admin/voice-data?" + q, {cache: "no-store"});
+    if (res.status === 401) { alertBox("Sesi admin habis. Login lagi di /admin."); return; }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) { alertBox(body.error || "Data belum bisa dimuat (HTTP " + res.status + ")."); return; }
+    alertBox("");
+    DATA = body;
+    if (!$("from").value) { $("from").value = DATA.period.from; $("to").value = DATA.period.to; }
+    $("to").max = $("from").max = DATA.today;
+    renderHeader(DATA); renderOverview(DATA); renderAnalytics(DATA); renderEarnings(DATA); renderTargets(DATA); renderSettings(DATA);
+  } catch {
+    alertBox("Gagal terhubung ke server. Coba lagi sebentar.");
+  } finally {
+    main.classList.remove("loading");
+  }
+}
+function setPeriod(p) {
+  period = p;
+  document.querySelectorAll("[data-period]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === p)));
+  load();
+}
+document.querySelectorAll("[data-period]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.period === "custom" && (!$("from").value || !$("to").value)) return alertBox("Isi tanggal awal dan akhir dulu.");
+  setPeriod(b.dataset.period);
+}));
+document.querySelectorAll("[data-gran]").forEach(b => b.addEventListener("click", () => {
+  gran = b.dataset.gran;
+  document.querySelectorAll("[data-gran]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  if (DATA) renderAnalytics(DATA);
+}));
+function showTab() {
+  const tab = (location.hash || "#ringkasan").slice(1);
+  const known = [...document.querySelectorAll("[data-tab]")].some(x => x.dataset.tab === tab) ? tab : "ringkasan";
+  document.querySelectorAll("[data-tab]").forEach(x => { x.hidden = x.dataset.tab !== known; });
+  document.querySelectorAll(".tabs a").forEach(a => { if (a.hash === "#" + known) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+window.addEventListener("hashchange", showTab);
+$("sync").addEventListener("click", async () => {
+  const btn = $("sync");
+  btn.disabled = true; btn.textContent = "Mengambil dari ElevenLabs…";
+  try {
+    const res = await fetch("/admin/voice-sync", {method: "POST"});
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) alertBox("Sesi admin habis. Login lagi di /admin.");
+    else if (!res.ok) alertBox(body.error || "Sinkronisasi gagal (HTTP " + res.status + ").");
+    else if (body.status === "error") alertBox("Sinkronisasi gagal: " + (body.error || "tanpa keterangan"));
+    else { alertBox(body.status === "busy" ? body.message : ""); await load(); }
+  } catch { alertBox("Gagal terhubung ke server."); }
+  finally { btn.disabled = false; btn.textContent = "Perbarui sekarang"; }
+});
+
+let pending = [];
+async function sendCsv(file, dry) {
+  const res = await fetch("/admin/voice-import" + (dry ? "?dry=1" : ""), {method: "POST", headers: {"Content-Type": "text/csv", "X-File-Name": encodeURIComponent(file.name)}, body: file});
+  const body = await res.json().catch(() => ({error: "HTTP " + res.status}));
+  return {ok: res.ok, body};
+}
+async function previewFiles(files) {
+  const msg = $("import-msg");
+  msg.className = "msg"; msg.textContent = "Membaca file…";
+  pending = [];
+  const rows = [];
+  for (const file of files) {
+    const result = file.size > 2 * 1024 * 1024 ? {ok: false, body: {error: "Ukuran file maksimal 2 MB."}} : await sendCsv(file, true).catch(() => ({ok: false, body: {error: "Gagal terhubung ke server."}}));
+    if (result.ok) pending.push(file);
+    const b = result.body;
+    rows.push(h("tr", null, h("td", {text: file.name}), h("td", {text: result.ok ? b.type : "–"}), h("td", {class: "num", text: result.ok ? nf.format(b.rows) : "–"}),
+      h("td", {text: result.ok ? day(b.from) + " – " + day(b.to) : "–"}), h("td", {class: "num", text: result.ok ? nf.format(b.inserted) : "–"}),
+      h("td", {class: "num", text: result.ok ? nf.format(b.updated) : "–"}), h("td", {class: "num", text: result.ok ? nf.format(b.unchanged) : "–"}),
+      h("td", {text: !result.ok ? b.error : [b.seen_before ? "File ini pernah diimpor" : "Siap",
+        b.decreased ? `${nf.format(b.decreased)} angka lebih kecil dari data tersimpan, mungkin file lama` : null,
+        Object.keys(b.voices).length > 1 ? "Berisi beberapa voice" : null].filter(Boolean).join(" · ")})));
+  }
+  const commit = h("button", {class: "btn btn-ink", type: "button", text: `Impor ${pending.length} file`});
+  commit.disabled = !pending.length;
+  commit.addEventListener("click", commitFiles);
+  $("preview").replaceChildren(h("div", {class: "scroll", style: "margin-top:12px"}, h("table", null, h("thead", null, h("tr", null, ["File", "Tipe", "Baris", "Rentang", "Baru", "Berubah", "Sama", "Catatan"].map((t, i) => h("th", {class: [2, 4, 5, 6].includes(i) ? "num" : null, text: t})))), h("tbody", null, rows))),
+    h("p", {style: "margin-top:12px"}, commit));
+  msg.textContent = pending.length ? "Cek pratinjau, lalu tekan Impor." : "Tidak ada file yang bisa diimpor.";
+  msg.className = "msg" + (pending.length ? "" : " error");
+}
+async function commitFiles() {
+  const msg = $("import-msg");
+  msg.className = "msg"; msg.textContent = "Mengimpor…";
+  let done = 0, failed = [];
+  for (const file of pending) {
+    const r = await sendCsv(file, false).catch(() => ({ok: false, body: {error: "Gagal terhubung"}}));
+    if (r.ok) done++; else failed.push(file.name + ": " + r.body.error);
+  }
+  pending = [];
+  $("preview").replaceChildren();
+  $("files").value = "";
+  msg.className = "msg " + (failed.length ? "error" : "ok");
+  msg.textContent = `${done} file berhasil diimpor.` + (failed.length ? " Gagal: " + failed.join("; ") : "");
+  await load();
+}
+$("files").addEventListener("change", e => e.target.files.length && previewFiles([...e.target.files]));
+const drop = $("drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const files = [...e.dataTransfer.files].filter(f => /\.csv$/i.test(f.name)); if (files.length) previewFiles(files); });
+
+$("settings-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("settings-msg");
+  const targets = Object.fromEntries(Object.keys(METRICS).map(m => [m, [0, 1, 2].map(i => Number($("t-" + m + "-" + i).value))]));
+  const payload = {targets, usd_idr: Number($("usd-idr").value), page_limit: Number($("page-limit").value)};
+  const res = await fetch("/admin/voice-settings", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)}).catch(() => null);
+  const body = res ? await res.json().catch(() => ({})) : {error: "Gagal terhubung ke server."};
+  msg.className = "msg " + (res && res.ok ? "ok" : "error");
+  msg.textContent = res && res.ok ? "Pengaturan tersimpan." : body.error || "Gagal menyimpan (HTTP " + (res ? res.status : "?") + ").";
+  if (res && res.ok) { $("target-form").dataset.ready = ""; await load(); }
+});
+
+showTab();
+setPeriod(period);
+})();
+</script><script src="/header-scroll.js" defer></script>
+</body></html>

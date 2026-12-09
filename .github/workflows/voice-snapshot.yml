@@ -1,0 +1,27 @@
+# Ambil snapshot trending voice ElevenLabs tiap 30 menit lewat endpoint privat di ucanpakeai.com.
+# Butuh secret repo VOICE_CRON_SECRET yang nilainya sama dengan CRON_SECRET di Vercel (Production).
+name: Voice snapshot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: voice-snapshot
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Panggil kolektor
+        env:
+          CRON_SECRET: ${{ secrets.VOICE_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::warning::Secret VOICE_CRON_SECRET belum diisi, snapshot dilewati."; exit 0; fi
+          curl --fail-with-body --silent --show-error --max-time 90 --retry 2 --retry-delay 20 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" https://ucanpakeai.com/cron/voice

@@ -31,7 +31,7 @@ for page in (SITE / "produk").glob("*.html"):
         CHECKOUTS["/checkout/" + page.stem] = (route, link[1])
 for route in PAGES:
     FILES[route] = SITE / route[1:]
-for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js"):
+for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js"):
     FILES["/" + name] = SITE / name
 for name in ("editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"):
     FILES["/sql/" + name] = SITE / "sql" / name
@@ -129,7 +129,8 @@ def render_dashboard(dates, rows, clicks, public_port=None, *, live_voice=False)
     template = (SITE / "backend/owner-dashboard.html").read_text(encoding="utf8")
     voice_panel = (SITE / "backend/voice-panel.html").read_text(encoding="utf8") if live_voice else voice_tracker_frame()
     template = template.replace("{{voice_tracker}}", voice_panel)
-    for key,value in dict(periods=periods, total=total, today=timeline[dates[-1]], products=product_views, clicks=total_clicks, click_rate=click_rate, bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} · WIB", public_port=public_port).items():
+    voice_nav = '<a href="/admin/voice">Voice</a>' if live_voice else ""
+    for key,value in dict(voice_nav=voice_nav, periods=periods, total=total, today=timeline[dates[-1]], products=product_views, clicks=total_clicks, click_rate=click_rate, bars=daily_rows, product_rows=product_rows, table=table, period=f"{dates[0]} s.d. {dates[-1]} · WIB", public_port=public_port).items():
         template = template.replace("{{"+key+"}}", str(value))
     return template.encode()
 

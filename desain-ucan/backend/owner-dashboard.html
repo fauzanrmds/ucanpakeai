@@ -1,57 +1,50 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard pemilik · Ucan</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dashboard pemilik · Ucan Pake AI</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-round.png">
+<link rel="stylesheet" href="/base.css"><link rel="stylesheet" href="/studio.css">
 <style>
-:root{--ink:#2b3a55;--paper:#fbf7ee;--card:#fffdf7;--line:#c5bda9;--soft:#e6e1d5;--teal:#2f5d62;--orange:#e4572e;--muted:#4f5a66}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);background-color:var(--paper);background-image:radial-gradient(#d7cdbb .65px,transparent .8px);background-size:6px 6px;font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1120px;width:92%;margin:auto;padding:28px 0 56px;display:flex;flex-direction:column;gap:24px}
-a{color:var(--ink)}p{margin:0}h2{font-size:1.25rem;margin:0}
-button{font:inherit;cursor:pointer}
+/* Halaman admin memakai base.css + studio.css situs; di sini cuma tambahan buat dashboard. */
+:root{--line:#c5bda9;--card:#fffdf7;--beige:#ede3d1;--muted:#5a6475;--soft:#e6e1d5}
+[hidden]{display:none!important}
+button{font:inherit}
 :focus-visible{outline:3px solid #c26f2e;outline-offset:3px}
-.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-
-body>main>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #b8b5a8}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.brand .sub{color:var(--muted);font-weight:500}
-.mark{display:inline-grid;place-items:center;width:36px;height:36px;background:var(--ink);color:#fff;border-radius:4px;transform:rotate(-7deg);font-weight:900}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions form{margin:0}
-.btn{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:650;text-decoration:none}
-.btn:hover{background:var(--ink);color:#fff}
-.btn-ink{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--orange)}
-
-.title{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.eyebrow{font:650 .78rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.title .eyebrow{color:var(--teal)}
-h1{margin:6px 0 0;font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.055em;line-height:1.05}
-h1 em{font-style:normal;color:var(--orange)}
-nav{display:inline-flex;padding:4px;gap:4px;background:#f1ebde;border:1px solid var(--line);border-radius:12px}
-nav a{min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:9px;text-decoration:none;font-weight:650}
-nav a[aria-current]{background:var(--ink);color:#fff}
-
-.card,article,section{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:3px 5px 0 #d6cbb7;padding:22px;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+header nav form{margin:0}
+.nav-button{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:inherit;font-weight:700;cursor:pointer}
+.nav-button:is(:hover,:focus-visible){color:var(--teal);background:var(--beige)}
+.admin{padding-block:clamp(2rem,5vw,4rem) clamp(3rem,6vw,5rem)}
+.page-head h1{font-size:clamp(2.4rem,5vw,4rem);margin:12px 0 14px}
+.page-head .lede{max-width:62ch}
+.admin .cta,.admin .secondary{display:inline-flex;align-items:center;min-height:46px;margin:0;border-radius:12px;font-weight:700}
+.admin .cta{color:#fff}
+.subnav{display:flex;justify-content:flex-start;gap:4px;margin-top:clamp(28px,4vw,44px);padding:6px 0;border-block:1px solid #a4afa6}
+.subnav a:is(:hover,:focus-visible,[aria-current]){color:var(--teal);background:var(--beige)}
+.section-title{margin-top:clamp(28px,4vw,44px)}
+.section-title small{color:var(--muted);text-align:right}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:3px 5px 0 #d6cbb7;padding:clamp(16px,2.4vw,26px);min-width:0}
+.panel h3{font-size:1.12rem;line-height:1.3}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.note,.hint{font-size:.95rem;color:var(--muted);max-width:80ch}
+.block{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:clamp(20px,3vw,28px)}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stats strong{display:block;font-size:2.5rem;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:var(--teal);margin-top:8px;font-variant-numeric:tabular-nums}
-.stats small{display:block;margin-top:6px;font-size:.9rem;color:var(--muted)}
-.stats article:first-child{border-top:5px solid var(--orange)}
-.stats .checkout{background:var(--ink);border-color:var(--ink);box-shadow:4px 5px 0 var(--orange);color:#fff}
-.stats .checkout .eyebrow{color:#f3d9a4}.stats .checkout strong{color:#fff}.stats .checkout small{color:#e6e1d5}
-
-.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
-.hint{font-size:.85rem;color:var(--muted)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.stat-label,.stat small{font:650 .875rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.045em;text-transform:uppercase;color:var(--teal)}
+.stat strong{display:block;font-size:2.4rem;line-height:1.1;font-weight:800;letter-spacing:-.03em;margin-top:8px;overflow-wrap:anywhere}
+.stat .sub{display:block;margin-top:6px;font-size:.9rem;color:var(--muted)}
+.stat-ink{background:var(--ink);border-color:var(--ink);box-shadow:4px 5px 0 var(--orange);color:#fff}
+.stat-ink .stat-label{color:#ffd699}.stat-ink .sub{color:#e6e1d5}
+.reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(16px,2vw,24px);align-items:start}
 #trend svg{display:block;width:100%;height:auto;margin-top:12px}
 #trend .target{cursor:crosshair}
 #trend text{font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--muted)}
 #day-report{margin-top:10px;background:#f4f0e5;border-radius:12px;padding:12px 16px}
 #day-report ul{margin:6px 0 0;padding:0;list-style:none;font-size:.92rem}
 #day-report li{display:flex;justify-content:space-between;gap:1rem}
-details{margin-top:6px}
-summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+.daily-data summary{min-height:44px;display:flex;align-items:center}
 .daily-data ol{margin:0;padding:0;list-style:none}
 .daily-data li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
-
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--soft);vertical-align:middle}
-thead th{font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650}
+thead th{font:650 .78rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
 tbody th{font-weight:500}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll td.num b{color:var(--orange)}
@@ -60,53 +53,49 @@ tbody th{font-weight:500}
 .rate{display:flex;align-items:center;gap:10px}.rate .track{flex:1;margin:0}.rate .track i{background:var(--orange)}
 .rate span{font-size:.85rem;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto;margin-top:12px}.scroll table{min-width:560px}
-.product-head p{margin-top:4px;color:var(--muted);font-size:.95rem;max-width:62ch}
-
-.voice{background:#f6f1e4}
-.voice h2{margin-top:2px}
-.voice .eyebrow{color:var(--teal)}
-.voice-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:#e2ece8;color:#23474b;font-size:.88rem;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#e2ece8;color:#1d4b45;font-size:.92rem;font-weight:650}
 .pill>span:first-child{width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .pill[data-state=warn]{background:#f6e3c3;color:#6b4513}.pill[data-state=warn]>span:first-child{background:#c26f2e}
 .pill[data-state=error]{background:#f7dcd3;color:#8a2c12}.pill[data-state=error]>span:first-child{background:var(--orange)}
-.btn:disabled{opacity:.5;cursor:default}
-.voice-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
-.voice-stats article{box-shadow:none}
-.voice-stats strong{display:block;font-size:2.5rem;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:var(--teal);margin-top:8px;font-variant-numeric:tabular-nums}
-.voice-stats .eyebrow{color:var(--muted)}
-.voice-foot{margin-top:12px;font-size:.88rem;color:var(--muted)}
-.voice-foot a{color:var(--teal);font-weight:650;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
-
-p.note{color:var(--muted);font-size:.9rem;max-width:80ch}
-@media(max-width:520px){
-  main{padding:20px 0 40px;gap:18px}
-  .card,article,section{padding:16px}
-  .stats{grid-template-columns:1fr 1fr;gap:10px}
-  .stats article:first-child,.stats .checkout{grid-column:1 / -1}
-  .stats strong,.voice-stats strong{font-size:1.8rem}
-  .voice-stats{grid-template-columns:1fr}
-  th,td{overflow-wrap:anywhere}
-  #trend text{font-size:17px}
-}
-</style></head><body><main>
-<header><div class="brand"><span class="mark" aria-hidden="true">U</span>Ucan Pake AI <span class="sub">/ Dashboard pemilik</span></div><div class="actions"><a class="btn" href="/">Buka website</a><form action="/admin/logout" method="post"><button class="btn">Keluar</button></form></div></header>
-<div class="title"><div><p class="eyebrow">{{period}}</p><h1>Dari kunjungan ke <em>checkout</em></h1></div><nav aria-label="Periode laporan">{{periods}}</nav></div>
+.voice-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:760px){.voice-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.voice-stats strong{font-size:1.9rem}
+.admin-footer .footer-credits{border-top:0}
+@media(max-width:520px){.stats{gap:10px}.stats .stat:first-child,.stats .stat-ink{grid-column:1 / -1}.stat strong{font-size:1.8rem}th,td{overflow-wrap:anywhere}#trend text{font-size:17px}}
+</style></head><body>
+<header>
+  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+  <nav aria-label="Navigasi admin">
+    <a href="/admin/dashboard" aria-current="page">Website</a>{{voice_nav}}
+    <form action="/admin/logout" method="post"><button class="nav-button">Keluar</button></form>
+  </nav>
+</header>
+<main class="admin">
+<section class="page-head">
+  <small class="label">Dashboard pemilik · {{period}}</small>
+  <h1>Dari kunjungan ke <em>checkout</em></h1>
+  <p class="lede">Tampilan halaman ucanpakeai.com dan klik ke Lynk.id. Pembayaran yang berhasil dicek langsung di Lynk.id.</p>
+</section>
+<nav class="subnav" aria-label="Periode laporan">{{periods}}</nav>
 <div class="stats">
-<article><p class="eyebrow">Tampilan halaman</p><strong>{{total}}</strong><small>Semua halaman, periode ini</small></article>
-<article><p class="eyebrow">Tampilan hari ini</p><strong>{{today}}</strong><small>Sejak 00.00 WIB</small></article>
-<article><p class="eyebrow">Tampilan produk</p><strong>{{products}}</strong><small>Halaman detail produk</small></article>
-<article class="checkout"><p class="eyebrow">Klik checkout</p><strong>{{clicks}}</strong><small>{{click_rate}}</small></article>
+<article class="stat"><p class="stat-label">Tampilan halaman</p><strong>{{total}}</strong><span class="sub">Semua halaman, periode ini</span></article>
+<article class="stat"><p class="stat-label">Tampilan hari ini</p><strong>{{today}}</strong><span class="sub">Sejak 00.00 WIB</span></article>
+<article class="stat"><p class="stat-label">Tampilan produk</p><strong>{{products}}</strong><span class="sub">Halaman detail produk</span></article>
+<article class="stat stat-ink"><p class="stat-label">Klik checkout</p><strong>{{clicks}}</strong><span class="sub">{{click_rate}}</span></article>
 </div>
+<div class="section-title"><h2>Kunjungan</h2><small>Arahkan ke titik buat rincian</small></div>
 <div class="reports">
-<section><div class="line"><h2>Tren harian</h2><span class="hint">Arahkan ke titik buat rincian</span></div><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section>
-<section><h2>Halaman paling sering dibuka</h2><table><thead><tr><th>Halaman</th><th class="num">Tampilan</th></tr></thead><tbody>{{table}}</tbody></table></section>
+<section class="panel"><h3>Tren harian</h3><div id="trend"></div><div id="day-report" aria-live="polite" hidden></div><details class="daily-data"><summary>Lihat angka per hari</summary><ol>{{bars}}</ol></details></section>
+<section class="panel"><h3>Halaman paling sering dibuka</h3><table><thead><tr><th>Halaman</th><th class="num">Tampilan</th></tr></thead><tbody>{{table}}</tbody></table></section>
 </div>
-<section><div class="line product-head"><div><h2>Minat beli per produk</h2><p>Tampilan detail produk dan klik ke Lynk.id selama periode ini. Pembayaran yang berhasil dicek di Lynk.id.</p></div><a class="btn btn-ink" href="https://lynk.id" target="_blank" rel="noopener noreferrer">Buka Lynk.id</a></div>
+<div class="section-title"><h2>Minat beli per produk</h2><a class="secondary" href="https://lynk.id" target="_blank" rel="noopener noreferrer">Buka Lynk.id</a></div>
+<section class="panel"><p class="note">Tampilan detail produk dan klik ke Lynk.id selama periode ini.</p>
 <div class="scroll"><table><thead><tr><th>Produk</th><th class="num">Tampilan</th><th class="num">Klik checkout</th><th style="width:30%">Klik / tampilan</th></tr></thead><tbody>{{product_rows}}</tbody></table></div></section>
 {{voice_tracker}}
-<p class="note">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard buat memperbarui laporan.</p>
-</main><script>
+<p class="note" style="margin-top:clamp(28px,4vw,44px)">Setiap kali beranda atau detail produk dimuat, termasuk saat di-refresh, dihitung satu tampilan. Refresh dashboard buat memperbarui laporan.</p>
+</main>
+<footer class="site-footer admin-footer"><div class="footer-inner"><div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Dashboard pemilik · data privat</span></div></div></footer>
+<script>
 const rows = [...document.querySelectorAll(".daily-data li")];
 const days = rows.map(row => ({
   label: row.querySelector("span").textContent,
@@ -194,4 +183,5 @@ svg.append(guide, marker);
 for (const i of [0, Math.floor(days.length / 2), days.length - 1]) {
   draw(svg, "text", {x:x(i), y:194, "text-anchor":"middle"}, days[i].label);
 }
-</script></body></html>
+</script><script src="/header-scroll.js" defer></script>
+</body></html>

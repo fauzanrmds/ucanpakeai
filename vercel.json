@@ -5,7 +5,7 @@
   "buildCommand": "node desain-ucan/deploy/build-vercel.mjs",
   "outputDirectory": "vercel-public",
   "functions": {
-    "api/site.py": { "regions": ["sin1"], "excludeFiles": "{animasi/**,vercel-public/**,desain-ucan/assets/**,desain-ucan/backend/data/**}" }
+    "api/site.py": { "regions": ["sin1"], "maxDuration": 60, "excludeFiles": "{animasi/**,vercel-public/**,desain-ucan/assets/**,desain-ucan/backend/data/**}" }
   },
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.ucanpakeai.com" }], "destination": "https://ucanpakeai.com/:path*", "permanent": true },
@@ -17,7 +17,8 @@
     { "source": "/admin", "destination": "/api/site?route=/admin" },
     { "source": "/admin/:action", "destination": "/api/site?route=/admin/:action" },
     { "source": "/checkout/:product", "destination": "/api/site?route=/checkout/:product" },
-    { "source": "/metrics/view", "destination": "/api/site?route=/metrics/view" }
+    { "source": "/metrics/view", "destination": "/api/site?route=/metrics/view" },
+    { "source": "/cron/voice", "destination": "/api/site?route=/cron/voice" }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [
