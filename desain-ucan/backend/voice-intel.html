@@ -34,7 +34,12 @@ header nav form{margin:0}
 .filters button:is(:hover,[aria-pressed=true]){background:var(--beige);color:var(--teal)}
 .filters .custom{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:6px}
 .filters input[type=date]{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.range-note{color:var(--muted);font-size:.95rem}
+.range-note{color:var(--muted);font-size:.95rem;margin-bottom:6px}
+#period-bar .filters{padding-top:0}
+.period-slot:empty{display:none}
+.data>.period-slot:first-child{margin-top:14px}
+.now-label{margin-top:clamp(18px,2.4vw,26px)}
+.now-label+.overview{margin-top:10px}
 #alert{margin-top:16px;border-radius:12px;padding:12px 16px;background:#f7dcd3;color:#8a2c12;font-weight:650}
 .section-title{margin-top:clamp(28px,4vw,44px)}
 .section-title small{color:var(--muted);text-align:right}
@@ -136,16 +141,19 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 </section>
 <nav class="subnav" aria-label="Bagian Voice Intelligence">
 <a href="#ringkasan">Ringkasan</a><a href="#analitik">Analitik voice</a><a href="#pendapatan">Pendapatan</a><a href="#target">Target harian</a><a href="#pengaturan">Pengaturan</a></nav>
-<div class="filters" role="group" aria-label="Periode laporan"><small class="label">Periode</small>
+<div id="period-bar"><div class="filters" role="group" aria-label="Periode laporan"><small class="label">Periode</small>
 <button type="button" data-period="today">Hari ini</button><button type="button" data-period="yesterday">Kemarin</button><button type="button" data-period="7d">7 hari</button><button type="button" data-period="14d">14 hari</button><button type="button" data-period="30d">30 hari</button><button type="button" data-period="month">Bulan ini</button><button type="button" data-period="lifetime">Sejak rilis</button>
 <span class="custom"><label class="hint" for="from">Dari</label><input type="date" id="from"><label class="hint" for="to">s.d.</label><input type="date" id="to"><button type="button" data-period="custom">Terapkan</button></span></div>
-<p class="range-note" id="range-note"></p>
+<p class="range-note" id="range-note"></p></div>
 
 <div class="data" data-tab="ringkasan">
+<p class="now-label"><small class="label">Saat ini · live dari Voice Library, nggak ikut filter periode</small></p>
 <div class="overview"><section class="rank-card" aria-labelledby="rank-label"><small id="rank-label">Trending rank saat ini</small><div class="big" id="rank-now">—</div><p id="rank-sub">Menunggu snapshot pertama.</p><div class="deltas" id="rank-deltas"></div><p class="time" id="rank-time"></p></section>
 <div class="tiles" id="tiles"></div></div>
-<div class="section-title"><h2>Tren</h2><small>Ikut periode di atas</small></div>
-<div class="grid2">
+<div class="section-title"><h2>Periode ini</h2><small class="period-name"></small></div>
+<div class="period-slot"></div>
+<div class="tiles" id="period-tiles"></div>
+<div class="grid2" style="margin-top:clamp(16px,2vw,24px)">
 <section class="panel"><div class="panel-head"><h3>Riwayat trending rank</h3><span class="hint">Rank 1 di paling atas</span></div><div class="chart" id="q-rank"></div></section>
 <section class="panel"><div class="panel-head"><h3>Pendapatan harian</h3><span class="hint">Dari CSV ElevenLabs · USD</span></div><div class="chart" id="q-revenue"></div></section>
 <section class="panel"><div class="panel-head"><h3>Pertumbuhan added users</h3><span class="hint">Total dari Voice Library</span></div><div class="chart" id="q-added"></div></section>
@@ -158,6 +166,7 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 </div>
 
 <div class="data" data-tab="analitik" hidden>
+<div class="period-slot"></div>
 <div class="section-title"><h2>Trending rank</h2><div class="toggle" role="group" aria-label="Granularitas"><button type="button" data-gran="30m" aria-pressed="true">30 menit</button><button type="button" data-gran="hour" aria-pressed="false">Per jam</button><button type="button" data-gran="day" aria-pressed="false">Harian</button></div></div>
 <section class="panel"><p class="hint" id="rank-summary"></p><div class="chart" id="a-rank"></div></section>
 <div class="section-title"><h2>Pertumbuhan</h2></div>
@@ -178,10 +187,12 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 <section class="panel"><p class="note">Earnings, Characters, dan Requests “by voice ID, usage category and request source”. Bisa sekaligus banyak file. Impor ulang file yang lebih baru menimpa angka lama, tidak menggandakan.</p>
 <div class="drop" id="drop"><p><strong>Tarik file CSV ke sini</strong> atau pilih dari komputer</p><input type="file" id="files" accept=".csv,text/csv" multiple></div>
 <div id="preview"></div><p class="msg" id="import-msg" role="status"></p></section>
-<div class="section-title"><h2>Angka pendapatan</h2><small>USD · kurs di Pengaturan</small></div>
+<div class="section-title"><h2>Patokan tetap</h2><small>Nggak ikut filter periode</small></div>
+<div class="tiles" id="earn-fixed"></div>
+<div class="section-title"><h2>Periode ini</h2><small class="period-name"></small></div>
+<div class="period-slot"></div>
 <div class="tiles" id="earn-tiles"></div>
-<div class="section-title"><h2>Grafik</h2></div>
-<div class="grid2">
+<div class="grid2" style="margin-top:clamp(16px,2vw,24px)">
 <section class="panel"><h3>Pendapatan harian</h3><p class="hint">Batang = per hari, garis = rata-rata bergulir 7 hari</p><div class="chart" id="e-daily"></div></section>
 <section class="panel"><h3>Pendapatan kumulatif</h3><p class="hint">Total sejak data pertama</p><div class="chart" id="e-cum"></div></section>
 <section class="panel"><h3>Pendapatan per sumber</h3><p class="hint">Kolom <code>request_source</code> di CSV</p><div class="chart" id="e-source"></div></section>
@@ -203,7 +214,8 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 <div class="meters" id="t-meters"></div><p class="note" id="t-note" style="margin-top:14px"></p>
 <div class="section-title"><h2>Bulan ini</h2></div>
 <div class="tiles" id="t-tiles"></div>
-<div class="section-title"><h2>Riwayat pencapaian</h2></div>
+<div class="section-title"><h2>Riwayat pencapaian</h2><small class="period-name"></small></div>
+<div class="period-slot"></div>
 <section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Pendapatan</th><th>Karakter</th><th>Berbayar</th><th>Request</th><th>Added users</th><th>Porsi berbayar</th></tr></thead><tbody id="t-history"></tbody></table></div></section>
 </div>
 
@@ -277,7 +289,7 @@ function niceStep(span, count) {
   return (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag;
 }
 function ticksFor(lo, hi, integer) {
-  if (lo === hi) { hi = lo + (integer ? 1 : Math.abs(lo) || 1); lo = Math.max(0, lo - (integer ? 1 : 0)); }
+  if (lo === hi) { const pad = Math.max(1, Math.abs(lo) * 0.02); hi = lo + pad; lo = lo >= 0 ? Math.max(0, lo - pad) : lo - pad; }
   let step = niceStep(hi - lo, 4);
   if (integer) step = Math.max(1, Math.round(step));
   const start = Math.floor(lo / step) * step, out = [];
@@ -507,7 +519,10 @@ function renderHeader(d) {
   $("fresh-icon").textContent = {fresh: "●", late: "▲", stale: "✕", none: "○"}[state];
   $("fresh-text").textContent = {fresh: "Data segar", late: "Snapshot terlambat", stale: "Snapshot basi, cek jadwal", none: "Belum ada sinkronisasi API"}[state]
     + (st.snapshot_age != null ? " · " + Math.round(st.snapshot_age / 60) + " menit lalu" : "");
-  $("range-note").textContent = (d.period.from === d.period.to ? longDay.format(new Date(d.period.from + "T00:00:00Z")) : day(d.period.from) + " – " + day(d.period.to)) + " · WIB";
+  const range = (d.period.from === d.period.to ? longDay.format(new Date(d.period.from + "T00:00:00Z")) : day(d.period.from) + " – " + day(d.period.to)) + " · WIB";
+  $("range-note").textContent = range + " · kartu, grafik, dan tabel di bawah ngikut periode ini";
+  const names = {today: "Hari ini", yesterday: "Kemarin", "7d": "7 hari terakhir", "14d": "14 hari terakhir", "30d": "30 hari terakhir", month: "Bulan ini", lifetime: "Sejak rilis", custom: "Rentang pilihan"};
+  document.querySelectorAll(".period-name").forEach(el => { el.textContent = (names[d.period.key] || "") + " · " + range; });
 }
 function renderOverview(d) {
   const k = d.kpis, e = d.earnings, cur = k.current;
@@ -518,20 +533,24 @@ function renderOverview(d) {
   $("rank-time").textContent = k.latest ? "Snapshot " + stamp(k.latest.t) + (k.latest.flag === "seed" ? " · snapshot awal" : "") : "";
   const csvTime = e.last_import ? "Impor CSV " + stamp(e.last_import) : "Belum ada impor CSV";
   const snapTime = k.latest ? "Snapshot " + stamp(k.latest.t) : NA;
-  const tgt = d.targets.days.find(r => r.date === d.today) || d.targets.days[0];
-  const earnT = tgt && tgt.date === d.today ? tgt.metrics.earnings : null;
   const newDelta = k.new_today == null ? null : {text: (k.new_today >= 0 ? "+" : "") + nf.format(k.new_today) + " hari ini" + (k.new_today_exact ? "" : " (sejak snapshot pertama)"), cls: k.new_today > 0 ? "up" : ""};
   $("tiles").replaceChildren(
     tile("Rank terbaik tercatat", k.best ? "#" + nf.format(k.best.rank) : NA, {sub: k.best ? stamp(k.best.t) : null}),
     tile("Added users", num(k.added), {delta: newDelta, sub: snapTime}),
-    tile("Karakter 7 hari", num(k.c7), {sub: snapTime}),
-    tile("Karakter 12 bulan", num(k.c1y), {sub: "Bergulir setahun · " + snapTime}),
-    tile("Karakter hari ini", num(k.chars_today), {sub: csvTime, partial: k.chars_today != null}),
+    tile("Karakter 7 hari", num(k.c7), {sub: "Angka bergulir ElevenLabs · " + snapTime}),
+    tile("Karakter 12 bulan", num(k.c1y), {sub: "Angka bergulir ElevenLabs · " + snapTime}),
     tile("Pendapatan hari ini", usd(e.today), {sub: e.today != null ? csvTime : "Impor CSV hari ini dulu", partial: e.today != null && e.today_partial}),
-    tile("Pendapatan kemarin", usd(e.yesterday), {sub: csvTime, partial: e.yesterday != null && e.yesterday_partial}),
-    tile("Pendapatan bulan ini", usd(e.mtd.value), {sub: e.mtd.days + " hari ada data"}),
     tile("Pendapatan sejak rilis", usd(e.lifetime), {sub: e.lifetime != null ? "≈ Rp" + nf.format(Math.round(e.lifetime * d.config.usd_idr)) : csvTime}),
-    tile("Target pendapatan hari ini", earnT && earnT.value != null ? pct(earnT.pct, 0) : NA, {sub: "Target " + usd(d.config.targets.earnings[1])}),
+  );
+  const p = d.period_summary, of = (part) => `${part.days}/${p.days} hari ada data`;
+  const earnPct = p.earnings.value != null && p.earnings_target ? p.earnings.value / p.earnings_target * 100 : null;
+  $("period-tiles").replaceChildren(
+    tile("Pendapatan", usd(p.earnings.value), {sub: of(p.earnings) + (earnPct != null ? ` · ${pct(earnPct, 0)} dari target ${usd(p.earnings_target)}` : ""), partial: p.earnings.value != null && p.earnings.partial}),
+    tile("Added users baru", p.new_added == null ? NA : (p.new_added >= 0 ? "+" : "") + nf.format(p.new_added), {sub: p.new_added == null ? "Belum ada snapshot di periode ini" : !p.new_added_from_start ? "Sejak snapshot pertama di periode ini" : p.new_added_exact ? "Satu periode penuh" : "Dari 00.00 sampai snapshot terakhir", partial: p.new_added != null && !p.new_added_exact}),
+    tile("Rank terbaik", p.best_rank ? "#" + nf.format(p.best_rank) : NA, {sub: p.worst_rank ? "Terburuk #" + nf.format(p.worst_rank) : "Belum ada snapshot rank"}),
+    tile("Karakter (CSV)", num(p.characters.value), {sub: of(p.characters), partial: p.characters.value != null && p.characters.partial}),
+    tile("Karakter berbayar", num(p.paid_characters.value), {sub: "Porsi " + pct(p.paid_share)}),
+    tile("Request", num(p.requests.value), {sub: of(p.requests), partial: p.requests.value != null && p.requests.partial}),
   );
   const days = periodDays(d), csv = byDate(d.csv), daily = byDate(d.daily);
   const pts = rankPoints(d);
@@ -545,7 +564,7 @@ function renderOverview(d) {
     series: [{name: "Added users", type: "line", color: COLOR.s1, values: days.map(x => daily[x] ? daily[x].added_close : null), format: num}],
     tipTitle: x => day(x) + " (penutupan)", empty: "Belum ada snapshot di periode ini."});
   chart($("q-paid"), paidChart(days, csv, "characters", "Karakter"));
-  meters($("q-meters"), d, d.targets.days.find(r => r.date === d.today));
+  meters($("q-meters"), d, d.targets.today);
   const st = d.status;
   const langs = st.verified_languages.map(v => v.language + (v.model_id ? " (" + v.model_id + ")" : "")).join(", ");
   const rows = [["Voice", st.name], ["Voice ID", st.id], ["Umur sejak rilis", nf1.format(st.age_days) + " hari · rilis " + stamp(Date.parse(st.published_at) / 1000)],
@@ -563,7 +582,6 @@ function paidChart(days, csv, metric, label) {
     tipTitle: x => day(x) + (csv[x] && csv[x].partial ? " (parsial)" : ""), empty: "Belum ada CSV " + label.toLowerCase() + " di periode ini."};
 }
 function meters(el, d, row) {
-  if (!row) { el.replaceChildren(h("p", {class: "hint", text: "Hari ini di luar periode yang dipilih."})); return; }
   el.replaceChildren(...Object.keys(METRICS).map(m => {
     const t = row.metrics[m], levels = d.config.targets[m];
     const width = t.value == null ? 0 : Math.min(100, t.value / levels[2] * 100);
@@ -616,21 +634,23 @@ function renderEarnings(d) {
   const e = d.earnings, days = periodDays(d), csv = byDate(d.csv), cfg = d.config;
   const rp = v => v == null ? null : "≈ Rp" + nf.format(Math.round(v * cfg.usd_idr));
   const dod = e.dod ? {text: (e.dod.pct >= 0 ? "▲ " : "▼ ") + pct(Math.abs(e.dod.pct)) + ` (${day(e.dod.from)} → ${day(e.dod.to)})`, cls: e.dod.pct >= 0 ? "up" : "down"} : null;
-  $("earn-tiles").replaceChildren(
+  $("earn-fixed").replaceChildren(
     tile("Hari ini", usd(e.today), {sub: rp(e.today), partial: e.today != null && e.today_partial}),
     tile("Kemarin", usd(e.yesterday), {sub: rp(e.yesterday), partial: e.yesterday != null && e.yesterday_partial}),
     tile("Pertumbuhan hari ke hari", dod ? pct(e.dod.pct) : NA, {delta: dod, sub: "Dua hari lengkap terakhir"}),
-    tile("7 hari terakhir", usd(e.last7.value), {sub: e.last7.days + "/7 hari ada data"}),
-    tile("30 hari terakhir", usd(e.last30.value), {sub: e.last30.days + "/30 hari ada data"}),
     tile("Bulan berjalan", usd(e.mtd.value), {sub: rp(e.mtd.value)}),
     tile("Sejak rilis", usd(e.lifetime), {sub: rp(e.lifetime)}),
-    tile("Rata-rata harian", usd(e.average_daily), {sub: e.complete_days + " hari lengkap"}),
-    tile("Harian tertinggi", e.highest ? usd(e.highest.value) : NA, {sub: e.highest ? day(e.highest.date) : null}),
-    tile("Per 1 juta karakter", usd(e.per_million_chars)),
-    tile("Per 1 juta karakter berbayar", usd(e.per_million_paid_chars)),
-    tile("Per 1.000 request", usd(e.per_thousand_requests)),
     tile("Per added user", e.per_added_user == null ? NA : "$" + new Intl.NumberFormat("id-ID", {maximumFractionDigits: 4}).format(e.per_added_user), {sub: "Pendapatan sejak rilis ÷ added users"}),
-    tile("Porsi karakter berbayar", pct(e.paid_share), {sub: "Sepanjang data CSV"}),
+  );
+  const p = d.period_summary;
+  $("earn-tiles").replaceChildren(
+    tile("Total pendapatan", usd(p.earnings.value), {sub: (p.earnings.value != null ? rp(p.earnings.value) + " · " : "") + `${p.earnings.days}/${p.days} hari ada data`, partial: p.earnings.value != null && p.earnings.partial}),
+    tile("Rata-rata harian", usd(p.average_daily), {sub: p.complete_days + " hari lengkap"}),
+    tile("Harian tertinggi", p.highest ? usd(p.highest.value) : NA, {sub: p.highest ? day(p.highest.date) : "Belum ada hari lengkap"}),
+    tile("Per 1 juta karakter", usd(p.per_million_chars)),
+    tile("Per 1 juta karakter berbayar", usd(p.per_million_paid_chars)),
+    tile("Per 1.000 request", usd(p.per_thousand_requests)),
+    tile("Porsi karakter berbayar", pct(p.paid_share)),
   );
   const has = (x, m) => csv[x] && csv[x].present.includes(m);
   const rev = days.map(x => has(x, "earnings") ? csv[x].earnings : null);
@@ -675,8 +695,7 @@ function renderEarnings(d) {
   if (!d.imports.length) $("imports").replaceChildren(h("tr", null, h("td", {colspan: 7, text: "Belum ada impor."})));
 }
 function renderTargets(d) {
-  const row = d.targets.days[0];
-  $("target-title").textContent = row ? "Target " + (row.date === d.today ? "hari ini" : longDay.format(new Date(row.date + "T00:00:00Z"))) : "Target";
+  const row = d.targets.today;
   meters($("t-meters"), d, row);
   const k = d.kpis, notes = [];
   if (row && row.date === d.today) {
@@ -723,7 +742,7 @@ async function load() {
     if (!res.ok) { alertBox(body.error || "Data belum bisa dimuat (HTTP " + res.status + ")."); return; }
     alertBox("");
     DATA = body;
-    if (!$("from").value) { $("from").value = DATA.period.from; $("to").value = DATA.period.to; }
+    if (period !== "custom") { $("from").value = DATA.period.from; $("to").value = DATA.period.to; }
     $("to").max = $("from").max = DATA.today;
     renderHeader(DATA); renderOverview(DATA); renderAnalytics(DATA); renderEarnings(DATA); renderTargets(DATA); renderSettings(DATA);
   } catch {
@@ -750,7 +769,10 @@ function showTab() {
   const tab = (location.hash || "#ringkasan").slice(1);
   const known = [...document.querySelectorAll("[data-tab]")].some(x => x.dataset.tab === tab) ? tab : "ringkasan";
   document.querySelectorAll("[data-tab]").forEach(x => { x.hidden = x.dataset.tab !== known; });
-  document.querySelectorAll(".tabs a").forEach(a => { if (a.hash === "#" + known) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".subnav a").forEach(a => { if (a.hash === "#" + known) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const slot = document.querySelector(`[data-tab="${known}"] .period-slot`), bar = $("period-bar");
+  if (slot) slot.append(bar);
+  bar.hidden = !slot;
 }
 window.addEventListener("hashchange", showTab);
 $("sync").addEventListener("click", async () => {

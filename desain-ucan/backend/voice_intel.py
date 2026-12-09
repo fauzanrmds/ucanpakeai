@@ -584,8 +584,8 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
         return partial(day, "characters" if metric in ("paid_characters", "paid_share") else metric)
 
     targets = cfg["targets"]
-    evaluation = []
-    for day in reversed(days):
+
+    def evaluate(day):
         metrics = {}
         for metric in TARGET_METRICS:
             value = metric_value(day, metric)
@@ -593,7 +593,8 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
             metrics[metric] = {"value": value, "status": status_for(value, levels), "partial": metric_partial(day, metric),
                                "pct": ratio(value, levels[1], 100) if value is not None else None,
                                "remaining": max(0, levels[1] - value) if value is not None else None}
-        evaluation.append({"date": day, "metrics": metrics})
+        return {"date": day, "metrics": metrics}
+    evaluation = [evaluate(day) for day in reversed(days)]
     streak = 0
     for day in reversed(complete):
         if csv_days[day]["earnings"] >= targets["earnings"][1]:
@@ -624,6 +625,42 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
         correlation.append({"x": x, "y": y, "n": len(points),
                             "rho": spearman(*zip(*points)) if len(points) >= 7 else None})
 
+    def period_total(metric):
+        known = [(d, csv_value(d, metric)) for d in days if csv_value(d, metric) is not None]
+        needed = "characters" if metric == "paid_characters" else metric
+        return {"value": sum(v for _, v in known) if known else None, "days": len(known),
+                "partial": any(partial(d, needed) for d, _ in known)}
+    shared = [d for d in days if csv_value(d, "earnings") is not None and csv_value(d, "characters") is not None]
+    shared_req = [d for d in days if csv_value(d, "earnings") is not None and csv_value(d, "requests") is not None]
+    closed = [d for d in complete if first <= d <= last]
+    rows = [daily[d] for d in days if d in daily]
+    ranked_rows = [r for r in rows if r.get("best")]
+    grew = (rows[-1]["added_close"] - rows[0]["added_open"]
+            if rows and isinstance(rows[0]["added_open"], int) and isinstance(rows[-1]["added_close"], int) else None)
+    summary_chars = sum(csv_days[d]["characters"] for d in shared)
+    summary_paid = sum(csv_days[d]["characters_paid"] for d in shared)
+    summary_earn = sum(csv_days[d]["earnings"] for d in shared)
+    period_summary = {
+        "days": len(days), "earnings": period_total("earnings"), "characters": period_total("characters"),
+        "paid_characters": period_total("paid_characters"), "requests": period_total("requests"),
+        "paid_share": ratio(summary_paid, summary_chars, 100),
+        "per_million_chars": ratio(summary_earn, summary_chars, 1e6),
+        "per_million_paid_chars": ratio(summary_earn, summary_paid, 1e6),
+        "per_thousand_requests": ratio(sum(csv_days[d]["earnings"] for d in shared_req),
+                                       sum(csv_days[d]["requests"] for d in shared_req), 1e3),
+        "average_daily": ratio(sum(csv_days[d]["earnings"] for d in closed), len(closed)),
+        "complete_days": len(closed),
+        "highest": (lambda d: {"date": d, "value": csv_days[d]["earnings"]} if d else None)(
+            max(closed, key=lambda d: csv_days[d]["earnings"], default=None)),
+        "earnings_target": targets["earnings"][1] * len(days),
+        "new_added": grew, "new_added_from_start": bool(rows) and rows[0]["date"] == first and rows[0]["open_exact"],
+        "new_added_exact": bool(rows) and rows[0]["date"] == first and rows[0]["open_exact"] and last < today,
+        "new_added_days": len(rows),
+        "best_rank": min((r["best"] for r in ranked_rows), default=None),
+        "worst_rank": max((r["worst"] for r in ranked_rows), default=None),
+        "est_chars": sum(r["est_chars"] for r in rows if r["est_chars"] is not None) if rows else None,
+    }
+
     last_ok = next((e for e in syncs if e.get("status") in ("ok", "partial")), None)
     fresh_age = now - latest["t"] if latest and latest.get("flag") != "seed" else None
     status = {
@@ -649,8 +686,8 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
     return {
         "generated": now, "today": today, "period": {"key": period, "from": first, "to": last, "raw": len(days) <= RAW_RANGE_DAYS},
         "config": {"targets": targets, "usd_idr": cfg["usd_idr"], "page_limit": cfg["page_limit"], "language": cfg["language"]},
-        "status": status, "kpis": kpis, "earnings": earnings,
-        "targets": {"days": evaluation, "streak": streak, "monthly": monthly},
+        "status": status, "kpis": kpis, "earnings": earnings, "period_summary": period_summary,
+        "targets": {"days": evaluation, "today": evaluate(today), "streak": streak, "monthly": monthly},
         "snapshots": snapshots, "daily": [daily[d] for d in days if d in daily],
         "csv": [csv_days[d] for d in days if d in csv_days],
         "lifetime_csv_before": sum(csv_days[d]["earnings"] for d in with_earnings if d < first),
