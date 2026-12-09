@@ -60,5 +60,7 @@
 !desain-ucan/backend/owner-dashboard.html
 !desain-ucan/backend/voice-panel.html
 !desain-ucan/backend/voice_intel.py
+!desain-ucan/backend/voice_market.py
+!desain-ucan/backend/voice_notify.py
 !desain-ucan/backend/voice-intel.html
 !desain-ucan/deploy/build-vercel.mjs

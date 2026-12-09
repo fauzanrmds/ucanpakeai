@@ -67,6 +67,18 @@ Satu kali sinkronisasi memindai urutan `trending` bahasa `id` per 100 voice samp
 
 ElevenLabs belum menyediakan API resmi untuk earnings kreator, jadi data masuk lewat CSV dari dashboard ElevenLabs: Earnings, Characters, dan Requests “by voice ID, usage category and request source”. Impor ulang ekspor yang lebih baru menimpa angka per tanggal, kategori, dan sumber tanpa menggandakan. Hari terakhir dalam sebuah ekspor diberi label parsial sampai ekspor berikutnya mencakup hari itu.
 
+**Kompetitor dan pasar (Fase 2)**
+
+Watchlist kompetitor disimpan per voice ID di Pengaturan Redis dan ikut dipantau di tiap snapshot 30 menit, maksimal 20 voice. Snapshot pertama tiap 6 jam membaca top 500 sebagai data leaderboard sementara. Workflow `.github/workflows/market-snapshot.yml` memindai seluruh daftar trending sekali sehari jam 23.40 WIB lewat `/cron/market`. Satu panggilan berhenti sekitar 40 detik, jadi workflow memanggil ulang sampai statusnya `done`. Pakai secret `VOICE_CRON_SECRET` yang sama. Redis cuma menyimpan dua pemindaian penuh terakhir (`market:latest`, `market:prev`) plus statistik dan pergerakan harian, supaya muat di kuota gratis.
+
+**Proyeksi dan payout**
+
+Proyeksi pendapatan dihitung dari hari CSV yang lengkap: rata-rata 3/7/14/30 hari, EMA, tren linear 14 hari, dan skenario manual yang bisa diubah di dashboard. Tidak ada rentang keyakinan. Payout dicatat manual atau lewat CSV (kolom ada di template di dashboard). Nomor rekening ditolak; cukup nama bank.
+
+**Notifikasi**
+
+Aturan dicek setelah tiap snapshot, impor CSV earnings, dan perubahan status payout. Semua notifikasi tersimpan di tab Notifikasi. Untuk Telegram, buat bot lewat @BotFather, lalu isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` di environment Production Vercel dan deploy ulang. Ringkasan harian keluar di snapshot pertama setelah 07.00 WIB, ringkasan mingguan tiap Senin.
+
 **Tes**
 
-Dari folder `desain-ucan`, jalankan `python backend/test_voice_intel.py`. Tes memakai Redis tiruan di memori dan respons Voice Library tiruan.
+Dari folder `desain-ucan`, jalankan `python backend/test_voice_intel.py` dan `python backend/test_voice_phase2.py`. Tes memakai Redis tiruan di memori dan respons Voice Library tiruan.

@@ -1,0 +1,39 @@
+# Pemindaian penuh trending Voice Library bahasa Indonesia, sekali sehari jam 23.40 WIB.
+# Satu panggilan cuma sanggup ±40 detik, jadi workflow ini memanggil /cron/market sampai pemindaian selesai.
+# Pakai secret repo VOICE_CRON_SECRET yang sama dengan workflow Voice snapshot.
+name: Market snapshot
+
+on:
+  schedule:
+    - cron: "40 16 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: market-snapshot
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Pindai seluruh daftar trending
+        env:
+          CRON_SECRET: ${{ secrets.VOICE_CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::warning::Secret VOICE_CRON_SECRET belum diisi, pemindaian dilewati."; exit 0; fi
+          url="https://ucanpakeai.com/cron/market?start=1"
+          for step in $(seq 1 12); do
+            body=$(curl --fail-with-body --silent --show-error --max-time 90 --retry 2 --retry-delay 20 \
+              -X POST -H "Authorization: Bearer $CRON_SECRET" "$url")
+            echo "Langkah $step: $body"
+            case "$body" in
+              *'"status": "done"'*) exit 0 ;;
+              *'"status": "busy"'*) sleep 30 ;;
+            esac
+            url="https://ucanpakeai.com/cron/market"
+          done
+          echo "::error::Pemindaian belum selesai setelah 12 langkah."
+          exit 1

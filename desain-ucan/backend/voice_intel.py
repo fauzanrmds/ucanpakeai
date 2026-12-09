@@ -33,7 +33,27 @@ DEFAULTS = {
     "targets": {"earnings": [3, 4, 5], "characters": [400000, 500000, 650000],
                 "paid_characters": [70000, 90000, 110000], "requests": [900, 1100, 1400],
                 "added_users": [100, 150, 200], "paid_share": [15, 18, 20]},
+    "watchlist": [],
+    "scenarios": [{"name": "Bearish", "daily": 2}, {"name": "Conservative", "daily": 3},
+                  {"name": "Baseline", "daily": 3.67}, {"name": "Recovery", "daily": 5},
+                  {"name": "Trending Comeback", "daily": 8}],
+    "notifications": {
+        "cooldown_minutes": 60,
+        "rules": {"top100": {"enabled": True}, "top50": {"enabled": True}, "top10": {"enabled": True},
+                  "top6": {"enabled": True}, "exit_top10": {"enabled": True},
+                  "rank_move": {"enabled": True, "threshold": 50},
+                  "added_milestone": {"enabled": True, "threshold": 500},
+                  "chars_milestone": {"enabled": True, "threshold": 1000000},
+                  "revenue_target": {"enabled": True}, "revenue_drop": {"enabled": True, "threshold": 40},
+                  "payout_status": {"enabled": True}, "sync_failed": {"enabled": True, "threshold": 2},
+                  "competitor_move": {"enabled": True, "threshold": 50},
+                  "daily_summary": {"enabled": True}, "weekly_summary": {"enabled": True}},
+    },
 }
+WATCHLIST_MAX = 20
+VOICE_ID = re.compile(r"[A-Za-z0-9]{10,40}")
+WIDE_PAGES = 5
+WIDE_EVERY = 6 * 3600
 # PRD §2.2: the first reading taken through the API, kept as the opening historical observation.
 SEED = {"t": int(datetime(2026, 12, 9, 14, 39, 18, tzinfo=WIB).timestamp()), "rank": 281, "total": 7359,
         "added": 4434, "c7": 6549427, "c1y": 9334881, "scanned": None, "flag": "seed"}
@@ -81,9 +101,39 @@ def load_config(redis):
     stored = redis(["GET", NS + "config"])
     if stored:
         data = json.loads(stored)
-        cfg.update({k: v for k, v in data.items() if k in cfg and k != "targets"})
+        cfg.update({k: v for k, v in data.items() if k in cfg and k not in ("targets", "notifications")})
         cfg["targets"].update({k: v for k, v in data.get("targets", {}).items() if k in TARGET_METRICS})
+        notify = data.get("notifications") or {}
+        if "cooldown_minutes" in notify:
+            cfg["notifications"]["cooldown_minutes"] = notify["cooldown_minutes"]
+        for rule, values in (notify.get("rules") or {}).items():
+            if rule in cfg["notifications"]["rules"]:
+                cfg["notifications"]["rules"][rule].update(values)
     return cfg
+
+
+def tracked_ids(cfg):
+    return [primary(cfg)["id"]] + [w["id"] for w in cfg["watchlist"] if w["id"] != primary(cfg)["id"]]
+
+
+def update_watchlist(redis, action, identity, name="", notes=""):
+    cfg = load_config(redis)
+    identity = str(identity or "").strip()
+    if not VOICE_ID.fullmatch(identity):
+        raise ValueError("Voice ID tidak valid.")
+    entries = [w for w in cfg["watchlist"] if w["id"] != identity]
+    if action == "add":
+        if identity == primary(cfg)["id"]:
+            raise ValueError("Voice utama sudah selalu dipantau.")
+        if len(entries) >= WATCHLIST_MAX:
+            raise ValueError(f"Watchlist maksimal {WATCHLIST_MAX} voice.")
+        entries.append({"id": identity, "name": str(name or identity).strip()[:80], "added_at": int(time.time()),
+                        "notes": str(notes or "").strip()[:200]})
+    elif action != "remove":
+        raise ValueError("Aksi watchlist tidak dikenal.")
+    cfg["watchlist"] = entries
+    redis(["SET", NS + "config", json.dumps(cfg)])
+    return entries
 
 
 def primary(cfg):
@@ -118,6 +168,44 @@ def save_settings(redis, payload):
         if not isinstance(payload["page_limit"], int) or not 1 <= payload["page_limit"] <= 80:
             raise ValueError("Batas halaman pemindaian antara 1 dan 80.")
         cfg["page_limit"] = payload["page_limit"]
+    if "scenarios" in payload:
+        scenarios = payload["scenarios"]
+        if not isinstance(scenarios, list) or not 1 <= len(scenarios) <= 8:
+            raise ValueError("Isi 1 sampai 8 skenario.")
+        cleaned = []
+        for item in scenarios:
+            name = str((item or {}).get("name", "")).strip()[:40] if isinstance(item, dict) else ""
+            try:
+                daily = float(item.get("daily"))
+            except (AttributeError, TypeError, ValueError):
+                raise ValueError("Pendapatan harian skenario harus angka.") from None
+            if not name or not math.isfinite(daily) or not 0 <= daily <= 100000:
+                raise ValueError("Setiap skenario butuh nama dan pendapatan harian 0–100.000.")
+            cleaned.append({"name": name, "daily": int(daily) if daily.is_integer() else daily})
+        cfg["scenarios"] = cleaned
+    if "notifications" in payload:
+        notify = payload["notifications"]
+        if not isinstance(notify, dict):
+            raise ValueError("Format notifikasi tidak dikenal.")
+        if "cooldown_minutes" in notify:
+            cooldown = notify["cooldown_minutes"]
+            if not isinstance(cooldown, int) or not 0 <= cooldown <= 1440:
+                raise ValueError("Jeda notifikasi antara 0 dan 1.440 menit.")
+            cfg["notifications"]["cooldown_minutes"] = cooldown
+        for rule, values in (notify.get("rules") or {}).items():
+            current = cfg["notifications"]["rules"].get(rule)
+            if current is None or not isinstance(values, dict):
+                raise ValueError("Aturan notifikasi tidak dikenal.")
+            if "enabled" in values:
+                current["enabled"] = bool(values["enabled"])
+            if "threshold" in values and "threshold" in current:
+                try:
+                    threshold = float(values["threshold"])
+                except (TypeError, ValueError):
+                    raise ValueError("Ambang notifikasi harus angka.") from None
+                if not math.isfinite(threshold) or threshold <= 0 or threshold > 1e12:
+                    raise ValueError("Ambang notifikasi harus lebih dari nol.")
+                current["threshold"] = int(threshold) if threshold.is_integer() else threshold
     redis(["SET", NS + "config", json.dumps(cfg)])
     return cfg
 
@@ -159,6 +247,15 @@ def voice_meta(record):
     return meta
 
 
+def compact_row(record):
+    """One voice in a market list: [id, name, added, c7, c1y, published, category, languages, free]."""
+    languages = sorted({v.get("language") for v in record.get("verified_languages") or []
+                        if isinstance(v, dict) and v.get("language")})
+    return [record["voice_id"], (record.get("name") or "")[:80], record.get("cloned_by_count"),
+            record.get("usage_character_count_7d"), record.get("usage_character_count_1y"), record.get("date_unix"),
+            record.get("category"), ",".join(languages), record.get("free_users_allowed")]
+
+
 def snapshot(record, rank, total, scanned, flag, now):
     return {"t": now, "rank": rank, "total": total, "added": record.get("cloned_by_count"),
             "c7": record.get("usage_character_count_7d"), "c1y": record.get("usage_character_count_1y"),
@@ -184,9 +281,11 @@ def collect(redis, key, *, reason="schedule", now=None, fetch=None, budget=50):
 
 def _collect(redis, key, cfg, reason, now, fetch, budget):
     plant_seed(redis, cfg)
-    tracked = [v["id"] for v in cfg["voices"]]
-    found, seen, top = {}, set(), []
-    total, calls, page, error, exhausted, shifted = None, 0, 0, None, False, False
+    tracked = tracked_ids(cfg)
+    found, seen, top, wide = {}, set(), [], []
+    total, calls, page, error, exhausted, shifted, truncated = None, 0, 0, None, False, False, False
+    last_wide = redis(["GET", NS + "top500:t"])
+    min_pages = WIDE_PAGES if not last_wide or now - int(last_wide) >= WIDE_EVERY else 1
     if not key:
         error = "ELEVENLABS_API_KEY belum diatur di server."
     else:
@@ -211,18 +310,23 @@ def _collect(redis, key, cfg, reason, now, fetch, budget):
                                     "c7": record.get("usage_character_count_7d"),
                                     "c1y": record.get("usage_character_count_1y"),
                                     "published": record.get("date_unix"), "category": record.get("category")})
+                    if page < WIDE_PAGES:
+                        wide.append(compact_row(record))
                     if identity in tracked and identity not in found:
                         found[identity] = (len(seen), record)
-                if len(found) == len(tracked):
+                if len(found) == len(tracked) and page + 1 >= min_pages:
                     break
                 if data.get("has_more") is not True or not batch:
                     exhausted = True
                     break
                 page += 1
-                if page >= cfg["page_limit"]:
+                if page >= max(cfg["page_limit"], min_pages):
+                    break
+                if time.monotonic() > deadline - 8:
+                    truncated = True
                     break
             for identity in tracked:
-                if identity not in found:
+                if identity not in found and time.monotonic() < deadline - 4:
                     data = fetch({"search": identity, "page_size": 100})
                     calls += 1
                     match = next((r for r in data["voices"] if r["voice_id"] == identity), None)
@@ -248,13 +352,20 @@ def _collect(redis, key, cfg, reason, now, fetch, budget):
     commands = []
     if top:
         commands.append(["SET", NS + "top100", json.dumps({"t": now, "total": total, "voices": top})])
+    if len(wide) >= min(total or 0, WIDE_PAGES * 100) and len(wide) > 100 or exhausted and wide:
+        commands += [["SET", NS + "top500", json.dumps({"t": now, "total": total, "rows": wide})],
+                     ["SET", NS + "top500:t", now]]
     if total:
         commands.append(["HSET", NS + "market", day, json.dumps({"t": now, "total": total})])
     missing = [v for v in tracked if v not in found or found[v][0] is None]
-    status = "ok" if not error and not missing else ("partial" if saved else "error")
+    primary_ok = tracked[0] in found and found[tracked[0]][0] is not None
+    status = "error" if not saved else "ok" if not error and primary_ok else "partial"
+    note = error or (f"{len(missing)} voice di luar jangkauan pemindaian." if missing else None)
+    if truncated and not error:
+        note = (note + " " if note else "") + "Pemindaian dipotong karena batas waktu."
     entry = {"t": now, "end": int(time.time()), "reason": reason, "status": status, "requests": calls,
-             "fetched": len(seen), "saved": saved, "pages": page + 1 if calls else 0,
-             "error": error or (f"{len(missing)} voice di luar jangkauan pemindaian." if missing else None)}
+             "fetched": len(seen), "saved": saved, "pages": page + 1 if calls else 0, "error": note,
+             "tracked": len(tracked)}
     commands += [["LPUSH", NS + "sync", json.dumps(entry)], ["LTRIM", NS + "sync", 0, 1999]]
     redis(commands, pipeline=True)
     return entry
@@ -411,6 +522,187 @@ def earnings_days(identity, earnings, characters, requests):
     return days
 
 
+# ---------- forecast ----------
+
+HORIZONS = (("today", "Akhir hari ini"), ("7d", "7 hari ke depan"), ("14d", "14 hari ke depan"),
+            ("month", "Akhir bulan"), ("30d", "30 hari ke depan"), ("90d", "90 hari ke depan"),
+            ("365d", "365 hari ke depan"))
+
+
+def horizon_days(key, today):
+    if key == "month":
+        first = date.fromisoformat(today)
+        following = (first.replace(day=28) + timedelta(days=4)).replace(day=1)
+        return (following - first).days
+    return {"today": 1, "7d": 7, "14d": 14, "30d": 30, "90d": 90, "365d": 365}[key]
+
+
+def forecast(complete, today, base, scenarios):
+    """Project earnings from complete CSV days. `complete` is [(day, earnings)] oldest first.
+
+    Day 1 of every horizon is today. Linear trend never goes below zero. No confidence interval
+    is reported: a handful of daily observations does not support one."""
+    values = [v for _, v in complete]
+    methods = []
+
+    def flat(key, label, rate, used):
+        methods.append({"key": key, "label": label, "rate": rate, "days_used": used, "kind": "flat"})
+    if len(values) >= 3:
+        for n in (3, 7, 14, 30):
+            window = values[-n:]
+            flat(f"avg{n}", f"Rata-rata {n} hari", sum(window) / len(window), len(window))
+        ema = values[0]
+        for v in values[1:]:
+            ema = 0.25 * v + 0.75 * ema
+        flat("ema", "EMA (bobot 7 hari)", ema, len(values))
+    if len(values) >= 5:
+        window = values[-14:]
+        n = len(window)
+        mean_x, mean_y = (n - 1) / 2, sum(window) / n
+        slope = sum((i - mean_x) * (v - mean_y) for i, v in enumerate(window)) / sum((i - mean_x) ** 2 for i in range(n))
+        intercept = mean_y - slope * mean_x
+        methods.append({"key": "linear", "label": "Tren linear 14 hari", "rate": max(0, intercept + slope * n),
+                        "slope": slope, "intercept": intercept, "origin": n, "days_used": n, "kind": "linear"})
+    for i, item in enumerate(scenarios):
+        flat(f"scenario{i}", "Skenario " + item["name"], float(item["daily"]), None)
+        methods[-1]["kind"] = "scenario"
+
+    def daily(method, k):
+        if method["kind"] == "linear":
+            return max(0.0, method["intercept"] + method["slope"] * (method["origin"] + k))
+        return method["rate"]
+    for method in methods:
+        path = [daily(method, k) for k in range(365)]
+        method["next30"] = path[:30]
+        method["horizons"] = {}
+        for key, _ in HORIZONS:
+            total = sum(path[:horizon_days(key, today)])
+            method["horizons"][key] = {"value": total, "cumulative": base + total}
+        method["monthly"] = sum(path[:30]) * 30.44 / 30
+        method["annual"] = sum(path)
+    return {"methods": methods, "horizons": [{"key": k, "label": label, "days": horizon_days(k, today)} for k, label in HORIZONS],
+            "base": base, "observations": len(values), "last_complete": complete[-1][0] if complete else None}
+
+
+# ---------- payouts ----------
+
+PAYOUT_STATUSES = ("pending", "in_transit", "paid", "failed", "cancelled")
+PAYOUT_COLUMNS = ["payout_id", "initiated_date", "expected_arrival_date", "received_date", "gross_amount",
+                  "tax_withheld", "transfer_fee", "net_amount", "currency", "bank_name", "status", "notes"]
+PAYOUT_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+
+
+def clean_payout(data):
+    if not isinstance(data, dict):
+        raise ValueError("Format payout tidak dikenal.")
+
+    def text(key, limit):
+        return str(data.get(key) or "").strip()[:limit]
+
+    def when(key, required=False):
+        raw = text(key, 10)
+        if not raw:
+            if required:
+                raise ValueError("Tanggal mulai payout wajib diisi.")
+            return None
+        try:
+            return date.fromisoformat(raw).isoformat()
+        except ValueError:
+            raise ValueError("Tanggal payout pakai format YYYY-MM-DD.") from None
+
+    def money(key, default=None):
+        raw = data.get(key)
+        if raw in (None, ""):
+            if default is None:
+                raise ValueError("Jumlah gross payout wajib diisi.")
+            return default
+        try:
+            number = round(float(raw), 2)
+        except (TypeError, ValueError):
+            raise ValueError("Jumlah payout harus angka.") from None
+        if not math.isfinite(number) or not 0 <= number <= 1e9:
+            raise ValueError("Jumlah payout di luar rentang wajar.")
+        return number
+    payout_id = text("payout_id", 64) or "P" + datetime.now(WIB).strftime("%Y%m%d%H%M%S")
+    if not PAYOUT_ID.fullmatch(payout_id):
+        raise ValueError("ID payout cuma boleh huruf, angka, titik, titik dua, garis bawah, dan strip.")
+    bank, notes = text("bank_name", 60), text("notes", 300)
+    if re.search(r"\d{6,}", bank) or re.search(r"\d{8,}", notes):
+        raise ValueError("Jangan simpan nomor rekening. Cukup nama bank.")
+    status = text("status", 20).lower().replace(" ", "_") or "pending"
+    if status not in PAYOUT_STATUSES:
+        raise ValueError("Status payout tidak dikenal.")
+    currency = (text("currency", 3) or "USD").upper()
+    if not re.fullmatch(r"[A-Z]{3}", currency):
+        raise ValueError("Mata uang pakai kode 3 huruf, misalnya USD.")
+    gross, tax, fee = money("gross_amount"), money("tax_withheld", 0.0), money("transfer_fee", 0.0)
+    net = money("net_amount", round(gross - tax - fee, 2))
+    if net < 0 or net > gross:
+        raise ValueError("Net payout harus di antara 0 dan gross.")
+    return {"payout_id": payout_id, "initiated_date": when("initiated_date", True),
+            "expected_arrival_date": when("expected_arrival_date"), "received_date": when("received_date"),
+            "gross_amount": gross, "tax_withheld": tax, "transfer_fee": fee, "net_amount": net,
+            "currency": currency, "bank_name": bank, "status": status, "notes": notes}
+
+
+def save_payout(redis, data):
+    payout = clean_payout(data)
+    old = redis(["HGET", NS + "payouts", payout["payout_id"]])
+    redis(["HSET", NS + "payouts", payout["payout_id"], json.dumps(payout)])
+    return (json.loads(old)["status"] if old else None), payout
+
+
+def delete_payout(redis, payout_id):
+    if not PAYOUT_ID.fullmatch(str(payout_id or "")):
+        raise ValueError("ID payout tidak valid.")
+    return bool(redis(["HDEL", NS + "payouts", payout_id]))
+
+
+def import_payouts(redis, data, *, dry):
+    if len(data) > 512 * 1024:
+        raise ImportProblem("Ukuran file payout maksimal 512 KB.")
+    try:
+        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+    except (UnicodeDecodeError, csv.Error):
+        raise ImportProblem("File payout harus CSV UTF-8.") from None
+    if not rows or set(rows[0]) - set(PAYOUT_COLUMNS) or "gross_amount" not in rows[0] or "initiated_date" not in rows[0]:
+        raise ImportProblem("Pakai kolom template payout: " + ", ".join(PAYOUT_COLUMNS) + ".")
+    payouts = []
+    for line, row in enumerate(rows, 2):
+        try:
+            payouts.append(clean_payout(row))
+        except ValueError as exc:
+            raise ImportProblem(f"Baris {line}: {exc}") from None
+    ids = [item["payout_id"] for item in payouts]
+    if len(set(ids)) != len(ids):
+        raise ImportProblem("Ada ID payout ganda di file.")
+    current = redis(["HMGET", NS + "payouts", *ids])
+    changes = [{"payout_id": item["payout_id"], "old": json.loads(old)["status"], "new": item["status"], "payout": item}
+               for item, old in zip(payouts, current) if old and json.loads(old)["status"] != item["status"]]
+    summary = {"rows": len(payouts), "inserted": sum(old is None for old in current),
+               "updated": sum(old is not None and json.loads(old) != item for item, old in zip(payouts, current)),
+               "status_changes": changes}
+    if not dry:
+        redis(["HSET", NS + "payouts", *[part for item in payouts for part in (item["payout_id"], json.dumps(item))]])
+    return summary
+
+
+def payout_summary(payouts, today):
+    paid = [p for p in payouts if p["status"] == "paid"]
+    waiting = [p for p in payouts if p["status"] in ("pending", "in_transit")]
+    durations = [(date.fromisoformat(p["received_date"]) - date.fromisoformat(p["initiated_date"])).days
+                 for p in paid if p["received_date"]]
+    received = [p["received_date"] for p in paid if p["received_date"]]
+    return {"count": len(payouts), "paid": len(paid), "waiting": len(waiting),
+            "total_gross": sum(p["gross_amount"] for p in paid), "total_net": sum(p["net_amount"] for p in paid),
+            "total_tax": sum(p["tax_withheld"] for p in paid), "total_fee": sum(p["transfer_fee"] for p in paid),
+            "pending": sum(p["net_amount"] for p in waiting),
+            "average": sum(p["net_amount"] for p in paid) / len(paid) if paid else None,
+            "processing_days": sum(durations) / len(durations) if durations else None,
+            "days_since_last": (date.fromisoformat(today) - date.fromisoformat(max(received))).days if received else None,
+            "currencies": sorted({p["currency"] for p in payouts})}
+
+
 # ---------- report ----------
 
 def resolve_period(period, start, end, today, published):
@@ -474,10 +766,12 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
             ["HGETALL", NS + "daily:" + identity], ["HGETALL", NS + "csv:earnings"],
             ["HGETALL", NS + "csv:characters"], ["HGETALL", NS + "csv:requests"],
             ["LRANGE", NS + "sync", 0, 49], ["LRANGE", NS + "imports", 0, 29], ["HGETALL", NS + "market"],
-            ["HGETALL", NS + "csv:partial"]]
+            ["HGETALL", NS + "csv:partial"], ["HGETALL", NS + "payouts"], ["GET", NS + "notif:count"],
+            ["GET", NS + "notif:read_count"]]
     results = redis(base + [["HGETALL", f"{NS}snap:{identity}:{d}"] for d in raw_days], pipeline=True)
-    meta, best, daily_flat, earn_flat, char_flat, req_flat, syncs, imports, market, partial_flat = results[:10]
-    snaps_by_day = {d: parse_snaps(flat) for d, flat in zip(raw_days, results[10:])}
+    (meta, best, daily_flat, earn_flat, char_flat, req_flat, syncs, imports, market, partial_flat,
+     payout_flat, notif_count, notif_read) = results[:13]
+    snaps_by_day = {d: parse_snaps(flat) for d, flat in zip(raw_days, results[13:])}
     meta = json.loads(meta) if meta else None
     daily = {d: json.loads(v) for d, v in pairs(daily_flat)}
     csv_days = earnings_days(identity, earn_flat, char_flat, req_flat)
@@ -491,6 +785,7 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
         row["partial"] = bool(row["partial_metrics"])
     syncs = [json.loads(e) for e in syncs or []]
     imports = [json.loads(e) for e in imports or []]
+    payouts = sorted((json.loads(v) for _, v in pairs(payout_flat)), key=lambda x: x["initiated_date"], reverse=True)
 
     recent = snaps_by_day[shift(today, -1)] + snaps_by_day[today]
     ranked = [s for s in recent if s.get("rank")]
@@ -693,4 +988,10 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
         "lifetime_csv_before": sum(csv_days[d]["earnings"] for d in with_earnings if d < first),
         "market": {d: json.loads(v) for d, v in pairs(market) if first <= d <= last},
         "correlation": correlation, "syncs": syncs[:20], "imports": imports,
+        "forecast": forecast([(d, csv_days[d]["earnings"]) for d in complete], today,
+                             sum(csv_days[d]["earnings"] for d in complete), cfg["scenarios"]),
+        "earnings_recent": [[d, csv_days[d]["earnings"]] for d in complete[-30:]],
+        "scenarios": cfg["scenarios"], "payouts": payouts, "payout_summary": payout_summary(payouts, today),
+        "watchlist": cfg["watchlist"],
+        "notifications": {"unread": max(0, min(500, int(notif_count or 0) - int(notif_read or 0)))},
     }

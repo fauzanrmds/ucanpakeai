@@ -18,7 +18,8 @@
     { "source": "/admin/:action", "destination": "/api/site?route=/admin/:action" },
     { "source": "/checkout/:product", "destination": "/api/site?route=/checkout/:product" },
     { "source": "/metrics/view", "destination": "/api/site?route=/metrics/view" },
-    { "source": "/cron/voice", "destination": "/api/site?route=/cron/voice" }
+    { "source": "/cron/voice", "destination": "/api/site?route=/cron/voice" },
+    { "source": "/cron/market", "destination": "/api/site?route=/cron/market" }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [

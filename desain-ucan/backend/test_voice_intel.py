@@ -53,6 +53,16 @@ class FakeRedis:
                 added += field not in table
                 table[field] = value
             return added
+        if op == "INCR":
+            self.data[args[0]] = str(int(self.data.get(args[0], 0)) + 1)
+            return int(self.data[args[0]])
+        if op == "HGET":
+            return self.data.get(args[0], {}).get(args[1])
+        if op == "RENAME":
+            if args[0] not in self.data:
+                raise AssertionError("RENAME of a missing key")
+            self.data[args[1]] = self.data.pop(args[0])
+            return "OK"
         if op == "HDEL":
             table = self.data.get(args[0], {})
             return sum(table.pop(f, None) is not None for f in args[1:])
@@ -154,11 +164,17 @@ class Collector(unittest.TestCase):
 
     def test_paginates_to_rank_and_keeps_history(self):
         result = self.collect("2026-12-09T23:40:00")
-        self.assertEqual((result["status"], result["requests"], result["fetched"], result["saved"]), ("ok", 2, 200, 1))
+        # The first run of every six hours reads the top 500 even after the voice is found.
+        self.assertEqual((result["status"], result["requests"], result["fetched"], result["saved"]), ("ok", 3, 250, 1))
+        self.assertEqual([r["page"] for r in self.api.requests], [0, 1, 2])
+        wide = json.loads(self.redis(["GET", NS + "top500"]))
+        self.assertEqual((len(wide["rows"]), wide["rows"][149][0], wide["rows"][149][7]), (250, PRIMARY_ID, "id"))
+        self.api.requests.clear()
+        self.collect("2026-12-09T23:55:00")
         self.assertEqual([r["page"] for r in self.api.requests], [0, 1])
         self.assertEqual(self.api.requests[0], {"language": "id", "sort": "trending", "page_size": 100, "page": 0})
         snaps = self.snaps("2026-12-09")
-        self.assertEqual([s["rank"] for s in snaps], [281, 150])
+        self.assertEqual([s["rank"] for s in snaps], [281, 150, 150])
         self.assertEqual(snaps[0]["flag"], "seed")
         self.assertEqual((snaps[1]["total"], snaps[1]["added"]), (250, 4500))
         meta = json.loads(self.redis(["GET", NS + "meta:" + PRIMARY_ID]))
@@ -175,6 +191,7 @@ class Collector(unittest.TestCase):
         self.assertEqual(daily["date"], "2026-12-10")
         self.assertTrue(daily["open_exact"])
         self.assertEqual((daily["new_added"], daily["best"], daily["worst"], daily["closing_rank"]), (200, 100, 150, 100))
+        self.assertEqual(len(self.snaps("2026-12-09")), 3)
         first_day = json.loads(dict(vi.pairs(self.redis(["HGETALL", NS + "daily:" + PRIMARY_ID])))["2026-12-09"])
         self.assertFalse(first_day["open_exact"])
         self.assertEqual(first_day["new_added"], 66)
@@ -184,11 +201,12 @@ class Collector(unittest.TestCase):
         self.assertEqual(skipped["status"], "skipped")
         self.assertEqual(len(self.snaps("2026-12-10")), 3)
         self.assertEqual(self.redis(["HSETNX", f"{NS}snap:{PRIMARY_ID}:2026-12-10", at("2026-12-10T23:45:00"), "{}"]), 0)
-        self.assertEqual(len(self.redis(["LRANGE", NS + "sync", 0, -1])), 4)
+        self.assertEqual(len(self.redis(["LRANGE", NS + "sync", 0, -1])), 5)
         self.assertIsNone(self.redis(["GET", NS + "lock"]))
 
     def test_outside_range_failure_and_missing_key(self):
         vi.save_settings(self.redis, {"page_limit": 1})
+        self.redis(["SET", NS + "top500:t", at("2026-12-10T07:00:00")])
         result = self.collect("2026-12-10T08:00:00")
         self.assertEqual(result["status"], "partial")
         latest = self.snaps("2026-12-10")[-1]

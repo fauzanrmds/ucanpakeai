@@ -18,7 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "desain-ucan" / "ba
 from owner import SESSION_SECONDS, digest
 from production import make_app
 from server import CHECKOUTS, PAGES, SITE, render_dashboard, report_dates
-from voice_intel import MAX_CSV_BYTES, ImportProblem, collect, import_export, log_failed_import, report as voice_report, save_settings
+import voice_market
+import voice_notify
+from voice_intel import (MAX_CSV_BYTES, ImportProblem, collect, delete_payout, import_export, import_payouts,
+                         log_failed_import, report as voice_report, save_payout, save_settings, update_watchlist)
 
 PRODUCTION_HOSTS = ("ucanpakeai.com", "ucanpakeai.vercel.app")
 
@@ -115,8 +118,11 @@ admin_by_host = {
 
 
 VOICE_PAGE = (SITE / "backend/voice-intel.html").read_bytes()
-VOICE_ROUTES = {"/admin/voice": "GET", "/admin/voice-data": "GET", "/admin/voice-sync": "POST",
-                "/admin/voice-import": "POST", "/admin/voice-settings": "POST"}
+VOICE_ROUTES = {"/admin/voice": ("GET",), "/admin/voice-data": ("GET",), "/admin/voice-competitors": ("GET",),
+                "/admin/voice-market": ("GET",), "/admin/voice-search": ("GET",),
+                "/admin/voice-notifications": ("GET", "POST"), "/admin/voice-sync": ("POST",),
+                "/admin/voice-import": ("POST",), "/admin/voice-settings": ("POST",), "/admin/voice-watchlist": ("POST",),
+                "/admin/voice-payout": ("POST",), "/admin/voice-payout-import": ("POST",)}
 
 
 def elevenlabs_key():
@@ -130,32 +136,54 @@ def read_body(env, limit):
     return env["wsgi.input"].read(int(length))
 
 
+def after_collect(result):
+    try:
+        voice_notify.after_collect(redis, result)
+    except StoreUnavailable:
+        raise
+    except Exception:  # A broken rule must never hide the snapshot result.
+        logging.exception("Voice notification rules failed")
+    return result
+
+
 def voice_admin(env, host, path, send, empty):
     method = env["REQUEST_METHOD"]
     allowed = VOICE_ROUTES.get(path)
     if not allowed:
         return empty("404 Not Found")
-    if method != allowed and not (method == "HEAD" and allowed == "GET"):
-        return empty("405 Method Not Allowed", [("Allow", allowed)])
+    if method not in allowed and not (method == "HEAD" and "GET" in allowed):
+        return empty("405 Method Not Allowed", [("Allow", ", ".join(allowed))])
     if not CloudOwner().authorized(env.get("HTTP_COOKIE", "")):
         return empty("303 See Other", [("Location", "/admin")]) if path == "/admin/voice" else empty("401 Unauthorized")
     query = {k: v[0] for k, v in parse_qs(env.get("QUERY_STRING", "")).items()}
-    if path == "/admin/voice":
-        return send("200 OK", VOICE_PAGE, "text/html; charset=utf-8")
-    if path == "/admin/voice-data":
+    if method in ("GET", "HEAD"):
         try:
-            data = voice_report(redis, period=query.get("period", "30d"), start=query.get("from"), end=query.get("to"))
+            if path == "/admin/voice":
+                return send("200 OK", VOICE_PAGE, "text/html; charset=utf-8")
+            if path == "/admin/voice-data":
+                return send("200 OK", voice_report(redis, period=query.get("period", "30d"), start=query.get("from"),
+                                                   end=query.get("to")))
+            if path == "/admin/voice-competitors":
+                return send("200 OK", voice_market.competitors(redis, period=query.get("period", "30d"),
+                                                               start=query.get("from"), end=query.get("to")))
+            if path == "/admin/voice-search":
+                return send("200 OK", voice_market.search(redis, elevenlabs_key(), query.get("q")))
+            if path == "/admin/voice-notifications":
+                return send("200 OK", voice_notify.overview(redis))
+            if query.get("format") == "csv":
+                return send("200 OK", voice_market.leaderboard_csv(redis, query), "text/csv; charset=utf-8",
+                            [("Content-Disposition", 'attachment; filename="voice-leaderboard.csv"')])
+            return send("200 OK", voice_market.leaderboard_page(redis, query))
         except ValueError as exc:
             return send("400 Bad Request", {"error": str(exc)})
-        return send("200 OK", data)
     if env.get("HTTP_ORIGIN") != "https://" + host:
         return empty("403 Forbidden")
     kind = env.get("CONTENT_TYPE", "").split(";")[0].strip()
     if path == "/admin/voice-sync":
         if not redis(["SET", "ucan:vi:manual", 1, "EX", 300, "NX"]):
             return send("429 Too Many Requests", {"error": "Tunggu 5 menit sebelum memperbarui lagi."})
-        return send("200 OK", collect(redis, elevenlabs_key(), reason="manual", budget=45))
-    if path == "/admin/voice-import":
+        return send("200 OK", after_collect(collect(redis, elevenlabs_key(), reason="manual", budget=45)))
+    if path in ("/admin/voice-import", "/admin/voice-payout-import"):
         if kind != "text/csv":
             return empty("415 Unsupported Media Type")
         body = read_body(env, MAX_CSV_BYTES)
@@ -164,24 +192,56 @@ def voice_admin(env, host, path, send, empty):
         name = re.sub(r"[\x00-\x1f\x7f]", "", unquote(env.get("HTTP_X_FILE_NAME", "")))[:200] or "tanpa-nama.csv"
         dry = query.get("dry") == "1"
         try:
-            return send("200 OK", import_export(redis, name, body, dry=dry))
-        except ImportProblem as exc:
+            if path == "/admin/voice-payout-import":
+                result = import_payouts(redis, body, dry=dry)
+                if not dry:
+                    for change in result["status_changes"]:
+                        voice_notify.payout_changed(redis, change["old"], change["payout"])
+                return send("200 OK", result)
+            result = import_export(redis, name, body, dry=dry)
             if not dry:
+                voice_notify.after_import(redis, result)
+            return send("200 OK", result)
+        except ImportProblem as exc:
+            if not dry and path == "/admin/voice-import":
                 log_failed_import(redis, name, exc)
             return send("422 Unprocessable Content", {"error": str(exc)})
     if kind != "application/json":
         return empty("415 Unsupported Media Type")
-    body = read_body(env, 8192)
+    body = read_body(env, 16384)
     if body is None:
         return empty("413 Content Too Large")
     try:
-        config = save_settings(redis, json.loads(body))
+        payload = json.loads(body)
+        if not isinstance(payload, dict):
+            raise ValueError("Format data tidak dikenal.")
+        if path == "/admin/voice-settings":
+            config = save_settings(redis, payload)
+            return send("200 OK", {key: config[key] for key in ("targets", "usd_idr", "page_limit", "scenarios")})
+        if path == "/admin/voice-watchlist":
+            entries = update_watchlist(redis, payload.get("action"), payload.get("id"), payload.get("name"),
+                                       payload.get("notes"))
+            return send("200 OK", {"watchlist": entries})
+        if path == "/admin/voice-payout":
+            if payload.get("action") == "delete":
+                return send("200 OK", {"deleted": delete_payout(redis, payload.get("payout_id"))})
+            old, payout = save_payout(redis, payload.get("payout") or {})
+            return send("200 OK", {"payout": payout, "notified": bool(voice_notify.payout_changed(redis, old, payout))})
+        action = payload.get("action")
+        if action == "read":
+            voice_notify.mark_read(redis)
+        elif action == "test":
+            voice_notify.send_test(redis)
+        elif action == "settings":
+            save_settings(redis, {"notifications": payload.get("notifications")})
+        else:
+            raise ValueError("Aksi notifikasi tidak dikenal.")
+        return send("200 OK", voice_notify.overview(redis))
     except ValueError as exc:
         return send("422 Unprocessable Content", {"error": str(exc)})
-    return send("200 OK", {"targets": config["targets"], "usd_idr": config["usd_idr"], "page_limit": config["page_limit"]})
 
 
-def scheduled_voice(env, send, empty):
+def scheduled(env, send, empty, path):
     secret = os.environ.get("CRON_SECRET", "")
     if len(secret) < 32:
         return empty("503 Service Unavailable")
@@ -189,7 +249,13 @@ def scheduled_voice(env, send, empty):
         return empty("401 Unauthorized")
     if env["REQUEST_METHOD"] not in ("GET", "POST"):
         return empty("405 Method Not Allowed")
-    result = collect(redis, elevenlabs_key(), reason="schedule", budget=45)
+    if path == "/cron/market":
+        restart = parse_qs(env.get("QUERY_STRING", "")).get("start") == ["1"]
+        result = voice_market.market_step(redis, elevenlabs_key(), restart=restart)
+    else:
+        result = collect(redis, elevenlabs_key(), reason="schedule", budget=45)
+        if result["status"] in ("ok", "partial", "error"):
+            after_collect(result)
     return send("502 Bad Gateway" if result["status"] == "error" else "200 OK", result)
 
 
@@ -211,8 +277,8 @@ def app(env, start_response):
     if path.rstrip("/") == "/api/site":
         path = parse_qs(env.get("QUERY_STRING", "")).get("route", [""])[0]
     try:
-        if path == "/cron/voice":
-            return scheduled_voice(env, send, empty)
+        if path in ("/cron/voice", "/cron/market"):
+            return scheduled(env, send, empty, path)
         if path == "/admin/voice" or path.startswith("/admin/voice-"):
             return voice_admin(env, host, path, send, empty)
         if path == "/metrics/view":

@@ -4,7 +4,7 @@
 <style>
 /* Halaman admin memakai base.css + studio.css situs; di sini cuma tambahan buat dashboard. */
 :root{--line:#c5bda9;--card:#fffdf7;--beige:#ede3d1;--muted:#5a6475;--soft:#e6e1d5;
---s1:#008f9a;--s2:#e4572e;--s3:#6a4ce2;--s4:#a87a00;--grid:#ebe5d8;--axis:#c5bda9;
+--s1:#008f9a;--s2:#e4572e;--s3:#6a4ce2;--s4:#a87a00;--grid:#ebe5d8;--axis:#c5bda9;--quiet:#b9b4a7;
 --good:#0aac23;--warning:#fbb315;--critical:#dc3c3d;--up:#006c10;--down:#b3261e}
 [hidden]{display:none!important}
 button,input,select{font:inherit}
@@ -80,6 +80,7 @@ header nav form{margin:0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .legend i.l{height:2px;width:16px;border-radius:2px}
 .legend i.w{opacity:.25}
+.legend i.l.d{background:none!important;height:0;border-top:2px dashed}
 .tip{position:absolute;z-index:5;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(43,58,85,.15);padding:8px 10px;font-size:.86rem;line-height:1.45;min-width:150px;max-width:260px}
 .tip b.h{display:block;font-weight:650;color:var(--muted);margin-bottom:4px}
 .tip div{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -120,6 +121,43 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 .toggle button{min-height:40px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:700;font-size:.92rem;cursor:pointer}
 .toggle button:is(:hover,[aria-pressed=true]){background:var(--beige);color:var(--teal)}
 .admin-footer{margin-top:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.search-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search-row input[type=search]{flex:1 1 220px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
+.chip{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:650;cursor:pointer}
+.chip:hover{background:var(--beige);color:var(--teal)}
+.mini{min-height:36px;padding:4px 12px;border:1px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer;white-space:nowrap}
+.mini:hover:not(:disabled){background:var(--beige)}.mini:disabled{opacity:.45;cursor:default}
+.linkish{border:0;background:none;padding:0;color:var(--ink);font-weight:700;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.compare th[data-sort]{cursor:pointer}.compare th[aria-sort]{color:var(--teal)}
+.compare tr.me td,.compare tr.me th{background:#eef5f2}
+.pick{display:inline-flex;align-items:center;gap:8px;font-weight:650;color:var(--muted)}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+ul.plain{list-style:none;margin:10px 0 0;padding:0}ul.plain li{padding:7px 0;border-bottom:1px solid var(--soft)}
+.notif-list{list-style:none;margin:0;padding:0}
+.notif-list li{display:grid;grid-template-columns:12px 1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.notif-list li:last-child{border-bottom:0}
+.notif-list .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;background:transparent}
+.notif-list li.unread .dot{background:var(--orange)}
+.notif-list p{grid-column:2/4;color:var(--muted);font-size:.95rem}
+.notif-list time{font-size:.85rem;color:var(--muted);white-space:nowrap}
+#notif-count{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--orange);color:#fff;font-size:.78rem}
+#notif-count:empty{display:none}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 18px}
+.rules label.rule{display:flex;align-items:center;gap:10px;min-height:44px}
+.rules input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+.rules input[type=number]{width:120px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px}
+.scenario-grid{display:grid;grid-template-columns:1fr 140px 44px;gap:8px;margin-top:12px;align-items:center}
+.scenario-grid input{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.payout-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px 12px;margin-top:12px}
+.payout-form label{display:flex;flex-direction:column;gap:4px;font-weight:650;font-size:.92rem}
+.payout-form input,.payout-form select{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.payout-form .wide{grid-column:1/-1}
+.move-list{margin:8px 0 0;padding:0;list-style:none;font-size:.94rem}
+.move-list li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--soft)}
 .admin-footer .footer-credits{border-top:0}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr 1fr 1fr}.form-grid .metric{grid-column:1/-1;margin-top:6px}.form-grid .head.metric{display:none}.stat strong{font-size:1.45rem}.filters .custom{margin-left:0}}
 </style></head><body>
@@ -140,7 +178,7 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
   <p id="alert" role="alert" hidden></p>
 </section>
 <nav class="subnav" aria-label="Bagian Voice Intelligence">
-<a href="#ringkasan">Ringkasan</a><a href="#analitik">Analitik voice</a><a href="#pendapatan">Pendapatan</a><a href="#target">Target harian</a><a href="#pengaturan">Pengaturan</a></nav>
+<a href="#ringkasan">Ringkasan</a><a href="#analitik">Analitik voice</a><a href="#kompetitor">Kompetitor</a><a href="#pasar">Pasar</a><a href="#pendapatan">Pendapatan</a><a href="#target">Target harian</a><a href="#notifikasi">Notifikasi<span id="notif-count"></span></a><a href="#pengaturan">Pengaturan</a></nav>
 <div id="period-bar"><div class="filters" role="group" aria-label="Periode laporan"><small class="label">Periode</small>
 <button type="button" data-period="today">Hari ini</button><button type="button" data-period="yesterday">Kemarin</button><button type="button" data-period="7d">7 hari</button><button type="button" data-period="14d">14 hari</button><button type="button" data-period="30d">30 hari</button><button type="button" data-period="month">Bulan ini</button><button type="button" data-period="lifetime">Sejak rilis</button>
 <span class="custom"><label class="hint" for="from">Dari</label><input type="date" id="from"><label class="hint" for="to">s.d.</label><input type="date" id="to"><button type="button" data-period="custom">Terapkan</button></span></div>
@@ -182,6 +220,47 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 <section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th class="num">Rank tutup</th><th class="num">Terbaik</th><th class="num">Terburuk</th><th class="num">Added users</th><th class="num">Baru</th><th class="num">Est. karakter</th><th class="num">Snapshot</th></tr></thead><tbody id="daily-table"></tbody></table></div></section>
 </div>
 
+<div class="data" data-tab="kompetitor" hidden>
+<div class="section-title"><h2>Watchlist</h2><small>Dipantau tiap snapshot · dikenali dari voice ID</small></div>
+<section class="panel"><form class="search-row" id="search-form"><label class="sr-only" for="search-q">Cari voice</label><input type="search" id="search-q" placeholder="Nama voice atau voice ID" minlength="2" required><button class="secondary" type="submit">Cari di Voice Library</button></form>
+<p class="hint" style="margin-top:10px">Daftar awal dari PRD, klik buat cari: <span class="chips" id="suggest"></span></p>
+<div id="search-results"></div><p class="msg" id="watch-msg" role="status"></p></section>
+<div class="section-title"><h2>Perbandingan</h2><small class="period-name"></small></div>
+<div class="period-slot"></div>
+<section class="panel"><p class="hint">Klik judul kolom buat mengurutkan. Klik nama voice buat lihat grafiknya.</p><div class="scroll"><table class="compare"><thead><tr id="comp-head"></tr></thead><tbody id="comp-table"></tbody></table></div></section>
+<div class="section-title"><h2>Grafik kompetitor</h2><label class="pick">Bandingkan Ucan dengan <select id="comp-pick"></select></label></div>
+<div class="grid2">
+<section class="panel"><h3>Trending rank</h3><p class="hint">Rank 1 di atas · watchlist lain abu-abu</p><div class="chart" id="c-rank"></div></section>
+<section class="panel"><h3>Added users baru per hari</h3><p class="hint">Kecepatan akuisisi</p><div class="chart" id="c-new"></div></section>
+<section class="panel"><h3>Karakter 7 hari</h3><p class="hint">Angka bergulir Voice Library di penutupan hari</p><div class="chart" id="c-c7"></div></section>
+<section class="panel"><h3>Karakter per added user</h3><p class="hint">Karakter 12 bulan ÷ added users, data terbaru</p><div class="chart" id="c-usage"></div></section>
+<section class="panel"><h3>Umur voice vs trending rank</h3><p class="hint">Data terbaru tiap voice yang dipantau</p><div class="chart" id="c-age"></div></section>
+</div>
+</div>
+
+<div class="data" data-tab="pasar" hidden>
+<p class="now-label"><small class="label" id="market-scope">Memuat cakupan pasar…</small></p>
+<div class="tiles" id="market-tiles" style="margin-top:10px"></div>
+<div class="section-title"><h2>Leaderboard</h2><a class="secondary" id="market-csv" href="/admin/voice-market?format=csv">Unduh CSV</a></div>
+<div class="filters" id="market-modes" role="group" aria-label="Mode leaderboard"></div>
+<form class="search-row" id="market-form"><label class="sr-only" for="market-q">Cari nama voice</label><input type="search" id="market-q" placeholder="Cari nama voice">
+<select id="market-cat" aria-label="Kategori"><option value="">Semua kategori</option></select>
+<select id="market-age" aria-label="Umur voice"><option value="">Semua umur</option><option value="0-7">0–7 hari</option><option value="8-30">8–30 hari</option><option value="31-90">31–90 hari</option><option value="90+">Lebih dari 90 hari</option></select>
+<select id="market-lang" aria-label="Bahasa terverifikasi"><option value="">Semua bahasa</option></select>
+<button class="secondary" type="submit">Terapkan</button></form>
+<section class="panel" style="margin-top:14px"><div class="scroll"><table><thead><tr><th class="num">#</th><th>Voice</th><th class="num">Added users</th><th class="num">Karakter 7 hari</th><th class="num">Karakter 12 bulan</th><th class="num">Umur</th><th>Kategori</th><th class="num">Δ rank</th><th class="num">Δ added</th><th></th></tr></thead><tbody id="market-table"></tbody></table></div><div class="pager" id="market-pager"></div></section>
+<div class="section-title"><h2>Pergerakan pasar</h2><small id="moves-note"></small></div>
+<div class="grid2" id="moves"></div>
+<div class="section-title"><h2>Riwayat pasar</h2><small class="period-name"></small></div>
+<div class="period-slot"></div>
+<div class="grid2">
+<section class="panel"><h3>Turnover top 10 dan top 100</h3><p class="hint">Persen voice yang keluar dibanding pemindaian sebelumnya</p><div class="chart" id="m-turnover"></div></section>
+<section class="panel"><h3>Total voice Bahasa Indonesia</h3><div class="chart" id="m-total"></div></section>
+<section class="panel"><h3>Voice baru per hari</h3><p class="hint">Dari tanggal rilis di Voice Library</p><div class="chart" id="m-new"></div></section>
+<section class="panel"><h3>Hari dengan rotasi besar</h3><p class="hint">Turnover top 10 minimal 30%</p><ul class="plain" id="m-events"></ul></section>
+</div>
+</div>
+
 <div class="data" data-tab="pendapatan" hidden>
 <div class="section-title"><h2>Impor CSV</h2><small>Dari dashboard ElevenLabs</small></div>
 <section class="panel"><p class="note">Earnings, Characters, dan Requests “by voice ID, usage category and request source”. Bisa sekaligus banyak file. Impor ulang file yang lebih baru menimpa angka lama, tidak menggandakan.</p>
@@ -203,6 +282,40 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 <section class="panel"><h3>Pendapatan vs trending rank</h3><p class="hint">Satu titik per hari lengkap. Bukan bukti sebab-akibat</p><div class="chart" id="e-scatter"></div></section>
 <section class="panel"><h3>Perbandingan bulanan</h3><p class="hint">Bulan berjalan masih parsial</p><div class="chart" id="e-month"></div></section>
 </div>
+<div class="section-title"><h2>Proyeksi pendapatan</h2><small id="fc-note"></small></div>
+<div class="filters" id="fc-methods" role="group" aria-label="Metode proyeksi"></div>
+<div class="grid2" style="margin-top:10px">
+<section class="panel"><h3>30 hari aktual vs 30 hari proyeksi</h3><p class="hint">Batang = aktual (hari lengkap), garis putus-putus = proyeksi</p><div class="chart" id="fc-chart"></div></section>
+<section class="panel"><h3 id="fc-title">Hasil proyeksi</h3><div class="scroll"><table><thead><tr><th>Rentang</th><th class="num">USD</th><th class="num">IDR</th><th class="num">Kumulatif</th></tr></thead><tbody id="fc-table"></tbody></table></div><p class="hint" id="fc-income" style="margin-top:10px"></p></section>
+</div>
+<div class="grid2" style="margin-top:clamp(16px,2vw,24px)">
+<section class="panel"><h3>Skenario manual</h3><p class="hint">Ubah pendapatan harian, hasil di atas langsung dihitung ulang.</p><div class="scenario-grid" id="fc-scenarios"></div>
+<p class="row-actions"><button class="secondary" type="button" id="fc-add">Tambah skenario</button><button class="cta" type="button" id="fc-save">Simpan skenario</button></p><p class="msg" id="fc-msg" role="status"></p></section>
+<section class="panel"><h3>Semua metode</h3><div class="scroll"><table><thead><tr><th>Metode</th><th class="num">Per hari</th><th class="num">30 hari</th><th class="num">Per bulan</th><th class="num">Per tahun</th></tr></thead><tbody id="fc-all"></tbody></table></div></section>
+</div>
+<div class="section-title"><h2>Payout</h2><small>Cuma nama bank, tanpa nomor rekening</small></div>
+<div class="tiles" id="payout-tiles"></div>
+<div class="grid2" style="margin-top:clamp(16px,2vw,24px)">
+<section class="panel"><h3 id="payout-form-title">Catat payout</h3><form class="payout-form" id="payout-form">
+<label>ID payout<input name="payout_id" placeholder="Otomatis kalau kosong" maxlength="64"></label>
+<label>Status<select name="status"><option value="pending">Pending</option><option value="in_transit">In transit</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label>
+<label>Tanggal mulai<input name="initiated_date" type="date" required></label>
+<label>Perkiraan tiba<input name="expected_arrival_date" type="date"></label>
+<label>Tanggal diterima<input name="received_date" type="date"></label>
+<label>Mata uang<input name="currency" value="USD" maxlength="3"></label>
+<label>Gross<input name="gross_amount" type="number" step="0.01" min="0" required></label>
+<label>Pajak dipotong<input name="tax_withheld" type="number" step="0.01" min="0"></label>
+<label>Biaya transfer<input name="transfer_fee" type="number" step="0.01" min="0"></label>
+<label>Net<input name="net_amount" type="number" step="0.01" min="0" placeholder="Gross − pajak − biaya"></label>
+<label>Nama bank<input name="bank_name" maxlength="60" placeholder="Contoh: BCA"></label>
+<label class="wide">Catatan<input name="notes" maxlength="300"></label>
+<p class="row-actions wide"><button class="cta" type="submit">Simpan payout</button><button class="secondary" type="reset" id="payout-reset">Kosongkan</button></p></form>
+<p class="msg" id="payout-msg" role="status"></p></section>
+<section class="panel"><h3>Impor CSV payout</h3><p class="hint">Baris dengan ID yang sama menimpa data lama. Kolom wajib: <code>payout_id</code>, <code>initiated_date</code>, <code>gross_amount</code>.</p>
+<p class="row-actions"><a class="secondary" id="payout-template" download="template-payout.csv" href="#">Unduh template</a></p>
+<input type="file" id="payout-file" accept=".csv,text/csv"><div id="payout-preview"></div><p class="msg" id="payout-import-msg" role="status"></p></section>
+</div>
+<section class="panel" style="margin-top:clamp(16px,2vw,24px)"><div class="scroll"><table><thead><tr><th>ID</th><th>Status</th><th>Mulai</th><th>Perkiraan tiba</th><th>Diterima</th><th class="num">Gross</th><th class="num">Pajak</th><th class="num">Biaya</th><th class="num">Net</th><th>Bank</th><th>Catatan</th><th></th></tr></thead><tbody id="payout-table"></tbody></table></div></section>
 <div class="section-title"><h2>Data harian</h2></div>
 <section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th class="num">Pendapatan</th><th class="num">Karakter</th><th class="num">Berbayar</th><th class="num">Request</th><th class="num">Porsi berbayar</th><th class="num">$/1 jt karakter</th></tr></thead><tbody id="earn-table"></tbody></table></div></section>
 <div class="section-title"><h2>Riwayat impor</h2></div>
@@ -217,6 +330,16 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 <div class="section-title"><h2>Riwayat pencapaian</h2><small class="period-name"></small></div>
 <div class="period-slot"></div>
 <section class="panel"><div class="scroll"><table><thead><tr><th>Tanggal</th><th>Pendapatan</th><th>Karakter</th><th>Berbayar</th><th>Request</th><th>Added users</th><th>Porsi berbayar</th></tr></thead><tbody id="t-history"></tbody></table></div></section>
+</div>
+
+<div class="data" data-tab="notifikasi" hidden>
+<div class="section-title"><h2>Notifikasi</h2><button class="secondary" type="button" id="notif-read">Tandai semua sudah dibaca</button></div>
+<section class="panel"><ul class="notif-list" id="notif-list"><li class="hint">Memuat…</li></ul></section>
+<div class="section-title"><h2>Aturan</h2><small id="tg-status"></small></div>
+<section class="panel"><form id="notif-form"><div class="rules" id="notif-rules"></div>
+<div class="settings"><label>Jeda notifikasi sejenis (menit)<input type="number" id="notif-cooldown" min="0" max="1440" step="1" required></label></div>
+<p class="row-actions"><button class="cta" type="submit">Simpan aturan</button><button class="secondary" type="button" id="notif-test">Kirim notifikasi tes</button></p><p class="msg" id="notif-msg" role="status"></p></form>
+<p class="note" style="margin-top:14px">Semua notifikasi selalu tercatat di sini. Buat dikirim ke Telegram juga, bikin bot lewat @BotFather, lalu isi <code>TELEGRAM_BOT_TOKEN</code> dan <code>TELEGRAM_CHAT_ID</code> di environment Production Vercel dan deploy ulang.</p></section>
 </div>
 
 <div class="data" data-tab="pengaturan" hidden>
@@ -237,7 +360,7 @@ code{font-size:.9em;background:var(--beige);padding:1px 6px;border-radius:6px}
 const $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const COLOR = {s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), s4: css("--s4"), grid: css("--grid"), axis: css("--axis"), card: css("--card"), ink: css("--ink"), muted: css("--muted")};
+const COLOR = {s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), s4: css("--s4"), grid: css("--grid"), axis: css("--axis"), card: css("--card"), ink: css("--ink"), muted: css("--muted"), quiet: css("--quiet")};
 const nf = new Intl.NumberFormat("id-ID");
 const nf1 = new Intl.NumberFormat("id-ID", {maximumFractionDigits: 1});
 const nf2 = new Intl.NumberFormat("id-ID", {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -309,8 +432,12 @@ function render(el) {
 }
 function emptyState(el, text) { el.append(h("div", {class: "empty", text: text || "Belum ada data untuk periode ini."})); }
 function legend(el, series) {
-  if (series.length < 2) return;
-  el.append(h("div", {class: "legend"}, series.map(sr => h("span", null, h("i", {class: sr.type === "line" ? "l" : sr.type === "range" ? "w" : "", style: "background:" + sr.color}), sr.name))));
+  const shown = series.filter(sr => !sr.quiet), quiet = series.find(sr => sr.quiet);
+  if (shown.length + (quiet ? 1 : 0) < 2) return;
+  const key = sr => sr.dash ? h("i", {class: "l d", style: "border-top-color:" + sr.color}) :
+    h("i", {class: sr.type === "line" ? "l" : sr.type === "range" ? "w" : "", style: "background:" + sr.color});
+  el.append(h("div", {class: "legend"}, shown.map(sr => h("span", null, key(sr), sr.name)),
+    quiet ? h("span", null, h("i", {class: "l", style: "background:" + COLOR.quiet}), quiet.legend || "Lainnya") : null));
 }
 function tableView(el, headers, rows) {
   const box = h("details", {class: "table"}, h("summary", {text: "Lihat tabel"}));
@@ -329,6 +456,7 @@ function timeTicks(lo, hi) {
 }
 function drawSeries(el, cfg, width) {
   const series = cfg.series.filter(sr => sr.values.some(v => v != null && (sr.type !== "range" || v[0] != null)));
+  series.forEach(sr => { if (sr.quiet) sr.color = COLOR.quiet; });
   if (!series.length || !cfg.x.length) return emptyState(el, cfg.empty);
   legend(el, series);
   const H = cfg.height || 220, isTime = cfg.kind === "time", n = cfg.x.length;
@@ -348,7 +476,7 @@ function drawSeries(el, cfg, width) {
   const yFmt = cfg.yTick || (v => Math.abs(v) >= 10000 ? compact.format(v) : nf.format(v));
   const labelW = Math.max(...ticks.map(t => yFmt(t).length)) * 7 + 12;
   const lineSeries = series.filter(sr => sr.type === "line");
-  const endLabel = lineSeries.length === 1 && !bars.length && cfg.endLabel !== false;
+  const endLabel = lineSeries.filter(sr => !sr.quiet).length === 1 && !bars.length && cfg.endLabel !== false;
   const M = {l: labelW, r: endLabel ? 64 : 14, t: 10, b: 26};
   const W = width, PW = W - M.l - M.r, PH = H - M.t - M.b;
   const svg = s("svg", {width: W, height: H, role: "img", "aria-label": cfg.label || "Grafik", tabindex: 0});
@@ -391,7 +519,7 @@ function drawSeries(el, cfg, width) {
       base += p.v;
     });
   });
-  for (const sr of lineSeries) {
+  for (const sr of [...lineSeries.filter(sr => sr.quiet), ...lineSeries.filter(sr => !sr.quiet)]) {
     let d = "", pen = false, last = null, alone = [];
     sr.values.forEach((v, i) => {
       if (v == null) { pen = false; return; }
@@ -404,9 +532,10 @@ function drawSeries(el, cfg, width) {
       const pts = sr.values.map((v, i) => v == null ? null : [xAt(i), y(v)]).filter(Boolean);
       if (pts.length > 1) s("path", {d: `M${pts[0][0]},${y(cfg.invert ? yHi : Math.max(0, yLo))}` + pts.map(p => `L${p[0]},${p[1]}`).join("") + `L${pts[pts.length - 1][0]},${y(cfg.invert ? yHi : Math.max(0, yLo))}Z`, fill: sr.color, "fill-opacity": .1}, svg);
     }
-    s("path", {d, fill: "none", stroke: sr.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
-    for (const [px, py] of alone) s("circle", {cx: px, cy: py, r: 4, fill: sr.color, stroke: COLOR.card, "stroke-width": 2}, svg);
-    if (last) {
+    s("path", {d, fill: "none", stroke: sr.color, "stroke-width": sr.quiet ? 1.25 : 2, "stroke-dasharray": sr.dash ? "6 5" : null,
+      opacity: sr.quiet ? .85 : null, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    for (const [px, py] of alone) s("circle", {cx: px, cy: py, r: sr.quiet ? 3 : 4, fill: sr.color, stroke: COLOR.card, "stroke-width": 2}, svg);
+    if (last && !sr.quiet) {
       s("circle", {cx: last[0], cy: last[1], r: 4, fill: sr.color, stroke: COLOR.card, "stroke-width": 2}, svg);
       if (endLabel) s("text", {x: last[0] + 8, y: last[1] + 4, class: "end"}, svg).textContent = (sr.format || yFmt)(last[2]);
     }
@@ -461,27 +590,31 @@ function drawSeries(el, cfg, width) {
 function drawScatter(el, cfg, width) {
   const pts = cfg.points;
   if (pts.length < 2) return emptyState(el, cfg.empty);
-  const H = cfg.height || 240, xt = ticksFor(Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.x)), true), yt = ticksFor(0, Math.max(...pts.map(p => p.y)));
-  const yFmt = cfg.yTick, labelW = Math.max(...yt.map(t => yFmt(t).length)) * 7 + 12;
+  const ys = pts.map(p => p.y);
+  const H = cfg.height || 240, xt = ticksFor(Math.min(...pts.map(p => p.x)), Math.max(...pts.map(p => p.x)), true);
+  const yt = cfg.invertY ? ticksFor(Math.max(1, Math.min(...ys)), Math.max(...ys), true) : ticksFor(0, Math.max(...ys));
+  const yFmt = cfg.yTick, xFmt = cfg.xTick || (v => nf.format(v)), labelW = Math.max(...yt.map(t => yFmt(t).length)) * 7 + 12;
   const M = {l: labelW, r: 14, t: 10, b: 40}, PW = width - M.l - M.r, PH = H - M.t - M.b;
-  const x = v => M.l + (v - xt[0]) / (xt[xt.length - 1] - xt[0] || 1) * PW, y = v => M.t + PH - (v - yt[0]) / (yt[yt.length - 1] - yt[0] || 1) * PH;
+  const span = (yt[yt.length - 1] - yt[0]) || 1;
+  const x = v => M.l + (v - xt[0]) / (xt[xt.length - 1] - xt[0] || 1) * PW;
+  const y = v => cfg.invertY ? M.t + (v - yt[0]) / span * PH : M.t + PH - (v - yt[0]) / span * PH;
   const svg = s("svg", {width, height: H, role: "img", "aria-label": cfg.label});
   el.append(svg);
-  for (const t of yt) { s("line", {x1: M.l, x2: M.l + PW, y1: y(t), y2: y(t), stroke: t === yt[0] ? COLOR.axis : COLOR.grid}, svg); s("text", {x: M.l - 8, y: y(t) + 4, "text-anchor": "end"}, svg).textContent = yFmt(t); }
-  for (const t of xt) s("text", {x: x(t), y: M.t + PH + 18, "text-anchor": "middle"}, svg).textContent = nf.format(t);
+  for (const t of yt) { s("line", {x1: M.l, x2: M.l + PW, y1: y(t), y2: y(t), stroke: t === (cfg.invertY ? yt[yt.length - 1] : yt[0]) ? COLOR.axis : COLOR.grid}, svg); s("text", {x: M.l - 8, y: y(t) + 4, "text-anchor": "end"}, svg).textContent = yFmt(t); }
+  for (const t of xt) s("text", {x: x(t), y: M.t + PH + 18, "text-anchor": "middle"}, svg).textContent = xFmt(t);
   s("text", {x: M.l + PW / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = cfg.xName;
   const tip = h("div", {class: "tip", hidden: true});
   el.append(tip);
   for (const p of pts) {
     const g = s("g", {tabindex: 0, role: "img", "aria-label": cfg.describe(p)}, svg);
     s("circle", {cx: x(p.x), cy: y(p.y), r: 12, fill: "transparent"}, g);
-    const dot = s("circle", {cx: x(p.x), cy: y(p.y), r: 5, fill: COLOR.s1, stroke: COLOR.card, "stroke-width": 2}, g);
+    const dot = s("circle", {cx: x(p.x), cy: y(p.y), r: 5, fill: p.color || COLOR.s1, stroke: COLOR.card, "stroke-width": 2}, g);
     const on = () => { dot.setAttribute("r", 7); tip.replaceChildren(h("b", {class: "h", text: cfg.title(p)}), ...cfg.rows(p).map(r => h("div", null, h("span", {text: r[0]}), h("strong", {text: r[1]})))); tip.hidden = false;
       tip.style.left = Math.max(0, Math.min(width - tip.offsetWidth, x(p.x) + 12)) + "px"; tip.style.top = Math.max(0, y(p.y) - 60) + "px"; };
     const off = () => { dot.setAttribute("r", 5); tip.hidden = true; };
     g.addEventListener("pointerenter", on); g.addEventListener("pointerleave", off); g.addEventListener("focus", on); g.addEventListener("blur", off);
   }
-  tableView(el, [cfg.xName, cfg.yName, "Tanggal"], pts.map(p => [nf.format(p.x), yFmt(p.y), cfg.title(p)]));
+  tableView(el, [cfg.xName, cfg.yName, cfg.titleName || "Tanggal"], pts.map(p => [xFmt(p.x), yFmt(p.y), cfg.title(p)]));
 }
 
 /* ---------- data helpers ---------- */
@@ -541,6 +674,8 @@ function renderOverview(d) {
     tile("Karakter 12 bulan", num(k.c1y), {sub: "Angka bergulir ElevenLabs · " + snapTime}),
     tile("Pendapatan hari ini", usd(e.today), {sub: e.today != null ? csvTime : "Impor CSV hari ini dulu", partial: e.today != null && e.today_partial}),
     tile("Pendapatan sejak rilis", usd(e.lifetime), {sub: e.lifetime != null ? "≈ Rp" + nf.format(Math.round(e.lifetime * d.config.usd_idr)) : csvTime}),
+    tile("Payout diterima", usd(d.payout_summary.total_net), {sub: d.payout_summary.paid + " payout paid"}),
+    tile("Payout pending", usd(d.payout_summary.pending), {sub: d.payout_summary.waiting + " payout menunggu"}),
   );
   const p = d.period_summary, of = (part) => `${part.days}/${p.days} hari ada data`;
   const earnPct = p.earnings.value != null && p.earnings_target ? p.earnings.value / p.earnings_target * 100 : null;
@@ -693,6 +828,8 @@ function renderEarnings(d) {
     h("td", {text: i.from ? day(i.from) + " – " + day(i.to) : "–"}), h("td", {class: "num", text: i.inserted ?? "–"}), h("td", {class: "num", text: i.updated ?? "–"}),
     h("td", {text: i.status === "ok" ? "Berhasil" : "Gagal: " + (i.error || "")}))));
   if (!d.imports.length) $("imports").replaceChildren(h("tr", null, h("td", {colspan: 7, text: "Belum ada impor."})));
+  renderForecast(d);
+  renderPayouts(d);
 }
 function renderTargets(d) {
   const row = d.targets.today;
@@ -745,6 +882,10 @@ async function load() {
     if (period !== "custom") { $("from").value = DATA.period.from; $("to").value = DATA.period.to; }
     $("to").max = $("from").max = DATA.today;
     renderHeader(DATA); renderOverview(DATA); renderAnalytics(DATA); renderEarnings(DATA); renderTargets(DATA); renderSettings(DATA);
+    setUnread(DATA.notifications.unread);
+    COMP = null;
+    if (activeTab() === "kompetitor") loadCompetitors();
+    renderMarketHistory();
   } catch {
     alertBox("Gagal terhubung ke server. Coba lagi sebentar.");
   } finally {
@@ -773,6 +914,9 @@ function showTab() {
   const slot = document.querySelector(`[data-tab="${known}"] .period-slot`), bar = $("period-bar");
   if (slot) slot.append(bar);
   bar.hidden = !slot;
+  if (known === "kompetitor" && !COMP && DATA) loadCompetitors();
+  if (known === "pasar" && !MARKET) loadMarket();
+  if (known === "notifikasi") loadNotifications();
 }
 window.addEventListener("hashchange", showTab);
 $("sync").addEventListener("click", async () => {
@@ -850,6 +994,451 @@ $("settings-form").addEventListener("submit", async e => {
   msg.className = "msg " + (res && res.ok ? "ok" : "error");
   msg.textContent = res && res.ok ? "Pengaturan tersimpan." : body.error || "Gagal menyimpan (HTTP " + (res ? res.status : "?") + ").";
   if (res && res.ok) { $("target-form").dataset.ready = ""; await load(); }
+});
+
+/* ---------- Fase 2: helpers ---------- */
+const SUGGEST = ["Zephlyn", "Yoko", "Bangnik", "Rafandra", "Bowo", "Siti", "Senja", "Citra", "Denas"];
+let COMP = null, MARKET = null, NOTIF = null, compPick = null, compSort = {key: "rank", dir: 1};
+let marketState = {mode: "trending", page: 1, q: "", category: "", age: "", lang: ""};
+let scenarioDraft = null, fcMethod = null;
+const shortName = n => (n || "").split(/\s+[-–]\s+/)[0] || n;
+const signed = v => v == null ? NA : (v > 0 ? "+" : "") + nf.format(v);
+const rp = v => v == null ? "" : "Rp" + nf.format(Math.round(v * (DATA ? DATA.config.usd_idr : 0)));
+const ageText = d => d == null ? NA : nf.format(Math.round(d)) + " hari";
+
+async function api(path, options) {
+  const res = await fetch(path, Object.assign({cache: "no-store"}, options || {}));
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 401) { alertBox("Sesi admin habis. Login lagi di /admin."); throw new Error("401"); }
+  if (!res.ok) throw new Error(body.error || "HTTP " + res.status);
+  return body;
+}
+const postJSON = (path, payload) => api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+function periodQuery() {
+  const q = new URLSearchParams({period});
+  if (period === "custom") { q.set("from", $("from").value); q.set("to", $("to").value); }
+  return q;
+}
+function flash(id, text, error) { const m = $(id); m.className = "msg " + (error ? "error" : "ok"); m.textContent = text; }
+function activeTab() { return document.querySelector("[data-tab]:not([hidden])")?.dataset.tab; }
+function setUnread(n) { $("notif-count").textContent = n ? String(n) : ""; }
+function daysBetween(from, to) {
+  const out = [];
+  for (let t = new Date(from + "T00:00:00Z"); t <= new Date(to + "T00:00:00Z"); t = new Date(t.getTime() + 86400000)) out.push(t.toISOString().slice(0, 10));
+  return out;
+}
+function rankDelta(v) {
+  if (v == null) return h("span", {class: "hint", text: NA});
+  return h("span", {class: v > 0 ? "up" : v < 0 ? "down" : "", text: v > 0 ? "▲ " + nf.format(v) : v < 0 ? "▼ " + nf.format(-v) : "• 0"});
+}
+function watchButton(id, name, watched, msgId) {
+  const b = h("button", {type: "button", class: "mini", text: watched ? "Dipantau" : "Pantau"});
+  b.disabled = watched;
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      await postJSON("/admin/voice-watchlist", {action: "add", id, name});
+      b.textContent = "Dipantau";
+      flash(msgId, `${name} masuk watchlist. Datanya mulai terisi di snapshot berikutnya.`);
+      COMP = null;
+      if (MARKET) MARKET.watchlist.push(id);
+      if (activeTab() === "kompetitor") loadCompetitors();
+    } catch (err) {
+      b.disabled = false;
+      if (err.message !== "401") flash(msgId, err.message, true);
+    }
+  });
+  return b;
+}
+
+/* ---------- kompetitor ---------- */
+$("suggest").replaceChildren(...SUGGEST.map(name => {
+  const b = h("button", {type: "button", class: "chip", text: name});
+  b.addEventListener("click", () => { $("search-q").value = name; runSearch(); });
+  return b;
+}));
+$("search-form").addEventListener("submit", e => { e.preventDefault(); runSearch(); });
+async function runSearch() {
+  const msg = $("watch-msg");
+  msg.className = "msg"; msg.textContent = "Mencari di Voice Library…";
+  try {
+    const data = await api("/admin/voice-search?q=" + encodeURIComponent($("search-q").value.trim()));
+    msg.textContent = data.results.length ? `${data.results.length} hasil untuk “${data.query}”. Cek voice ID sebelum menambahkan.` : "Nggak ada voice yang cocok.";
+    $("search-results").replaceChildren(data.results.length ? h("div", {class: "scroll", style: "margin-top:10px"}, h("table", null,
+      h("thead", null, h("tr", null, ["Voice", "Voice ID", "Rank", "Added users", "Karakter 7 hari", "Umur", ""].map((t, i) => h("th", {class: [2, 3, 4, 5].includes(i) ? "num" : null, text: t})))),
+      h("tbody", null, data.results.map(r => h("tr", null, h("td", {text: r.name}), h("td", null, h("code", {text: r.id})),
+        h("td", {class: "num", text: r.rank ? "#" + nf.format(r.rank) : NA}), h("td", {class: "num", text: num(r.added)}), h("td", {class: "num", text: num(r.c7)}),
+        h("td", {class: "num", text: r.published ? ageText(Date.now() / 1000 / 86400 - r.published / 86400) : NA}),
+        h("td", null, watchButton(r.id, r.name, r.watched, "watch-msg"))))))) : "");
+  } catch (err) {
+    if (err.message !== "401") flash("watch-msg", err.message, true);
+  }
+}
+async function loadCompetitors() {
+  try {
+    COMP = await api("/admin/voice-competitors?" + periodQuery());
+    renderCompetitors();
+  } catch (err) {
+    if (err.message !== "401") flash("watch-msg", "Data kompetitor belum bisa dimuat: " + err.message, true);
+  }
+}
+const COMP_COLS = [["name", "Voice", 1], ["rank", "Rank", 1], ["rank_change_24h", "Δ 24 jam", -1], ["best_rank", "Terbaik", 1],
+  ["added", "Added users", -1], ["new_24h", "Baru 24 jam", -1], ["c7", "Karakter 7 hari", -1], ["c1y", "Karakter 12 bulan", -1],
+  ["c1y_24h", "Δ karakter 24 jam", -1], ["age_days", "Umur", 1], ["category", "Kategori", 1], ["languages", "Bahasa", 1], ["updated", "Update", -1]];
+function renderCompetitors() {
+  const voices = COMP.voices;
+  if (!compPick || !voices.some(v => v.id === compPick && !v.primary)) compPick = (voices.find(v => !v.primary) || {}).id || null;
+  $("comp-head").replaceChildren(...COMP_COLS.map(([key, label, dir]) => {
+    const th = h("th", {class: key === "name" || key === "category" || key === "languages" ? null : "num", "data-sort": key, scope: "col", tabindex: 0,
+      "aria-sort": compSort.key === key ? (compSort.dir > 0 ? "ascending" : "descending") : null, text: label + (compSort.key === key ? (compSort.dir > 0 ? " ↑" : " ↓") : "")});
+    const sort = () => { compSort = {key, dir: compSort.key === key ? -compSort.dir : dir}; renderCompetitors(); };
+    th.addEventListener("click", sort);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sort(); } });
+    return th;
+  }), h("th"));
+  const value = (v, key) => key === "languages" ? v.languages.join(",") : v[key];
+  const sorted = [...voices].sort((a, b) => {
+    const x = value(a, compSort.key), y = value(b, compSort.key);
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * compSort.dir;
+  });
+  $("comp-table").replaceChildren(...sorted.map(v => {
+    const name = h("button", {type: "button", class: "linkish", text: v.name});
+    name.addEventListener("click", () => {
+      if (v.primary) return;
+      compPick = v.id; $("comp-pick").value = v.id; renderCompetitorCharts();
+      $("c-rank").scrollIntoView({behavior: "smooth", block: "center"});
+    });
+    let action = h("span", {class: "hint", text: "Utama"});
+    if (!v.primary) {
+      action = h("button", {type: "button", class: "mini", text: "Hapus"});
+      action.addEventListener("click", async () => {
+        if (!confirm(`Hapus ${v.name} dari watchlist? Riwayat snapshot yang udah ada tetap tersimpan.`)) return;
+        try { await postJSON("/admin/voice-watchlist", {action: "remove", id: v.id}); flash("watch-msg", v.name + " dihapus dari watchlist."); loadCompetitors(); MARKET = null; }
+        catch (err) { if (err.message !== "401") flash("watch-msg", err.message, true); }
+      });
+    }
+    return h("tr", {class: v.primary ? "me" : null},
+      h("th", {scope: "row"}, name, h("span", {class: "hint block"}, h("code", {text: v.id}))),
+      h("td", {class: "num", text: v.rank ? "#" + nf.format(v.rank) : v.flag ? "Di luar jangkauan" : NA}),
+      h("td", {class: "num"}, rankDelta(v.rank_change_24h)), h("td", {class: "num", text: v.best_rank ? "#" + nf.format(v.best_rank) : NA}),
+      h("td", {class: "num", text: num(v.added)}), h("td", {class: "num", text: signed(v.new_24h)}), h("td", {class: "num", text: num(v.c7)}),
+      h("td", {class: "num", text: num(v.c1y)}), h("td", {class: "num", text: signed(v.c1y_24h)}), h("td", {class: "num", text: ageText(v.age_days)}),
+      h("td", {text: v.category || NA}), h("td", {text: v.languages.join(", ") || NA}), h("td", {class: "num", text: v.updated ? stamp(v.updated) : NA}),
+      h("td", null, action));
+  }));
+  if (voices.length === 1) $("comp-table").append(h("tr", null, h("td", {colspan: COMP_COLS.length + 1, class: "hint", text: "Belum ada kompetitor. Cari voice di atas lalu tekan Pantau."})));
+  $("comp-pick").replaceChildren(...voices.filter(v => !v.primary).map(v => h("option", {value: v.id, text: v.name})));
+  $("comp-pick").disabled = voices.length === 1;
+  if (compPick) $("comp-pick").value = compPick;
+  renderCompetitorCharts();
+}
+$("comp-pick").addEventListener("change", e => { compPick = e.target.value; renderCompetitorCharts(); });
+function renderCompetitorCharts() {
+  const voices = COMP.voices;
+  const role = v => v.primary ? {color: COLOR.s1} : v.id === compPick ? {color: COLOR.s2} : {quiet: true, legend: "Watchlist lain"};
+  const days = daysBetween(COMP.period.from, COMP.period.to);
+  const byDay = v => Object.fromEntries(v.daily.map(r => [r.date, r]));
+  const rankFmt = v => "#" + nf.format(v);
+  if (days.length <= 7) {
+    const stamps = [...new Set(voices.flatMap(v => v.snaps.map(s => s[0])))].sort((a, b) => a - b);
+    const from = Date.parse(COMP.period.from + "T00:00:00+07:00") / 1000;
+    chart($("c-rank"), {kind: "time", label: "Trending rank kompetitor", x: stamps, domain: [from, Math.min(Date.parse(COMP.period.to + "T00:00:00+07:00") / 1000 + 86400, COMP.generated)],
+      invert: true, integer: true, yTick: rankFmt, tipTitle: t => stamp(t), endLabel: false, empty: "Belum ada snapshot di periode ini.",
+      series: voices.map(v => { const m = new Map(v.snaps.map(s => [s[0], s[1]])); return {name: shortName(v.name), type: "line", values: stamps.map(t => m.get(t) ?? null), format: rankFmt, ...role(v)}; })});
+  } else {
+    chart($("c-rank"), {kind: "band", label: "Rank penutupan kompetitor", x: days, xLabel: day, tipTitle: x => day(x) + " (penutupan)", tableX: "Tanggal",
+      invert: true, integer: true, yTick: rankFmt, endLabel: false,
+      series: voices.map(v => { const d = byDay(v); return {name: shortName(v.name), type: "line", values: days.map(x => d[x] ? d[x].closing_rank : null), format: rankFmt, ...role(v)}; })});
+  }
+  chart($("c-new"), {kind: "band", label: "Added users baru per hari", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal", endLabel: false,
+    series: voices.map(v => { const d = byDay(v); return {name: shortName(v.name), type: "line", values: days.map(x => d[x] ? d[x].new_added : null), format: signed, ...role(v)}; })});
+  chart($("c-c7"), {kind: "band", label: "Karakter 7 hari", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal", endLabel: false,
+    series: voices.map(v => { const d = byDay(v); return {name: shortName(v.name), type: "line", values: days.map(x => d[x] ? d[x].c7_close : null), format: num, ...role(v)}; })});
+  const usage = voices.filter(v => v.c1y != null && v.added);
+  chart($("c-usage"), {kind: "band", label: "Karakter per added user", x: usage.map(v => shortName(v.name)), tableX: "Voice",
+    series: [{name: "Karakter per added user", type: "bar", color: COLOR.s1, values: usage.map(v => Math.round(v.c1y / v.added)), format: num}], empty: "Belum ada data karakter dan added users."});
+  const points = voices.filter(v => v.rank && v.age_days != null).map(v => ({x: Math.round(v.age_days), y: v.rank, name: v.name, color: v.primary ? COLOR.s1 : v.id === compPick ? COLOR.s2 : COLOR.quiet}));
+  chart($("c-age"), {kind: "scatter", label: "Umur voice vs trending rank", points, invertY: true, xName: "Umur voice (hari)", yName: "Rank",
+    yTick: rankFmt, title: p => p.name, titleName: "Voice", rows: p => [["Umur", ageText(p.x)], ["Rank", rankFmt(p.y)]],
+    describe: p => `${p.name}: umur ${p.x} hari, rank #${p.y}`, empty: "Butuh minimal dua voice yang punya rank."});
+}
+
+/* ---------- pasar ---------- */
+async function loadMarket() {
+  const q = new URLSearchParams({mode: marketState.mode, page: marketState.page, per: 50});
+  for (const k of ["q", "category", "age", "lang"]) if (marketState[k]) q.set(k, marketState[k]);
+  const csvQuery = new URLSearchParams([...q].filter(([k]) => k !== "page" && k !== "per"));
+  csvQuery.set("format", "csv");
+  $("market-csv").href = "/admin/voice-market?" + csvQuery;
+  try {
+    MARKET = await api("/admin/voice-market?" + q);
+    renderMarket();
+  } catch (err) {
+    if (err.message !== "401") alertBox("Leaderboard belum bisa dimuat: " + err.message);
+  }
+}
+function renderMarket() {
+  const m = MARKET, st = m.latest_stats;
+  $("market-scope").textContent = m.scope === "full" ? `Pemindaian penuh ${stamp(m.t)} · ${num(m.scanned)} dari ${num(m.total)} voice`
+    : m.scope === "top500" ? `Sementara top ${num(m.scanned)} dari ${num(m.total)} voice (${stamp(m.t)}). Pemindaian penuh jalan tiap 23.40 WIB.`
+    : m.scope === "top100" ? `Sementara top 100 (${stamp(m.t)}). Pemindaian penuh jalan tiap 23.40 WIB.` : "Belum ada data pasar. Tunggu snapshot pertama.";
+  const need = "Butuh pemindaian penuh";
+  const turn = k => st && st.turnover[k] != null ? pct(st.turnover[k], 0) : NA;
+  const compared = st && st.compared_to ? "Dibanding " + stamp(st.compared_to) : "Butuh dua pemindaian penuh";
+  $("market-tiles").replaceChildren(
+    tile("Total voice Indonesia", num(m.total), {sub: m.t ? "Menurut API · " + stamp(m.t) : null}),
+    tile("Baru hari ini", st ? num(st.new_today) : NA, {sub: st ? "Tanggal rilis hari pemindaian" : need}),
+    tile("Baru 7 hari", st ? num(st.new_week) : NA, {sub: st ? null : need}),
+    tile("Kategori high_quality", st ? num(st.high_quality) : NA, {sub: st ? "Dari " + num(st.scanned) + " voice terbaca" : need}),
+    tile("Rata-rata umur top 10", st ? ageText(st.avg_age_top10) : NA, {sub: st ? "Top 100: " + ageText(st.avg_age_top100) : need}),
+    tile("Turnover top 10", turn("top10"), {sub: compared}),
+    tile("Turnover top 100", turn("top100"), {sub: compared}),
+  );
+  $("market-modes").replaceChildren(...Object.entries(m.modes).map(([key, label]) => {
+    const b = h("button", {type: "button", "aria-pressed": String(key === m.mode), text: label});
+    b.addEventListener("click", () => { marketState.mode = key; marketState.page = 1; loadMarket(); });
+    return b;
+  }));
+  const fill = (id, values, label, key) => {
+    const el = $(id), keep = marketState[key] || "";
+    el.replaceChildren(h("option", {value: "", text: label}), ...values.map(v => h("option", {value: v, text: v})));
+    el.value = keep;
+  };
+  fill("market-cat", m.categories, "Semua kategori", "category");
+  fill("market-lang", m.languages, "Semua bahasa", "lang");
+  $("market-table").replaceChildren(...m.rows.map(r => h("tr", {class: r.id === m.primary ? "me" : null},
+    h("td", {class: "num", text: "#" + nf.format(r.rank)}),
+    h("th", {scope: "row"}, r.name, r.id === m.primary ? h("span", {class: "tag", text: "Kamu"}) : null, h("span", {class: "hint block"}, h("code", {text: r.id}))),
+    h("td", {class: "num", text: num(r.added)}), h("td", {class: "num", text: num(r.c7)}), h("td", {class: "num", text: num(r.c1y)}),
+    h("td", {class: "num", text: ageText(r.age_days)}), h("td", {text: r.category || NA}), h("td", {class: "num"}, rankDelta(r.rank_change)),
+    h("td", {class: "num", text: signed(r.added_change)}),
+    h("td", null, r.id === m.primary ? h("span", {class: "hint", text: "Utama"}) : watchButton(r.id, r.name, m.watchlist.includes(r.id), "market-msg")))));
+  if (!m.rows.length) $("market-table").replaceChildren(h("tr", null, h("td", {colspan: 10, class: "hint",
+    text: ["growth_added", "growth_c7", "gainers", "losers"].includes(m.mode) && !m.compared_to ? "Mode ini butuh dua pemindaian penuh." : "Nggak ada voice yang cocok."})));
+  const prev = h("button", {type: "button", class: "mini", text: "‹ Sebelumnya"}), next = h("button", {type: "button", class: "mini", text: "Berikutnya ›"});
+  prev.disabled = m.page <= 1; next.disabled = m.page >= m.pages;
+  prev.addEventListener("click", () => { marketState.page = m.page - 1; loadMarket(); });
+  next.addEventListener("click", () => { marketState.page = m.page + 1; loadMarket(); });
+  $("market-pager").replaceChildren(h("span", {class: "hint", text: `${num(m.count)} voice · halaman ${m.page} dari ${m.pages}`}), prev, next,
+    h("p", {class: "msg", id: "market-msg", role: "status"}));
+  $("moves-note").textContent = m.moves && st && st.compared_to ? "Dibanding " + stamp(st.compared_to) : "";
+  const lists = [["entered_top10", "Masuk top 10"], ["left_top10", "Keluar top 10"], ["entered_top100", "Masuk top 100"],
+    ["left_top100", "Keluar top 100"], ["gainers", "Naik lebih dari 50 posisi"], ["losers", "Turun lebih dari 50 posisi"]];
+  const where = r => r == null ? "di luar daftar" : "#" + nf.format(r);
+  $("moves").replaceChildren(...(m.moves && st && st.compared_to ? lists.map(([key, label]) => {
+    const items = m.moves[key] || [];
+    return h("section", {class: "panel"}, h("h3", {text: `${label} (${items.length})`}), items.length ? h("ul", {class: "move-list"},
+      items.slice(0, 15).map(([, name, from, to]) => h("li", null, h("span", {text: name}), h("strong", {text: `${where(from)} → ${where(to)}`}))),
+      items.length > 15 ? h("li", {class: "hint", text: `dan ${items.length - 15} lainnya`}) : null) : h("p", {class: "hint", text: "Nggak ada."}));
+  }) : [h("section", {class: "panel"}, h("p", {class: "hint", text: "Pergerakan pasar muncul setelah ada dua pemindaian penuh (jalan tiap 23.40 WIB)."}))]));
+  renderMarketHistory();
+}
+function renderMarketHistory() {
+  if (!MARKET || !DATA) return;
+  const days = periodDays(DATA), hist = MARKET.history || {};
+  const at = (x, f) => hist[x] ? f(hist[x]) : null;
+  chart($("m-turnover"), {kind: "band", label: "Turnover pasar", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal", yTick: v => nf.format(v) + "%",
+    series: [{name: "Top 10", type: "line", color: COLOR.s1, values: days.map(x => at(x, s => s.turnover.top10)), format: v => pct(v, 0)},
+             {name: "Top 100", type: "line", color: COLOR.s2, values: days.map(x => at(x, s => s.turnover.top100)), format: v => pct(v, 0)}],
+    empty: "Butuh minimal dua pemindaian penuh."});
+  chart($("m-total"), {kind: "band", label: "Total voice", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal", zero: false,
+    series: [{name: "Total voice", type: "line", color: COLOR.s1, values: days.map(x => at(x, s => s.total)), format: num}], empty: "Belum ada pemindaian penuh di periode ini."});
+  chart($("m-new"), {kind: "band", label: "Voice baru per hari", x: days, xLabel: day, tipTitle: x => day(x), tableX: "Tanggal",
+    series: [{name: "Voice baru", type: "bar", color: COLOR.s1, values: days.map(x => at(x, s => s.new_today)), format: num}], empty: "Belum ada pemindaian penuh di periode ini."});
+  const events = days.filter(x => hist[x] && hist[x].turnover.top10 >= 30);
+  $("m-events").replaceChildren(...(events.length ? events.map(x => h("li", null, h("strong", {text: day(x)}),
+    ` · turnover top 10 ${pct(hist[x].turnover.top10, 0)}, top 100 ${pct(hist[x].turnover.top100, 0)}`)) : [h("li", {class: "hint", text: "Belum ada rotasi besar di periode ini."})]));
+}
+$("market-form").addEventListener("submit", e => {
+  e.preventDefault();
+  Object.assign(marketState, {q: $("market-q").value.trim(), category: $("market-cat").value, age: $("market-age").value, lang: $("market-lang").value, page: 1});
+  loadMarket();
+});
+
+/* ---------- proyeksi ---------- */
+function scenarioMethods(f) {
+  return (scenarioDraft || []).map((sc, i) => {
+    const rate = Math.max(0, Number(sc.daily) || 0);
+    return {key: "scenario" + i, label: "Skenario " + (sc.name || "tanpa nama"), kind: "scenario", rate, next30: Array(30).fill(rate),
+      horizons: Object.fromEntries(f.horizons.map(z => [z.key, {value: rate * z.days, cumulative: f.base + rate * z.days}])), monthly: rate * 30.44, annual: rate * 365};
+  });
+}
+function renderScenarioEditor() {
+  $("fc-scenarios").replaceChildren(h("span", {class: "hint", text: "Nama"}), h("span", {class: "hint", text: "USD per hari"}), h("span"),
+    ...scenarioDraft.flatMap((sc, i) => {
+      const name = h("input", {value: sc.name, maxlength: 40, "aria-label": "Nama skenario " + (i + 1)});
+      const daily = h("input", {type: "number", min: 0, step: "0.01", value: sc.daily, "aria-label": "Pendapatan harian skenario " + (i + 1)});
+      const drop = h("button", {type: "button", class: "mini", "aria-label": "Hapus skenario " + (i + 1), text: "✕"});
+      name.addEventListener("input", () => { sc.name = name.value; renderForecastResults(); });
+      daily.addEventListener("input", () => { sc.daily = daily.value; renderForecastResults(); });
+      drop.addEventListener("click", () => { scenarioDraft.splice(i, 1); renderScenarioEditor(); renderForecastResults(); });
+      drop.disabled = scenarioDraft.length <= 1;
+      return [name, daily, drop];
+    }));
+}
+function renderForecast(d) {
+  if (!scenarioDraft) { scenarioDraft = d.scenarios.map(x => ({...x})); renderScenarioEditor(); }
+  renderForecastResults();
+}
+function renderForecastResults() {
+  const d = DATA, f = d.forecast;
+  const methods = [...f.methods.filter(m => m.kind !== "scenario"), ...scenarioMethods(f)];
+  if (!methods.some(m => m.key === fcMethod)) fcMethod = (methods.find(m => m.key === "avg7") || methods[0] || {}).key;
+  $("fc-note").textContent = `${f.observations} hari lengkap di CSV` + (f.last_complete ? " · terakhir " + day(f.last_complete) : "") + " · tanpa rentang keyakinan";
+  $("fc-methods").replaceChildren(...methods.map(m => {
+    const b = h("button", {type: "button", "aria-pressed": String(m.key === fcMethod), text: m.label});
+    b.addEventListener("click", () => { fcMethod = m.key; renderForecastResults(); });
+    return b;
+  }));
+  const m = methods.find(x => x.key === fcMethod);
+  const nominal = m && /^avg(\d+)$/.test(m.key) ? Number(m.key.slice(3)) : null;
+  $("fc-title").textContent = m ? "Hasil · " + m.label + (nominal && m.days_used < nominal ? ` (baru ${m.days_used} hari)` : "") : "Hasil proyeksi";
+  $("fc-table").replaceChildren(...(m ? f.horizons.map(z => h("tr", null, h("td", {text: z.label + ` (${z.days} hari)`}), h("td", {class: "num", text: usd(m.horizons[z.key].value)}),
+    h("td", {class: "num", text: rp(m.horizons[z.key].value)}), h("td", {class: "num", text: usd(m.horizons[z.key].cumulative)}))) :
+    [h("tr", null, h("td", {colspan: 4, class: "hint", text: "Butuh minimal 3 hari lengkap di CSV pendapatan."}))]));
+  $("fc-income").textContent = m ? `Rata-rata per bulan ≈ ${usd(m.monthly)} (${rp(m.monthly)}) · per tahun ≈ ${usd(m.annual)} (${rp(m.annual)}). Kumulatif = ${usd(f.base)} dari hari lengkap di CSV + proyeksi.` : "";
+  const past = daysBetween(shiftDay(d.today, -30), shiftDay(d.today, -1)), future = daysBetween(d.today, shiftDay(d.today, 29));
+  const actual = Object.fromEntries(d.earnings_recent);
+  const x = [...past, ...future];
+  chart($("fc-chart"), {kind: "band", label: "Pendapatan aktual dan proyeksi", x, xLabel: day, tableX: "Tanggal", yTick: v => "$" + nf.format(v),
+    tipTitle: v => day(v) + (v >= d.today ? " (proyeksi)" : ""), empty: "Belum ada data pendapatan.",
+    series: [{name: "Aktual", type: "bar", color: COLOR.s1, values: x.map(v => actual[v] ?? null), format: usd},
+             {name: "Proyeksi" + (m ? " · " + m.label : ""), type: "line", dash: true, color: COLOR.s2, values: x.map((v, i) => m && i >= past.length ? m.next30[i - past.length] : null), format: usd}]});
+  $("fc-all").replaceChildren(...(methods.length ? methods.map(x => h("tr", {class: x.key === fcMethod ? "me" : null}, h("td", {text: x.label}),
+    h("td", {class: "num", text: usd(x.rate)}), h("td", {class: "num", text: usd(x.horizons["30d"].value)}),
+    h("td", {class: "num", text: usd(x.monthly)}), h("td", {class: "num", text: usd(x.annual)}))) : [h("tr", null, h("td", {colspan: 5, class: "hint", text: "Belum ada metode yang bisa dihitung."}))]));
+}
+function shiftDay(iso, n) { return new Date(Date.parse(iso + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
+$("fc-add").addEventListener("click", () => {
+  if (scenarioDraft.length >= 8) return flash("fc-msg", "Maksimal 8 skenario.", true);
+  scenarioDraft.push({name: "Skenario baru", daily: 4}); renderScenarioEditor(); renderForecastResults();
+});
+$("fc-save").addEventListener("click", async () => {
+  try {
+    const saved = await postJSON("/admin/voice-settings", {scenarios: scenarioDraft.map(sc => ({name: String(sc.name).trim(), daily: Number(sc.daily)}))});
+    scenarioDraft = saved.scenarios.map(x => ({...x}));
+    flash("fc-msg", "Skenario tersimpan.");
+    await load();
+    renderScenarioEditor();
+  } catch (err) { if (err.message !== "401") flash("fc-msg", err.message, true); }
+});
+
+/* ---------- payout ---------- */
+const PAYOUT_STATUS = {pending: "Pending", in_transit: "In transit", paid: "Paid", failed: "Failed", cancelled: "Cancelled"};
+function renderPayouts(d) {
+  const p = d.payout_summary, mixed = p.currencies.length > 1 ? "Campuran mata uang: " + p.currencies.join(", ") : null;
+  $("payout-tiles").replaceChildren(
+    tile("Total diterima (net)", usd(p.total_net), {sub: mixed || `${p.paid} payout · ${rp(p.total_net)}`}),
+    tile("Total gross", usd(p.total_gross), {sub: "Payout berstatus paid"}),
+    tile("Pajak dipotong", usd(p.total_tax), {sub: "Biaya transfer " + usd(p.total_fee)}),
+    tile("Pending", usd(p.pending), {sub: `${p.waiting} payout pending atau in transit`}),
+    tile("Rata-rata payout", usd(p.average), {sub: "Net per payout paid"}),
+    tile("Rata-rata proses", p.processing_days == null ? NA : nf1.format(p.processing_days) + " hari", {sub: "Dari mulai sampai diterima"}),
+    tile("Sejak payout terakhir", p.days_since_last == null ? NA : nf.format(p.days_since_last) + " hari"),
+  );
+  $("payout-table").replaceChildren(...d.payouts.map(x => {
+    const edit = h("button", {type: "button", class: "mini", text: "Ubah"}), drop = h("button", {type: "button", class: "mini", text: "Hapus"});
+    edit.addEventListener("click", () => {
+      const form = $("payout-form");
+      for (const [k, v] of Object.entries(x)) if (form.elements[k]) form.elements[k].value = v ?? "";
+      $("payout-form-title").textContent = "Ubah payout " + x.payout_id;
+      form.scrollIntoView({behavior: "smooth", block: "center"});
+    });
+    drop.addEventListener("click", async () => {
+      if (!confirm(`Hapus payout ${x.payout_id}? Data ini nggak bisa dikembalikan.`)) return;
+      try { await postJSON("/admin/voice-payout", {action: "delete", payout_id: x.payout_id}); flash("payout-msg", "Payout dihapus."); load(); }
+      catch (err) { if (err.message !== "401") flash("payout-msg", err.message, true); }
+    });
+    return h("tr", null, h("td", null, h("code", {text: x.payout_id})), h("td", {text: PAYOUT_STATUS[x.status] || x.status}),
+      ...[x.initiated_date, x.expected_arrival_date, x.received_date].map(v => h("td", {text: v ? day(v) : "–"})),
+      ...[x.gross_amount, x.tax_withheld, x.transfer_fee, x.net_amount].map(v => h("td", {class: "num", text: nf2.format(v) + " " + x.currency})),
+      h("td", {text: x.bank_name || "–"}), h("td", {text: x.notes || "–"}), h("td", null, h("span", {class: "row-actions", style: "margin:0"}, edit, drop)));
+  }));
+  if (!d.payouts.length) $("payout-table").replaceChildren(h("tr", null, h("td", {colspan: 12, class: "hint", text: "Belum ada payout. Catat lewat form atau impor CSV."})));
+}
+$("payout-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const payout = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    const saved = await postJSON("/admin/voice-payout", {payout});
+    flash("payout-msg", `Payout ${saved.payout.payout_id} tersimpan.` + (saved.notified ? " Notifikasi perubahan status dibuat." : ""));
+    e.target.reset(); $("payout-form-title").textContent = "Catat payout";
+    load();
+  } catch (err) { if (err.message !== "401") flash("payout-msg", err.message, true); }
+});
+$("payout-reset").addEventListener("click", () => { $("payout-form-title").textContent = "Catat payout"; });
+$("payout-template").href = "data:text/csv;charset=utf-8," + encodeURIComponent(
+  "payout_id,initiated_date,expected_arrival_date,received_date,gross_amount,tax_withheld,transfer_fee,net_amount,currency,bank_name,status,notes\n" +
+  "po_contoh,2026-12-01,2026-12-08,,25.00,0,0,25.00,USD,BCA,in_transit,Payout pertama\n");
+$("payout-file").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const send = dry => fetch("/admin/voice-payout-import" + (dry ? "?dry=1" : ""), {method: "POST", headers: {"Content-Type": "text/csv"}, body: file})
+    .then(async r => ({ok: r.ok, body: await r.json().catch(() => ({error: "HTTP " + r.status}))}));
+  const preview = await send(true).catch(() => ({ok: false, body: {error: "Gagal terhubung ke server."}}));
+  if (!preview.ok) { $("payout-preview").replaceChildren(); return flash("payout-import-msg", preview.body.error, true); }
+  const b = preview.body, go = h("button", {type: "button", class: "cta", text: `Impor ${b.rows} payout`});
+  go.addEventListener("click", async () => {
+    const done = await send(false).catch(() => ({ok: false, body: {error: "Gagal terhubung ke server."}}));
+    $("payout-preview").replaceChildren(); e.target.value = "";
+    if (!done.ok) return flash("payout-import-msg", done.body.error, true);
+    flash("payout-import-msg", `${done.body.rows} payout diimpor.` + (done.body.status_changes.length ? ` ${done.body.status_changes.length} perubahan status dicatat di notifikasi.` : ""));
+    load();
+  });
+  $("payout-preview").replaceChildren(h("p", {class: "hint", style: "margin-top:10px",
+    text: `${b.rows} baris · ${b.inserted} baru · ${b.updated} berubah` + (b.status_changes.length ? " · status berubah: " + b.status_changes.map(c => `${c.payout_id} (${c.old} → ${c.new})`).join(", ") : "")}),
+    h("p", {class: "row-actions"}, go));
+  flash("payout-import-msg", "Cek pratinjau, lalu tekan Impor.");
+});
+
+/* ---------- notifikasi ---------- */
+async function loadNotifications() {
+  try { NOTIF = await api("/admin/voice-notifications"); renderNotifications(); }
+  catch (err) { if (err.message !== "401") flash("notif-msg", "Notifikasi belum bisa dimuat: " + err.message, true); }
+}
+const DELIVERY = {sent: "Terkirim ke Telegram", failed: "Telegram gagal, cuma di dashboard", "in-app": "Di dashboard"};
+function renderNotifications() {
+  const n = NOTIF;
+  setUnread(n.unread);
+  $("notif-list").replaceChildren(...(n.items.length ? n.items.map(item => h("li", {class: item.unread ? "unread" : null},
+    h("span", {class: "dot", "aria-label": item.unread ? "Belum dibaca" : null}), h("strong", {text: item.title}), h("time", {text: stamp(item.t)}),
+    h("p", null, item.message, " · ", h("span", {class: "hint", text: DELIVERY[item.delivery] || item.delivery})))) :
+    [h("li", {class: "hint", text: "Belum ada notifikasi."})]));
+  $("tg-status").textContent = n.telegram ? "Telegram terhubung" : "Telegram belum diatur · notifikasi cuma di dashboard";
+  const form = $("notif-rules");
+  if (!form.dataset.ready) {
+    form.replaceChildren(...Object.entries(n.labels).map(([key, label]) => {
+      const rule = n.rules[key] || {};
+      const box = h("input", {type: "checkbox", "data-rule": key});
+      box.checked = !!rule.enabled;
+      const parts = [box, h("span", {text: label})];
+      if ("threshold" in rule) parts.push(h("input", {type: "number", min: "0.01", step: "any", value: rule.threshold, "data-threshold": key, "aria-label": "Ambang " + label}));
+      return h("label", {class: "rule"}, ...parts);
+    }));
+    $("notif-cooldown").value = n.cooldown_minutes;
+    form.dataset.ready = "1";
+  }
+}
+$("notif-read").addEventListener("click", async () => {
+  try { NOTIF = await postJSON("/admin/voice-notifications", {action: "read"}); renderNotifications(); }
+  catch (err) { if (err.message !== "401") flash("notif-msg", err.message, true); }
+});
+$("notif-test").addEventListener("click", async () => {
+  try { NOTIF = await postJSON("/admin/voice-notifications", {action: "test"}); renderNotifications(); flash("notif-msg", NOTIF.telegram ? "Notifikasi tes dikirim. Cek Telegram." : "Notifikasi tes dibuat di dashboard."); }
+  catch (err) { if (err.message !== "401") flash("notif-msg", err.message, true); }
+});
+$("notif-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const rules = {};
+  document.querySelectorAll("[data-rule]").forEach(box => { rules[box.dataset.rule] = {enabled: box.checked}; });
+  document.querySelectorAll("[data-threshold]").forEach(input => { rules[input.dataset.threshold].threshold = Number(input.value); });
+  try {
+    NOTIF = await postJSON("/admin/voice-notifications", {action: "settings", notifications: {cooldown_minutes: Number($("notif-cooldown").value), rules}});
+    renderNotifications(); flash("notif-msg", "Aturan notifikasi tersimpan.");
+  } catch (err) { if (err.message !== "401") flash("notif-msg", err.message, true); }
 });
 
 showTab();
