@@ -59,6 +59,8 @@ Modul ini memantau voice ElevenLabs di Voice Library dan pendapatannya. Halaman,
 
 **Jadwal tiap 30 menit**
 
+Pemicu utama ada di cron-job.org karena jadwal GitHub Actions sering telat atau terlewat. Pasang dua job dengan metode POST dan header `Authorization: Bearer <CRON_SECRET>`: `https://ucanpakeai.com/cron/voice` tiap 30 menit, dan `https://ucanpakeai.com/cron/market?start=1&budget=22` tiap 5 menit pada jam 23, 00, dan 01 WIB. `budget=22` menjaga balasan di bawah batas 30 detik cron-job.org; tiap panggilan melanjutkan pemindaian yang sedang jalan, dan pemindaian baru baru dimulai kalau yang terakhir selesai lebih dari 20 jam lalu. Workflow GitHub di bawah tetap jadi cadangan.
+
 Workflow `.github/workflows/voice-snapshot.yml` memanggil `https://ucanpakeai.com/cron/voice` tiap 30 menit. Simpan nilai `CRON_SECRET` yang sama sebagai secret repository GitHub bernama `VOICE_CRON_SECRET`, lalu push workflow ke `main`. Jalankan sekali lewat tab Actions → Voice snapshot → Run workflow untuk menguji. Jadwal GitHub bisa telat beberapa menit; snapshot menyimpan waktu aslinya. Kalau project Vercel memakai paket Pro, Vercel Cron bisa memanggil path yang sama karena Vercel mengirim header `Authorization: Bearer $CRON_SECRET` sendiri. Paket Hobby membatasi Cron Vercel ke sekali sehari.
 
 Satu kali sinkronisasi memindai urutan `trending` bahasa `id` per 100 voice sampai voice utama ketemu, maksimal 30 halaman (bisa diubah di Pengaturan). Snapshot yang lebih muda dari 10 menit membuat panggilan terjadwal dilewati. Tombol **Perbarui sekarang** dibatasi sekali per 5 menit. Kegagalan API dicatat di log sinkronisasi dan tidak menghapus riwayat.

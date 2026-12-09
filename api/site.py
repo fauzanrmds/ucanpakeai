@@ -250,8 +250,10 @@ def scheduled(env, send, empty, path):
     if env["REQUEST_METHOD"] not in ("GET", "POST"):
         return empty("405 Method Not Allowed")
     if path == "/cron/market":
-        restart = parse_qs(env.get("QUERY_STRING", "")).get("start") == ["1"]
-        result = voice_market.market_step(redis, elevenlabs_key(), restart=restart)
+        query = parse_qs(env.get("QUERY_STRING", ""))
+        raw_budget = query.get("budget", ["50"])[0]
+        budget = min(50, max(10, int(raw_budget))) if raw_budget.isdigit() else 50
+        result = voice_market.market_step(redis, elevenlabs_key(), restart=query.get("start") == ["1"], budget=budget)
     else:
         result = collect(redis, elevenlabs_key(), reason="schedule", budget=45)
         if result["status"] in ("ok", "partial", "error"):

@@ -117,6 +117,8 @@ class Market(unittest.TestCase):
         resumed = self.step("2026-12-11T23:41:00", restart=True)
         self.assertEqual((resumed["status"], resumed["next"]), ("continue", 2))
         self.assertEqual(self.step("2026-12-11T23:41:30")["status"], "done")
+        early = self.step("2026-12-12T08:00:00", restart=True)
+        self.assertEqual(early["status"], "done")  # last scan finished under 20 hours ago
         stale = self.step("2026-12-12T23:40:00")
         self.assertEqual(stale["status"], "done")
         self.assertEqual(self.step("2026-12-12T23:40:00", restart=True)["next"], 1)
@@ -426,7 +428,9 @@ class Routes(unittest.TestCase):
                 mock.patch.object(vi, "api_get", lambda key, params, deadline, **_: api(params)), \
                 mock.patch.object(vm, "api_get", lambda key, params, deadline, **_: api(params)):
             self.assertEqual(self.call("/cron/market", "POST", HTTP_COOKIE="")["code"], 401)
-            done = self.call("/cron/market", "POST", query="start=1", HTTP_AUTHORIZATION="Bearer " + secret)
+            with mock.patch.object(vm, "market_step", wraps=vm.market_step) as spy:
+                done = self.call("/cron/market", "POST", query="start=1&budget=22", HTTP_AUTHORIZATION="Bearer " + secret)
+            self.assertEqual(spy.call_args.kwargs["budget"], 22)
             self.assertEqual((done["code"], json.loads(done["body"])["status"]), (200, "done"))
             again = self.call("/cron/market", "POST", HTTP_AUTHORIZATION="Bearer " + secret)
             self.assertEqual(json.loads(again["body"])["status"], "done")

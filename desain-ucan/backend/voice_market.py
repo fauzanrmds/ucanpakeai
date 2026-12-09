@@ -16,6 +16,7 @@ STEP_BUDGET = 50
 # Deep pages of the trending list answer slowly (8+ seconds around page 50), so allow long requests
 # and never start one that could run past the 60-second function limit.
 REQUEST_TIMEOUT = 25
+RESCAN_GAP = 20 * 3600
 SCAN_STALE = 3 * 3600
 MODES = {"trending": "Trending", "added": "Added users terbanyak", "c7": "Karakter 7 hari terbanyak",
          "c1y": "Karakter 12 bulan terbanyak", "growth_added": "Added users tumbuh tercepat",
@@ -38,15 +39,18 @@ def market_step(redis, key, *, now=None, fetch=None, budget=STEP_BUDGET, restart
         state = json.loads(redis(["GET", NS + "mscan"]) or "null")
         running = bool(state) and not state.get("done") and now - state["started"] <= SCAN_STALE
         if not running:
-            if state and state.get("done") and not restart:
+            if state and state.get("done") and (not restart or now - state.get("finished", 0) < RESCAN_GAP):
                 return {"status": "done", "t": state.get("finished"), "pages": state["next"]}
             state = {"started": now, "next": 0, "done": False, "total": None, "requests": 0}
             redis(["DEL", NS + "mscan:rows"])
         cfg = load_config(redis)
         began = time.monotonic()
-        fetch = fetch or (lambda params: api_get(key, params, began + budget, timeout=REQUEST_TIMEOUT))
+        slowest = 0.0
+        fetch = fetch or (lambda params: api_get(key, params, began + budget,
+                                                 timeout=max(5, min(REQUEST_TIMEOUT, budget - 2))))
         try:
             while True:
+                started = time.monotonic()
                 data = fetch({"language": cfg["language"], "sort": "trending", "page_size": 100, "page": state["next"]})
                 state["requests"] += 1
                 if state["total"] is None and isinstance(data.get("total_count"), int):
@@ -58,7 +62,9 @@ def market_step(redis, key, *, now=None, fetch=None, budget=STEP_BUDGET, restart
                       pipeline=True)
                 if data.get("has_more") is not True or not rows or state["next"] >= MAX_PAGES:
                     return finalize(redis, state, now)
-                if time.monotonic() - began >= budget - REQUEST_TIMEOUT:
+                # Stop before a page as slow as the slowest so far could overrun the budget.
+                slowest = max(slowest, time.monotonic() - started)
+                if time.monotonic() - began + max(slowest * 1.5, 2) >= budget:
                     break
         except SyncError as exc:
             redis(["SET", NS + "mscan", json.dumps(state)])
