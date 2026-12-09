@@ -113,8 +113,13 @@ class Market(unittest.TestCase):
         self.assertEqual(self.step("2026-12-11T23:40:00", restart=True, fetch=broken)["status"], "continue")
         failed = self.step("2026-12-11T23:40:30", fetch=broken)
         self.assertEqual((failed["status"], failed["next"]), ("error", 1))
-        self.assertEqual(self.step("2026-12-11T23:41:00")["status"], "continue")
+        # A new "start" while a scan is still running picks it up instead of starting over.
+        resumed = self.step("2026-12-11T23:41:00", restart=True)
+        self.assertEqual((resumed["status"], resumed["next"]), ("continue", 2))
         self.assertEqual(self.step("2026-12-11T23:41:30")["status"], "done")
+        stale = self.step("2026-12-12T23:40:00")
+        self.assertEqual(stale["status"], "done")
+        self.assertEqual(self.step("2026-12-12T23:40:00", restart=True)["next"], 1)
 
     def scan_with(self, fetch):
         result = vm.market_step(self.redis, "key", now=at("2026-12-09T23:40:00"), fetch=fetch, budget=0, restart=True)
@@ -418,8 +423,8 @@ class Routes(unittest.TestCase):
         secret = secrets.token_urlsafe(32)
         api = Library()
         with mock.patch.dict(os.environ, {"CRON_SECRET": secret, "ELEVENLABS_API_KEY": "k"}), \
-                mock.patch.object(vi, "api_get", lambda key, params, deadline: api(params)), \
-                mock.patch.object(vm, "api_get", lambda key, params, deadline: api(params)):
+                mock.patch.object(vi, "api_get", lambda key, params, deadline, **_: api(params)), \
+                mock.patch.object(vm, "api_get", lambda key, params, deadline, **_: api(params)):
             self.assertEqual(self.call("/cron/market", "POST", HTTP_COOKIE="")["code"], 401)
             done = self.call("/cron/market", "POST", query="start=1", HTTP_AUTHORIZATION="Bearer " + secret)
             self.assertEqual((done["code"], json.loads(done["body"])["status"]), (200, "done"))

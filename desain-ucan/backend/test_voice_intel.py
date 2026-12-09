@@ -461,7 +461,7 @@ class Routes(unittest.TestCase):
             self.assertEqual(failed["code"], 502)
             self.assertIn("ELEVENLABS_API_KEY", json.loads(failed["body"])["error"])
             api = Library()
-            with mock.patch.object(vi, "api_get", lambda key, params, deadline: api(params)), \
+            with mock.patch.object(vi, "api_get", lambda key, params, deadline, **_: api(params)), \
                     mock.patch.dict(os.environ, {"ELEVENLABS_API_KEY": "k"}):
                 ok = self.call("/cron/voice", "POST", HTTP_AUTHORIZATION="Bearer " + secret)
             self.assertEqual((ok["code"], json.loads(ok["body"])["status"]), (200, "ok"))

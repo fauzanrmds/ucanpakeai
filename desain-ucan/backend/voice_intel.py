@@ -212,11 +212,11 @@ def save_settings(redis, payload):
 
 # ---------- ElevenLabs Voice Library ----------
 
-def api_get(key, params, deadline):
+def api_get(key, params, deadline, timeout=10):
     request = Request(API + "?" + urlencode(params), headers={"xi-api-key": key, "Accept": "application/json"})
     for attempt in range(4):
         try:
-            with urlopen(request, timeout=10) as response:
+            with urlopen(request, timeout=timeout) as response:
                 return json.load(response)
         except HTTPError as exc:
             exc.close()

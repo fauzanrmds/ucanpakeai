@@ -1,5 +1,7 @@
 # Pemindaian penuh trending Voice Library bahasa Indonesia, sekali sehari jam 23.40 WIB.
-# Satu panggilan cuma sanggup ±40 detik, jadi workflow ini memanggil /cron/market sampai pemindaian selesai.
+# Satu panggilan cuma sanggup ±50 detik dan halaman yang dalam dibalas lambat, jadi workflow ini
+# memanggil /cron/market berulang sampai selesai. Progres tersimpan di server, jadi kalau workflow
+# dijalankan ulang di bawah 3 jam, pemindaian dilanjutkan, bukan diulang dari awal.
 # Pakai secret repo VOICE_CRON_SECRET yang sama dengan workflow Voice snapshot.
 name: Market snapshot
 
@@ -17,7 +19,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - name: Pindai seluruh daftar trending
         env:
@@ -25,15 +27,23 @@ jobs:
         run: |
           if [ -z "$CRON_SECRET" ]; then echo "::warning::Secret VOICE_CRON_SECRET belum diisi, pemindaian dilewati."; exit 0; fi
           url="https://ucanpakeai.com/cron/market?start=1"
-          for step in $(seq 1 12); do
-            body=$(curl --fail-with-body --silent --show-error --max-time 90 --retry 2 --retry-delay 20 \
-              -X POST -H "Authorization: Bearer $CRON_SECRET" "$url")
-            echo "Langkah $step: $body"
-            case "$body" in
-              *'"status": "done"'*) exit 0 ;;
-              *'"status": "busy"'*) sleep 30 ;;
-            esac
-            url="https://ucanpakeai.com/cron/market"
+          fails=0
+          for step in $(seq 1 40); do
+            reply=$(curl --silent --show-error --max-time 90 -w '\n%{http_code}' -X POST \
+              -H "Authorization: Bearer $CRON_SECRET" "$url") || reply=$'koneksi gagal\n000'
+            code=${reply##*$'\n'}
+            body=${reply%$'\n'*}
+            echo "Langkah $step (HTTP $code): $body"
+            case "$body" in *'"status": "done"'*) exit 0 ;; esac
+            if [ "$code" = "200" ]; then
+              fails=0
+              url="https://ucanpakeai.com/cron/market"
+              case "$body" in *'"status": "busy"'*) sleep 30 ;; esac
+            else
+              fails=$((fails + 1))
+              if [ "$fails" -ge 6 ]; then echo "::error::Gagal $fails kali berturut-turut."; exit 1; fi
+              sleep 45
+            fi
           done
-          echo "::error::Pemindaian belum selesai setelah 12 langkah."
+          echo "::error::Pemindaian belum selesai setelah 40 langkah."
           exit 1

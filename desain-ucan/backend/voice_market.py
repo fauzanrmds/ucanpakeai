@@ -12,7 +12,10 @@ from voice_intel import (NS, SyncError, api_get, compact_row, load_config, pairs
                          resolve_period, shift, span, tracked_ids, wib_day)
 
 MAX_PAGES = 120
-STEP_BUDGET = 40
+STEP_BUDGET = 50
+# Deep pages of the trending list answer slowly (8+ seconds around page 50), so allow long requests
+# and never start one that could run past the 60-second function limit.
+REQUEST_TIMEOUT = 25
 SCAN_STALE = 3 * 3600
 MODES = {"trending": "Trending", "added": "Added users terbanyak", "c7": "Karakter 7 hari terbanyak",
          "c1y": "Karakter 12 bulan terbanyak", "growth_added": "Added users tumbuh tercepat",
@@ -33,14 +36,15 @@ def market_step(redis, key, *, now=None, fetch=None, budget=STEP_BUDGET, restart
         return {"status": "busy"}
     try:
         state = json.loads(redis(["GET", NS + "mscan"]) or "null")
-        if restart or not state or not state.get("done") and now - state["started"] > SCAN_STALE:
+        running = bool(state) and not state.get("done") and now - state["started"] <= SCAN_STALE
+        if not running:
+            if state and state.get("done") and not restart:
+                return {"status": "done", "t": state.get("finished"), "pages": state["next"]}
             state = {"started": now, "next": 0, "done": False, "total": None, "requests": 0}
             redis(["DEL", NS + "mscan:rows"])
-        elif state.get("done"):
-            return {"status": "done", "t": state.get("finished"), "pages": state["next"]}
         cfg = load_config(redis)
-        deadline = time.monotonic() + budget
-        fetch = fetch or (lambda params: api_get(key, params, deadline + 10))
+        began = time.monotonic()
+        fetch = fetch or (lambda params: api_get(key, params, began + budget, timeout=REQUEST_TIMEOUT))
         try:
             while True:
                 data = fetch({"language": cfg["language"], "sort": "trending", "page_size": 100, "page": state["next"]})
@@ -48,11 +52,13 @@ def market_step(redis, key, *, now=None, fetch=None, budget=STEP_BUDGET, restart
                 if state["total"] is None and isinstance(data.get("total_count"), int):
                     state["total"] = data["total_count"]
                 rows = [compact_row(r) for r in data["voices"]]
-                redis(["HSET", NS + "mscan:rows", state["next"], json.dumps(rows)])
+                page = state["next"]
                 state["next"] += 1
+                redis([["HSET", NS + "mscan:rows", page, json.dumps(rows)], ["SET", NS + "mscan", json.dumps(state)]],
+                      pipeline=True)
                 if data.get("has_more") is not True or not rows or state["next"] >= MAX_PAGES:
                     return finalize(redis, state, now)
-                if time.monotonic() >= deadline:
+                if time.monotonic() - began >= budget - REQUEST_TIMEOUT:
                     break
         except SyncError as exc:
             redis(["SET", NS + "mscan", json.dumps(state)])
