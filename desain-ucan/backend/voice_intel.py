@@ -592,32 +592,61 @@ PAYOUT_COLUMNS = ["payout_id", "initiated_date", "expected_arrival_date", "recei
 PAYOUT_ID = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
 
 
+BLANK = ("", "-", "–", "—")
+
+
+def parse_amount(raw):
+    """Accept 1234.5, 1,234.56 (Excel EN) and 1.234,56 (Excel ID). Raises ValueError otherwise."""
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    text = re.sub(r"[\s$]|Rp|IDR|USD", "", str(raw))
+    if "," in text and "." in text:
+        decimal = "," if text.rfind(",") > text.rfind(".") else "."
+        text = text.replace("." if decimal == "," else ",", "").replace(decimal, ".")
+    elif "," in text:
+        head, _, tail = text.rpartition(",")
+        text = text.replace(",", "") if text.count(",") > 1 or len(tail) == 3 else head.replace(",", "") + "." + tail
+    elif text.count(".") > 1 or re.fullmatch(r"\d{1,3}\.\d{3}", text):
+        text = text.replace(".", "")
+    return float(text)
+
+
+def parse_day(raw):
+    """Accept YYYY-MM-DD and the Indonesian DD/MM/YYYY (or DD-MM-YYYY, DD.MM.YYYY)."""
+    raw = raw.strip()
+    match = re.fullmatch(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})", raw)
+    if match:
+        return date(int(match[3]), int(match[2]), int(match[1])).isoformat()
+    return date.fromisoformat(raw[:10]).isoformat()
+
+
 def clean_payout(data):
     if not isinstance(data, dict):
         raise ValueError("Format payout tidak dikenal.")
 
     def text(key, limit):
-        return str(data.get(key) or "").strip()[:limit]
+        value = str(data.get(key) or "").strip()
+        return "" if value in BLANK else value[:limit]
 
     def when(key, required=False):
-        raw = text(key, 10)
+        raw = text(key, 20)
         if not raw:
             if required:
                 raise ValueError("Tanggal mulai payout wajib diisi.")
             return None
         try:
-            return date.fromisoformat(raw).isoformat()
+            return parse_day(raw)
         except ValueError:
-            raise ValueError("Tanggal payout pakai format YYYY-MM-DD.") from None
+            raise ValueError("Tanggal payout pakai format DD/MM/YYYY atau YYYY-MM-DD.") from None
 
     def money(key, default=None):
         raw = data.get(key)
-        if raw in (None, ""):
+        if raw is None or str(raw).strip() in BLANK:
             if default is None:
                 raise ValueError("Jumlah gross payout wajib diisi.")
             return default
         try:
-            number = round(float(raw), 2)
+            number = round(parse_amount(raw), 2)
         except (TypeError, ValueError):
             raise ValueError("Jumlah payout harus angka.") from None
         if not math.isfinite(number) or not 0 <= number <= 1e9:
@@ -662,9 +691,17 @@ def import_payouts(redis, data, *, dry):
     if len(data) > 512 * 1024:
         raise ImportProblem("Ukuran file payout maksimal 512 KB.")
     try:
-        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
-    except (UnicodeDecodeError, csv.Error):
-        raise ImportProblem("File payout harus CSV UTF-8.") from None
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("cp1252")  # Excel on Windows may save CSV in the ANSI code page.
+    header = text.splitlines()[0] if text else ""
+    delimiter = max((";", ",", "\t"), key=header.count)
+    try:
+        rows = list(csv.DictReader(io.StringIO(text), delimiter=delimiter))
+    except csv.Error:
+        raise ImportProblem("File payout bukan CSV yang bisa dibaca.") from None
+    rows = [{(k or "").strip(): v for k, v in row.items()} for row in rows
+            if any((v or "").strip() for v in row.values() if isinstance(v, str))]
     if not rows or set(rows[0]) - set(PAYOUT_COLUMNS) or "gross_amount" not in rows[0] or "initiated_date" not in rows[0]:
         raise ImportProblem("Pakai kolom template payout: " + ", ".join(PAYOUT_COLUMNS) + ".")
     payouts = []
@@ -687,17 +724,31 @@ def import_payouts(redis, data, *, dry):
     return summary
 
 
-def payout_summary(payouts, today):
+def payout_summary(payouts, today, usd_idr=DEFAULTS["usd_idr"]):
+    """Totals in USD. IDR payouts are converted with the configured rate; other currencies are left out."""
+    def usd(p, field):
+        value = p[field]
+        return value if p["currency"] == "USD" else value / usd_idr if p["currency"] == "IDR" else 0.0
+    unknown = sorted({p["currency"] for p in payouts} - {"USD", "IDR"})
     paid = [p for p in payouts if p["status"] == "paid"]
     waiting = [p for p in payouts if p["status"] in ("pending", "in_transit")]
     durations = [(date.fromisoformat(p["received_date"]) - date.fromisoformat(p["initiated_date"])).days
                  for p in paid if p["received_date"]]
     received = [p["received_date"] for p in paid if p["received_date"]]
+    counted = [p for p in paid if p["currency"] in ("USD", "IDR")]
+    by_currency = {}
+    for p in payouts:
+        bucket = by_currency.setdefault(p["currency"], {"paid_net": 0.0, "pending": 0.0})
+        if p["status"] == "paid":
+            bucket["paid_net"] += p["net_amount"]
+        elif p["status"] in ("pending", "in_transit"):
+            bucket["pending"] += p["net_amount"]
     return {"count": len(payouts), "paid": len(paid), "waiting": len(waiting),
-            "total_gross": sum(p["gross_amount"] for p in paid), "total_net": sum(p["net_amount"] for p in paid),
-            "total_tax": sum(p["tax_withheld"] for p in paid), "total_fee": sum(p["transfer_fee"] for p in paid),
-            "pending": sum(p["net_amount"] for p in waiting),
-            "average": sum(p["net_amount"] for p in paid) / len(paid) if paid else None,
+            "total_gross": sum(usd(p, "gross_amount") for p in paid), "total_net": sum(usd(p, "net_amount") for p in paid),
+            "total_tax": sum(usd(p, "tax_withheld") for p in paid), "total_fee": sum(usd(p, "transfer_fee") for p in paid),
+            "pending": sum(usd(p, "net_amount") for p in waiting),
+            "average": sum(usd(p, "net_amount") for p in counted) / len(counted) if counted else None,
+            "by_currency": by_currency, "unconverted": unknown, "usd_idr": usd_idr,
             "processing_days": sum(durations) / len(durations) if durations else None,
             "days_since_last": (date.fromisoformat(today) - date.fromisoformat(max(received))).days if received else None,
             "currencies": sorted({p["currency"] for p in payouts})}
@@ -991,7 +1042,7 @@ def report(redis, *, period="30d", start=None, end=None, now=None):
         "forecast": forecast([(d, csv_days[d]["earnings"]) for d in complete], today,
                              sum(csv_days[d]["earnings"] for d in complete), cfg["scenarios"]),
         "earnings_recent": [[d, csv_days[d]["earnings"]] for d in complete[-30:]],
-        "scenarios": cfg["scenarios"], "payouts": payouts, "payout_summary": payout_summary(payouts, today),
+        "scenarios": cfg["scenarios"], "payouts": payouts, "payout_summary": payout_summary(payouts, today, cfg["usd_idr"]),
         "watchlist": cfg["watchlist"],
         "notifications": {"unread": max(0, min(500, int(notif_count or 0) - int(notif_read or 0)))},
     }

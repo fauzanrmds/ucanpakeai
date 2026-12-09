@@ -311,7 +311,7 @@ ul.plain{list-style:none;margin:10px 0 0;padding:0}ul.plain li{padding:7px 0;bor
 <label class="wide">Catatan<input name="notes" maxlength="300"></label>
 <p class="row-actions wide"><button class="cta" type="submit">Simpan payout</button><button class="secondary" type="reset" id="payout-reset">Kosongkan</button></p></form>
 <p class="msg" id="payout-msg" role="status"></p></section>
-<section class="panel"><h3>Impor CSV payout</h3><p class="hint">Baris dengan ID yang sama menimpa data lama. Kolom wajib: <code>payout_id</code>, <code>initiated_date</code>, <code>gross_amount</code>.</p>
+<section class="panel"><h3>Impor CSV payout</h3><p class="hint">Baris dengan ID yang sama menimpa data lama. Kolom wajib: <code>payout_id</code>, <code>initiated_date</code>, <code>gross_amount</code>. File yang disimpan dari Excel juga bisa: pemisah <code>;</code> atau <code>,</code>, tanggal DD/MM/YYYY, angka 976.693,17 atau 976,693.17, dan kolom kosong boleh diisi <code>-</code>.</p>
 <p class="row-actions"><a class="secondary" id="payout-template" download="template-payout.csv" href="#">Unduh template</a></p>
 <input type="file" id="payout-file" accept=".csv,text/csv"><div id="payout-preview"></div><p class="msg" id="payout-import-msg" role="status"></p></section>
 </div>
@@ -1329,12 +1329,13 @@ $("fc-save").addEventListener("click", async () => {
 /* ---------- payout ---------- */
 const PAYOUT_STATUS = {pending: "Pending", in_transit: "In transit", paid: "Paid", failed: "Failed", cancelled: "Cancelled"};
 function renderPayouts(d) {
-  const p = d.payout_summary, mixed = p.currencies.length > 1 ? "Campuran mata uang: " + p.currencies.join(", ") : null;
+  const p = d.payout_summary, idr = p.by_currency.IDR;
+  const mixed = (idr ? `IDR dikonversi Rp${nf.format(p.usd_idr)}/USD` : "") + (p.unconverted.length ? ` · ${p.unconverted.join(", ")} nggak dihitung` : "") || null;
   $("payout-tiles").replaceChildren(
     tile("Total diterima (net)", usd(p.total_net), {sub: mixed || `${p.paid} payout · ${rp(p.total_net)}`}),
     tile("Total gross", usd(p.total_gross), {sub: "Payout berstatus paid"}),
     tile("Pajak dipotong", usd(p.total_tax), {sub: "Biaya transfer " + usd(p.total_fee)}),
-    tile("Pending", usd(p.pending), {sub: `${p.waiting} payout pending atau in transit`}),
+    tile("Pending", usd(p.pending), {sub: `${p.waiting} payout pending atau in transit` + (idr && idr.pending ? ` · Rp${nf.format(Math.round(idr.pending))}` : "")}),
     tile("Rata-rata payout", usd(p.average), {sub: "Net per payout paid"}),
     tile("Rata-rata proses", p.processing_days == null ? NA : nf1.format(p.processing_days) + " hari", {sub: "Dari mulai sampai diterima"}),
     tile("Sejak payout terakhir", p.days_since_last == null ? NA : nf.format(p.days_since_last) + " hari"),

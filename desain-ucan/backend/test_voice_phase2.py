@@ -214,7 +214,7 @@ class Money(unittest.TestCase):
                               ({"initiated_date": "2026-12-01", "gross_amount": 10, "bank_name": "BCA 1234567890"}, "rekening"),
                               ({"initiated_date": "2026-12-01", "gross_amount": 10, "status": "lost"}, "Status"),
                               ({"initiated_date": "2026-12-01", "gross_amount": 10, "net_amount": 11}, "Net"),
-                              ({"initiated_date": "1/12/2026", "gross_amount": 10}, "YYYY-MM-DD"),
+                              ({"initiated_date": "31/02/2026", "gross_amount": 10}, "DD/MM/YYYY"),
                               ({"initiated_date": "2026-12-01", "gross_amount": 10, "payout_id": "a b"}, "ID")]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 vi.clean_payout(data)
@@ -240,6 +240,28 @@ class Money(unittest.TestCase):
         self.assertEqual((summary["paid"], summary["total_gross"], summary["total_net"], summary["pending"]), (2, 50, 47.5, 0))
         self.assertEqual((summary["processing_days"], summary["days_since_last"]), (5.5, 1))
         self.assertTrue(vi.delete_payout(redis, "po_2"))
+
+    def test_payout_csv_saved_from_excel(self):
+        redis = FakeRedis()
+        excel = ("payout_id;initiated_date;expected_arrival_date;received_date;gross_amount;tax_withheld;transfer_fee;"
+                 "net_amount;currency;bank_name;status;notes\r\n"
+                 "1;07/12/2026;11/12/2026;-;976,693.17;0;0;976,693.17;IDR;BNI;Pending;\r\n"
+                 "2;1/12/2026;-;8/12/2026;1.650.000,50;-;6.500;;IDR;BCA;Paid;\r\n"
+                 ";;;;;;;;;;;\r\n").encode("cp1252")
+        preview = vi.import_payouts(redis, excel, dry=True)
+        self.assertEqual((preview["rows"], preview["inserted"]), (2, 2))
+        vi.import_payouts(redis, excel, dry=False)
+        first, second = (json.loads(redis(["HGET", NS + "payouts", i])) for i in ("1", "2"))
+        self.assertEqual((first["initiated_date"], first["expected_arrival_date"], first["received_date"], first["status"]),
+                         ("2026-12-07", "2026-12-11", None, "pending"))
+        self.assertEqual((first["gross_amount"], second["gross_amount"], second["transfer_fee"], second["net_amount"]),
+                         (976693.17, 1650000.5, 6500, 1643500.5))
+        for raw, value in [("1.250", 1250), ("1,250", 1250), ("18,40", 18.4), ("25.5", 25.5), ("Rp 976.693", 976693)]:
+            self.assertEqual(vi.parse_amount(raw), value)
+        summary = vi.payout_summary([first, second, dict(first, payout_id="3", currency="EUR")], "2026-12-10", 16500)
+        self.assertAlmostEqual(summary["pending"], 976693.17 / 16500)
+        self.assertAlmostEqual(summary["total_net"], 1643500.5 / 16500)
+        self.assertEqual((summary["unconverted"], summary["by_currency"]["IDR"]["pending"]), (["EUR"], 976693.17))
         self.assertFalse(vi.delete_payout(redis, "po_2"))
 
     def test_report_carries_phase_two_data(self):
