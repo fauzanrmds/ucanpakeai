@@ -9,6 +9,10 @@
 !desain-ucan/sql/editor.css
 !desain-ucan/sql/editor.js
 !desain-ucan/sql/worker.js
+!desain-ucan/sql/lab-db.js
+!desain-ucan/sql/worker-db.js
+!desain-ucan/sql/data/
+!desain-ucan/sql/data/kopi_senja_v3.db.gz
 !desain-ucan/sql/vendor/
 !desain-ucan/sql/vendor/sql-wasm.js
 !desain-ucan/sql/vendor/sql-wasm.wasm

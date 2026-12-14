@@ -33,7 +33,8 @@ for route in PAGES:
     FILES[route] = SITE / route[1:]
 for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js"):
     FILES["/" + name] = SITE / name
-for name in ("editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"):
+for name in ("editor.css", "editor.js", "worker.js", "lab-db.js", "worker-db.js", "data/kopi_senja_v3.db.gz",
+             "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"):
     FILES["/sql/" + name] = SITE / "sql" / name
 for asset in (SITE / "assets").rglob("*"):
     if asset.is_file():

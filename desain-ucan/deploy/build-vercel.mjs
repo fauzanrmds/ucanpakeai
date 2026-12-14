@@ -7,7 +7,8 @@ const site = path.join(root, "desain-ucan");
 const output = path.join(root, "vercel-public");
 const home = await readFile(path.join(site, "index.html"), "utf8");
 const files = new Map();
-for (const name of ["editor.css", "editor.js", "worker.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"]) {
+for (const name of ["editor.css", "editor.js", "worker.js", "lab-db.js", "worker-db.js", "data/kopi_senja_v3.db.gz",
+  "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"]) {
   files.set("sql/" + name, path.join(site, "sql", name));
 }
 for (const name of ["index.html", "coba-sql.html", "panduan-data-analyst.html", "cara-bikin-video-pakai-ai.html", "cloning-suara.html", "robots.txt", "base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js",
