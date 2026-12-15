@@ -1,3 +1,12 @@
+const scriptUrl = document.currentScript.src;
+const english = document.documentElement.lang === 'en';
+const t = (id, en) => english ? en : id;
+// Pesan dari worker.js ditulis dalam bahasa Indonesia; ini versi Inggrisnya buat halaman /en/.
+const workerMessages = {
+  'Jalankan satu query setiap kali.': 'Run one query at a time.',
+  'Pakai SELECT untuk membaca data latihan.': 'Use SELECT to read the practice data.',
+  'Isi query SQL dulu.': 'Write a SQL query first.',
+};
 const input = document.querySelector('#sql-input');
 const runButton = document.querySelector('#sql-run');
 const statusLine = document.querySelector('#sql-status');
@@ -35,32 +44,32 @@ function showTable({columns, rows, truncated}) {
   }
   output.replaceChildren(table);
   nextLink.hidden = false;
-  statusLine.textContent = truncated ? '100 baris pertama ditampilkan.' : rows.length + ' baris hasil.';
+  statusLine.textContent = truncated ? t('100 baris pertama ditampilkan.', 'Showing the first 100 rows.') : rows.length + t(' baris hasil.', ' rows.');
 }
 function runQuery() {
   stop();
   clearOutput();
   if (!input.value.trim()) {
-    statusLine.textContent = 'Isi query SQL dulu.';
+    statusLine.textContent = t('Isi query SQL dulu.', 'Write a SQL query first.');
     return;
   }
   runButton.disabled = true;
-  statusLine.textContent = 'Menjalankan query…';
+  statusLine.textContent = t('Menjalankan query…', 'Running query…');
   try {
-    const worker = new Worker(new URL('sql/worker.js?v=2', document.baseURI));
+    const worker = new Worker(new URL('worker.js?v=2', scriptUrl));
     activeWorker = worker;
     worker.onmessage = ({data}) => {
       if (activeWorker !== worker) return;
       stop();
-      if (data.error) statusLine.textContent = 'Cek query lo: ' + data.error;
+      if (data.error) statusLine.textContent = t('Cek query lo: ', 'Check your query: ') + (english && workerMessages[data.error] || data.error);
       else showTable(data);
     };
-    worker.onerror = () => {stop(); statusLine.textContent = 'SQLite gagal dimuat. Coba jalankan lagi.';};
-    timer = setTimeout(() => {stop(); statusLine.textContent = 'Query terlalu lama. Sederhanakan lalu coba lagi.';}, 15000);
+    worker.onerror = () => {stop(); statusLine.textContent = t('SQLite gagal dimuat. Coba jalankan lagi.', 'SQLite failed to load. Try running it again.');};
+    timer = setTimeout(() => {stop(); statusLine.textContent = t('Query terlalu lama. Sederhanakan lalu coba lagi.', 'The query took too long. Simplify it and try again.');}, 15000);
     worker.postMessage({query: input.value, transactions});
   } catch {
     stop();
-    statusLine.textContent = 'Editor gagal dimuat. Coba muat ulang halaman.';
+    statusLine.textContent = t('Editor gagal dimuat. Coba muat ulang halaman.', 'The editor failed to load. Try reloading the page.');
   }
 }
 runButton.addEventListener('click', runQuery);
@@ -68,7 +77,7 @@ document.querySelector('#sql-reset').addEventListener('click', () => {
   stop();
   clearOutput();
   input.value = input.defaultValue;
-  statusLine.textContent = 'Query awal dipulihkan.';
+  statusLine.textContent = t('Query awal dipulihkan.', 'Starting query restored.');
   input.focus();
 });
 input.addEventListener('keydown', e => {

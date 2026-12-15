@@ -5,3 +5,4 @@
 !.env.example
 .vercel
 .env*
+/desain-ucan/en/

@@ -1,9 +1,10 @@
+const promptEnglish = document.documentElement.lang === "en";
 for (const prompt of document.querySelectorAll(".prompt-text")) {
   const actions = document.createElement("div");
   actions.className = "prompt-actions";
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = "Salin prompt";
+  button.textContent = promptEnglish ? "Copy prompt" : "Salin prompt";
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   actions.append(button, status);
@@ -12,14 +13,14 @@ for (const prompt of document.querySelectorAll(".prompt-text")) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(prompt.textContent);
-      status.textContent = "Tersalin. Tinggal tempel di chat AI lo.";
+      status.textContent = promptEnglish ? "Copied. Paste it into your AI chat." : "Tersalin. Tinggal tempel di chat AI lo.";
     } catch {
       const range = document.createRange();
       range.selectNodeContents(prompt);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      status.textContent = "Teks sudah dipilih. Pakai menu Salin di perangkat lo.";
+      status.textContent = promptEnglish ? "Text selected. Use Copy on your device." : "Teks sudah dipilih. Pakai menu Salin di perangkat lo.";
     }
   });
 }

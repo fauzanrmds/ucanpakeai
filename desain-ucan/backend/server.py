@@ -31,7 +31,7 @@ for page in (SITE / "produk").glob("*.html"):
         CHECKOUTS["/checkout/" + page.stem] = (route, link[1])
 for route in PAGES:
     FILES[route] = SITE / route[1:]
-for name in ("base.css", "studio.css", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js"):
+for name in ("base.css", "studio.css", "site.css", "theme.js", "home-demo.js", "carousel.js", "checkout-bar.js", "prompt-copy.js", "header-scroll.js"):
     FILES["/" + name] = SITE / name
 for name in ("editor.css", "editor.js", "worker.js", "lab-db.js", "worker-db.js", "data/kopi_senja_v3.db.gz",
              "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "vendor/LICENSE"):
@@ -39,6 +39,11 @@ for name in ("editor.css", "editor.js", "worker.js", "lab-db.js", "worker-db.js"
 for asset in (SITE / "assets").rglob("*"):
     if asset.is_file():
         FILES["/" + asset.relative_to(SITE).as_posix()] = asset
+# Versi Inggris buat dilihat di laptop (tools/build-en.mjs). Di Vercel halaman /en/ dilayani langsung dari vercel-public.
+for page in (SITE / "en").rglob("*.html"):
+    FILES["/" + page.relative_to(SITE).as_posix()] = page
+    if page.name == "index.html":
+        FILES["/en/"] = page
 for movie in re.findall(r'src="\.\./(animasi/[^"]+\.mp4)"', (SITE / "index.html").read_text(encoding="utf8")):
     FILES["/" + movie] = SITE.parent / movie
 

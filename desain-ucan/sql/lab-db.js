@@ -1,12 +1,20 @@
 // Konsol "Query bebas" Kopi Senja v3 di coba-sql.html. Database baru diunduh pas query pertama dijalanin.
 (() => {
+  const scriptUrl = document.currentScript.src;
+  const english = document.documentElement.lang === 'en';
+  const t = (id, en) => english ? en : id;
+  const workerMessages = {
+    'Jalankan satu query setiap kali.': 'Run one query at a time.',
+    'Data ini cuma bisa dibaca. Pakai SELECT.': 'This data is read-only. Use SELECT.',
+    'Isi query SQL dulu.': 'Write a SQL query first.',
+  };
   const root = document.querySelector('#query-v3');
   if (!root) return;
   const input = root.querySelector('#v3-input');
   const runButton = root.querySelector('#v3-run');
   const statusLine = root.querySelector('#v3-status');
   const output = root.querySelector('#v3-result');
-  const fmt = n => n.toLocaleString('id-ID');
+  const fmt = n => n.toLocaleString(english ? 'en-US' : 'id-ID');
   let worker = null;
   let loaded = false;
   let timer;
@@ -38,22 +46,22 @@
       }
     }
     output.replaceChildren(table);
-    const shown = rows.length < total ? fmt(rows.length) + ' dari ' + fmt(total) + ' baris ditampilin' : fmt(total) + ' baris hasil';
+    const shown = rows.length < total ? fmt(rows.length) + t(' dari ', ' of ') + fmt(total) + t(' baris ditampilin', ' rows shown') : fmt(total) + t(' baris hasil', ' rows');
     statusLine.textContent = shown + ' · ' + fmt(ms) + ' ms';
   }
   function runQuery() {
     clearTimeout(timer);
     output.replaceChildren();
     if (!input.value.trim()) {
-      statusLine.textContent = 'Isi query SQL dulu.';
+      statusLine.textContent = t('Isi query SQL dulu.', 'Write a SQL query first.');
       return;
     }
     runButton.disabled = true;
-    statusLine.textContent = loaded ? 'Menjalankan query…' : 'Membuka data Kopi Senja v3 (±1 MB, sekali aja)…';
+    statusLine.textContent = loaded ? t('Menjalankan query…', 'Running query…') : t('Membuka data Kopi Senja v3 (±1 MB, sekali aja)…', 'Loading the Kopi Senja v3 data (about 1 MB, once only)…');
     try {
       if (!worker) {
-        worker = new Worker(new URL('sql/worker-db.js?v=1', document.baseURI));
-        worker.onerror = () => { reset(); statusLine.textContent = 'SQLite gagal dimuat. Coba jalankan lagi.'; };
+        worker = new Worker(new URL('worker-db.js?v=1', scriptUrl));
+        worker.onerror = () => { reset(); statusLine.textContent = t('SQLite gagal dimuat. Coba jalankan lagi.', 'SQLite failed to load. Try running it again.'); };
       }
       const id = ++seq;
       worker.onmessage = ({data}) => {
@@ -61,18 +69,18 @@
         clearTimeout(timer);
         runButton.disabled = false;
         if (data.error) {
-          statusLine.textContent = 'Cek query lo: ' + data.error;
+          statusLine.textContent = t('Cek query lo: ', 'Check your query: ') + (english && workerMessages[data.error] || data.error);
           if (/gagal dimuat/.test(data.error)) reset();
           return;
         }
         loaded = true;
         showTable(data);
       };
-      timer = setTimeout(() => { reset(); statusLine.textContent = 'Query terlalu lama (lebih dari 20 detik). Sederhanakan lalu coba lagi.'; }, 20000);
+      timer = setTimeout(() => { reset(); statusLine.textContent = t('Query terlalu lama (lebih dari 20 detik). Sederhanakan lalu coba lagi.', 'The query took more than 20 seconds. Simplify it and try again.'); }, 20000);
       worker.postMessage({id, query: input.value});
     } catch {
       reset();
-      statusLine.textContent = 'Editor gagal dimuat. Coba muat ulang halaman.';
+      statusLine.textContent = t('Editor gagal dimuat. Coba muat ulang halaman.', 'The editor failed to load. Try reloading the page.');
     }
   }
 
@@ -81,7 +89,7 @@
     clearTimeout(timer);
     output.replaceChildren();
     input.value = input.defaultValue;
-    statusLine.textContent = 'Query awal dipulihkan.';
+    statusLine.textContent = t('Query awal dipulihkan.', 'Starting query restored.');
     input.focus();
   });
   input.addEventListener('keydown', e => {

@@ -6,30 +6,16 @@
   <title>Tutorial Data Analyst untuk Pemula: dari Nol sampai Portofolio | Ucan Pake AI</title>
   <meta name="description" content="Mau jadi data analyst? Mulai dari latihan Excel dan SQL gratis, susun portofolio pertama, lalu coba pakai AI untuk membantu analisis data dan mengecek hasilnya.">
   <link rel="canonical" href="https://ucanpakeai.com/panduan-data-analyst.html">
+<link rel="alternate" hreflang="id" href="https://ucanpakeai.com/panduan-data-analyst.html">
+<link rel="alternate" hreflang="en" href="https://ucanpakeai.com/en/panduan-data-analyst.html">
+<link rel="alternate" hreflang="x-default" href="https://ucanpakeai.com/panduan-data-analyst.html">
   <link rel="icon" href="assets/favicon-round.png">
-  <link rel="stylesheet" href="base.css">
-  <link rel="stylesheet" href="studio.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400..800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
   <link rel="stylesheet" href="sql/editor.css">
-  <style>
-    main {padding:3rem 0}
-    .guide-next {display:flex;align-items:center;gap:1rem;margin:0 0 2rem}
-    .guide-next img {border-radius:6px}
-    .guide-next p {margin:0}
-    .guide-article {margin-bottom:3rem}
-    h1 {font-size:clamp(2.5rem,6vw,4rem)}
-    h2 {font-size:clamp(1.55rem,4vw,2rem);margin-bottom:.75rem}
-    .guide-article > section {padding:1.7rem 0;border-top:1px solid #bac2b8}
-    .guide-article > p, .guide-article section p + p {margin:.85rem 0}
-    .guide-article pre {overflow:auto;background:#e6ede1;padding:1rem;border-radius:.5rem}
-    #pakai-ai blockquote {
-      margin: 1rem 0;
-      padding: clamp(1rem, 2.5vw, 1.5rem);
-      background: #f7efdf;
-      border: 1px solid #c5bda9;
-      border-inline-start: 4px solid var(--teal);
-      border-radius: 12px;
-    }
-  </style>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Article","headline":"Tutorial data analyst untuk pemula","inLanguage":"id","url":"https://ucanpakeai.com/panduan-data-analyst.html","author":{"@type":"Person","name":"Ucan","url":"https://ucanpakeai.com/#ucan"}}
   </script>
@@ -44,24 +30,28 @@
   </script>
 </head>
 <body>
-<header>
-  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+<header class="site-head">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">u</span>Ucan Pake AI</a>
   <nav aria-label="Navigasi utama">
-    <a href="/#kerja" aria-current="location">Kerja</a>
     <a href="/#rak">Produk digital</a>
+    <a href="/#kerja" aria-current="location">Kerja</a>
     <a href="/#eksperimen">Eksperimen</a>
     <a href="/#ucan">Tentang</a>
   </nav>
-</header>
-<main>
-<section id="roadmap" class="roadmap" aria-labelledby="roadmap-title">
-  <div class="roadmap-intro">
-    <small>Roadmap data analyst</small>
-    <h1 id="roadmap-title">Dari nol sampai lamaran pertama.</h1>
-    <p>Mulai dari satu spreadsheet. Dalam rencana 12 minggu ini, lo bakal ngolah data, bikin portofolio, lalu bawa hasil kerja lo ke interview. Temponya bisa lo sesuaikan.</p>
-    <p><a href="#mulai">Mulai latihan dengan kasus kedai kopi</a></p>
-    <a href="produk/ebook-01.html#cuplikan">Intip latihan di e-book pemula <span aria-hidden="true">→</span></a>
+  <div class="prefs">
+    <div class="lang" role="group" aria-label="Bahasa"><a href="/panduan-data-analyst.html" lang="id" hreflang="id" aria-current="true">ID</a><a href="/en/panduan-data-analyst.html" lang="en" hreflang="en">EN</a></div>
+    <button type="button" class="theme" aria-label="Ganti ke mode gelap"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg></button>
   </div>
+</header>
+<main class="page">
+<section id="roadmap" class="page-head cells" aria-labelledby="roadmap-title">
+  <small>Roadmap data analyst</small>
+  <h1 id="roadmap-title">Dari nol sampai lamaran pertama.</h1>
+  <p>Mulai dari satu spreadsheet. Dalam rencana 12 minggu ini, lo bakal ngolah data, bikin portofolio, lalu bawa hasil kerja lo ke interview. Temponya bisa lo sesuaikan.</p>
+  <div class="hero-actions"><a class="cta" href="#mulai">Mulai latihan dengan kasus kedai kopi</a><a class="secondary" href="produk/ebook-01.html#cuplikan">Intip latihan di e-book pemula</a></div>
+</section>
+<div class="read">
+  <section aria-labelledby="rencana-title"><h2 id="rencana-title">Rencana 12 minggu</h2>
   <div class="roadmap-steps">
     <details open>
       <summary><small>Minggu 1–3</small> Kenalan sama data lewat pengeluaran lo</summary>
@@ -94,21 +84,23 @@
       <p>Sertakan definisi metrik dan sumber angka di <strong>laporan pertama lo</strong> supaya tim bisa ngecek lagi.</p>
     </details>
   </div>
-</section>
+  </section>
+</div>
 <aside class="guide-next">
   <img src="assets/catatan/koleksi-belajar.jpg" alt="" width="72" height="48">
-  <div><h2>Udah mahir ngolah data?</h2>
+  <div><h3>Udah mahir ngolah data?</h3>
   <p><a href="#pakai-ai">Lanjut ke bagian pakai AI</a> buat nulis query, ngecek hasil, dan nyiapin balasan ke tim.</p></div>
 </aside>
-<div class="guide-article">
+<div class="read">
   <section id="pakai-ai"><h2>Pakai AI buat analisis data</h2>
     <p>Mulai dengan ngasih AI pertanyaan bisnis dan nama kolom. Untuk latihan ini, coba prompt berikut.</p>
     <blockquote>Gue punya tabel transaksi dengan kolom cabang, qty, dan harga satuan. Tulis query SQLite untuk menghitung omzet per cabang. Nama cabang kadang beda huruf besar atau kecil. Jelasin cara ngecek apakah grand total tetap sama.</blockquote>
     <p>Salin query hasilnya ke <a href="#coba-sql">editor SQL di bawah</a>. Jumlahkan omzet semua cabang dan bandingkan dengan Rp310.000 dari tabel asal. Baru setelah angkanya cocok, minta AI bantu merangkum hasilnya untuk tim. <a href="#prompt">Coba prompt untuk pekerjaan data lainnya</a>.</p>
   </section>
-<section id="prompt" class="prompt-shelf" aria-labelledby="prompt-title">
-  <div class="section-title"><h2 id="prompt-title">Prompt dari meja kerja gue</h2></div>
+  <section id="prompt" class="prompt-shelf" aria-labelledby="prompt-title">
+  <h2 id="prompt-title">Prompt dari meja kerja gue</h2>
   <p class="prompt-intro">Pilih prompt yang sesuai sama kerjaan lo hari ini. Ganti bagian dalam [kurung siku] pakai contoh data dummy atau ringkasan yang aman dibagikan.</p>
+  <div>
   <details id="prompt-pagi" open>
     <summary>Cek tiga kerjaan tiap pagi</summary>
     <pre class="prompt-text">Bantu gue cek tiga hal ini secara berurutan. Pakai ringkasan yang gue tempel di bawah.
@@ -139,11 +131,12 @@ Bikinin tiga query pengecekan untuk [dialek SQL]:
 
 Untuk tiap cek, jelasin hasil seperti apa yang perlu gue telusuri. Gue bakal jalanin sendiri dan kasih hasilnya.</pre>
   </details>
+  </div>
 </section>
-  <section id="mulai" aria-labelledby="latihan-title">
+  <section class="full" id="mulai" aria-labelledby="latihan-title">
     <h2 id="latihan-title">Latihan SQL: hitung omzet Kopi Senja</h2>
     <p>Dari tujuh transaksi di bawah, cari cabang dengan omzet tertinggi. Jalankan query awal, cek kenapa Bandung muncul dua kali, lalu ubah query supaya tiap cabang cuma muncul sekali.</p>
-    <a data-sql-exercise href="coba-sql.html">Buka latihan SQL Kopi Senja</a>
+    <a data-sql-exercise class="cta" href="coba-sql.html">Buka latihan SQL Kopi Senja</a>
   </section>
 </div>
 </main>

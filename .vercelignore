@@ -3,6 +3,7 @@
 !desain-ucan/index.html
 !desain-ucan/panduan-data-analyst.html
 !desain-ucan/cara-bikin-video-pakai-ai.html
+!desain-ucan/cloning-suara.html
 !desain-ucan/robots.txt
 !desain-ucan/coba-sql.html
 !desain-ucan/sql/
@@ -19,11 +20,17 @@
 !desain-ucan/sql/vendor/LICENSE
 !desain-ucan/base.css
 !desain-ucan/studio.css
+!desain-ucan/site.css
+!desain-ucan/theme.js
+!desain-ucan/home-demo.js
+!desain-ucan/header-scroll.js
+!desain-ucan/i18n/
+!desain-ucan/i18n/en.json
+!desain-ucan/tools/
+!desain-ucan/tools/build-en.mjs
 !desain-ucan/carousel.js
 !desain-ucan/prompt-copy.js
 !desain-ucan/checkout-bar.js
-!desain-ucan/hero-3d.js
-!desain-ucan/hero-3d-scene.js
 !desain-ucan/video-ai-3d.js
 !desain-ucan/video-ai-3d-scene.js
 !desain-ucan/vendor/

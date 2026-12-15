@@ -48,6 +48,19 @@ Pada environment Production, sambungkan database Upstash for Redis dengan `KV_RE
 
 Pada production, browser mengirim satu event saat beranda atau halaman produk dimuat. Route checkout mencatat klik dan mengarahkan pembeli ke Lynk.id. Redis menyimpan agregat per hari WIB. Preview menggunakan tautan Lynk.id langsung.
 
+## Tampilan, mode gelap, dan versi Inggris
+
+Halaman publik memakai `site.css` dan `theme.js` (mode terang/gelap). Halaman admin tetap memakai `base.css` dan `studio.css`.
+
+Yang diedit cuma halaman Indonesia. Versi Inggris di `/en/` dibuat otomatis dari halaman itu ditambah kamus `i18n/en.json`, baik saat build Vercel maupun di laptop:
+
+```sh
+node desain-ucan/tools/build-en.mjs            # tulis desain-ucan/en/ buat dilihat di laptop
+node desain-ucan/tools/build-en.mjs --missing  # daftar teks yang belum ada terjemahannya
+```
+
+Teks baru yang belum ada di kamus tampil dalam bahasa Indonesia di halaman Inggris dan disebut di log build. Kunjungan dan klik checkout dari `/en/` dihitung ke produk yang sama.
+
 ## Voice Intelligence di `/admin/voice`
 
 Modul ini memantau voice ElevenLabs di Voice Library dan pendapatannya. Halaman, data, impor CSV, dan pengaturan memakai login admin yang sama. Semua data tersimpan di Redis yang sama dengan awalan `ucan:vi:`, tanpa tanggal kedaluwarsa.

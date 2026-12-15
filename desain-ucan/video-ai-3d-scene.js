@@ -7,13 +7,15 @@ const C = {
   bench: "#e9e1cf", grid: "#d6ccb6", ink: "#2b3a55", paper: "#fffdf7", teal: "#2f5d62",
   orange: "#e4572e", yellow: "#f2c94c", green: "#3f8f5f", shadow: "#8b7d63",
 };
+const english = document.documentElement.lang === "en";
+const t = (id, en) => (english ? en : id);
 const STEPS = [
-  { label: "naskah", sub: "cerita kerjaan gue", icon: "lines", color: C.paper },
-  { label: "suara", sub: "VO dari AI", icon: "wave", color: C.paper },
-  { label: "timing kata", sub: "kata · mulai · selesai", icon: "table", color: C.paper },
-  { label: "adegan 3D", sub: "kode three.js", icon: "code", color: "#22304a" },
-  { label: "render", sub: "30 gambar/detik", icon: "film", color: C.paper },
-  { label: "cek", sub: "tetep gue", icon: "check", color: "#e8f2ea" },
+  { label: t("naskah", "script"), sub: t("cerita kerjaan gue", "a story from my job"), icon: "lines", color: C.paper },
+  { label: t("suara", "voice"), sub: t("VO dari AI", "AI voice-over"), icon: "wave", color: C.paper },
+  { label: t("timing kata", "word timing"), sub: t("kata · mulai · selesai", "word · start · end"), icon: "table", color: C.paper },
+  { label: t("adegan 3D", "3D scene"), sub: t("kode three.js", "three.js code"), icon: "code", color: "#22304a" },
+  { label: "render", sub: t("30 gambar/detik", "30 frames/second"), icon: "film", color: C.paper },
+  { label: t("cek", "check"), sub: t("tetep gue", "still me"), icon: "check", color: "#e8f2ea" },
 ];
 const TEX = { w: 512, h: 384 };
 const CARD = { w: 1.5, h: 1.13, d: 0.04 };
@@ -354,7 +356,7 @@ function drawIcon(g, icon, dark) {
     g.fillRect(box.x, box.y + 40 + 44, box.w, 44);
     g.font = "700 26px ui-monospace, Consolas, monospace";
     g.fillStyle = "#fff8e7";
-    g.fillText("kata   mulai  selesai", box.x + 14, box.y + 21);
+    g.fillText(t("kata   mulai  selesai", "word   start  end"), box.x + 14, box.y + 21);
     g.fillStyle = C.ink;
     g.fillText("Gue    0,00   0,18", box.x + 14, box.y + 62);
     g.fillStyle = C.orange;

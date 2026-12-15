@@ -7,6 +7,9 @@
 <title>Belajar Data Analyst dengan SQL, Excel dan AI | Ucan Pake AI</title>
 <meta name="description" content="E-book dari pengalaman Ucan jadi data analyst, cerita pakai AI buat kerja dan keseharian, serta eksperimen dengan model AI.">
 <link rel="canonical" href="https://ucanpakeai.com/">
+<link rel="alternate" hreflang="id" href="https://ucanpakeai.com/">
+<link rel="alternate" hreflang="en" href="https://ucanpakeai.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://ucanpakeai.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ucan Pake AI">
 <meta property="og:locale" content="id_ID">
@@ -20,8 +23,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@fauzanrmds">
 <link rel="image_src" href="assets/og-image.jpg">
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="studio.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400..800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
 <script>
 function followMovedSection() {
   const hash = location.hash;
@@ -40,38 +46,150 @@ window.addEventListener('hashchange', followMovedSection);
 </script>
 </head>
 <body>
-<header>
-  <a class="brand" href="/"><span class="mark">u</span>Ucan Pake AI</a>
+<header class="site-head">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true">u</span>Ucan Pake AI</a>
   <nav aria-label="Navigasi utama">
-    <a href="#kerja">Kerja</a>
     <a href="#rak">Produk digital</a>
+    <a href="#kerja">Kerja</a>
     <a href="#eksperimen">Eksperimen</a>
     <a href="#ucan">Tentang</a>
   </nav>
+  <div class="prefs">
+    <div class="lang" role="group" aria-label="Bahasa"><a href="/" lang="id" hreflang="id" aria-current="true">ID</a><a href="/en/" lang="en" hreflang="en">EN</a></div>
+    <button type="button" class="theme" aria-label="Ganti ke mode gelap"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg></button>
+  </div>
 </header>
 
 <main>
-<section class="hero">
-  <div class="intro">
-    <span class="label">Ucan Pake AI</span>
-    <h1>Kerja pakai AI.<br><em>Tetap gue cek.</em></h1>
-    <p>Gue Ucan, data analyst. Di sini gue bagiin cara gue pakai AI buat kerja data, latihan SQL yang bisa lo coba langsung di browser, dan e-book dari pengalaman gue sendiri.</p>
-    <div class="hero-actions"><a class="cta" href="#rak">Lihat produk digital</a><a class="secondary" href="coba-sql.html">Coba SQL gratis</a></div>
-  </div>
-  <div class="workbench">
-    <div class="desk-chart" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <img class="character" src="assets/ucan-felt.png" width="440" height="858" alt="Ucan pakai hoodie biru dan kacamata, gaya kerajinan felt 3D">
-    <div class="desk-note">
-      <h2>Di meja kerja gue</h2>
-      <p>Biasanya gue mulai dari satu pertanyaan tim, buka datanya, terus nyari cara paling sederhana buat jelasin hasilnya.</p>
-      <small>Ucan · Data analyst</small>
+<section class="hero cells">
+  <div class="hero-grid">
+    <div>
+      <h1><span>Kerja pakai AI.</span> <span><mark>Tetap gue cek.</mark></span></h1>
+      <p class="lead">Gue Ucan, data analyst. Di sini gue bagiin cara gue pakai AI buat kerja data, latihan SQL yang bisa lo coba langsung di browser, template Excel, dan e-book dari pengalaman gue sendiri.</p>
+      <div class="hero-actions"><a class="cta" href="#rak">Lihat produk digital</a><a class="secondary" href="coba-sql.html">Coba SQL gratis</a></div>
+    </div>
+    <div class="papan cells" data-state="cek" role="group" aria-label="Contoh ngecek jawaban AI pakai data latihan Kopi Senja">
+      <p class="bubble me">Cabang mana yang omzetnya paling gede?</p>
+      <div class="ai-row">
+        <img src="assets/stiker/robot.png" width="120" height="133" alt="AI">
+        <p class="bubble ai">Jakarta, Rp108.000. Bandung cuma Rp72.000. <span class="stamp">Salah</span></p>
+      </div>
+      <div class="sheet">
+        <table>
+          <caption>Omzet per cabang, Kopi Senja</caption>
+          <tbody translate="no">
+            <tr><th scope="row">Jakarta</th><td>108.000</td></tr>
+            <tr><th scope="row">Surabaya</th><td>94.000</td></tr>
+            <tr class="odd"><th scope="row">Bandung</th><td>72.000</td></tr>
+            <tr class="odd"><th scope="row">bandung</th><td>36.000</td></tr>
+            <tr class="sum"><th scope="row">Bandung + bandung</th><td>108.000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="papan-foot">
+        <button type="button" hidden>Cek angkanya</button>
+        <p>Nama cabangnya ketulis dua cara. Digabung, Bandung seri sama Jakarta.</p>
+      </div>
+      <img class="react mikir" src="assets/stiker/ucan-senyum.png" width="320" height="421" alt="">
+      <img class="react kaget" src="assets/stiker/ucan-kaget.png" width="320" height="421" alt="">
     </div>
   </div>
+  <nav class="hero-tabs" aria-label="Topik utama">
+    <a href="produk/template-excel.html">Template Excel</a>
+    <a href="panduan-data-analyst.html">Data analyst</a>
+    <a href="#eksperimen">Pakai AI</a>
+  </nav>
 </section>
-<section id="kerja" aria-labelledby="kerja-title">
+
+<section class="band" id="rak" aria-labelledby="rak-title">
+  <div class="section-title"><h2 id="rak-title">Produk digital</h2><small>6 e-book · 2 paket</small></div>
+  <p class="section-intro"><strong>Seri Data Analyst.</strong> Enam e-book dari pengalaman gue di bidang data. Lo bisa pilih topik yang lagi lo butuhin atau ambil paket lengkap.</p>
+  <!--en <p class="lang-note" style="max-width:46em;margin-bottom:28px">Good to know: the e-books and Excel templates are written in Indonesian.</p> -->
+  <div class="products">
+    <article class="card start">
+      <img src="assets/seri-data/ebook-01.jpg" width="1080" height="1080" alt="Sampul Data Analyst Untuk Pemula" loading="lazy">
+      <div class="info"><span class="start-badge">Mulai dari sini</span><h3>Data Analyst Untuk Pemula</h3>
+        <p class="hook">Dibayar buat nyari angka yang ga cocok.</p>
+        <div class="sale-price"><strong>Rp39.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp59.000">Rp59.000</del></span></div>
+        <a class="product-link" href="produk/ebook-01.html" aria-label="Lihat detail Data Analyst Untuk Pemula">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/seri-data/ebook-02.jpg" width="1080" height="1080" alt="Sampul SQL Untuk Data Analyst" loading="lazy">
+      <div class="info"><h3>SQL Untuk Data Analyst</h3>
+        <p class="hook">Query-nya jalan, angkanya salah.</p>
+        <div class="sale-price"><strong>Rp35.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
+        <a class="product-link" href="produk/ebook-02.html" aria-label="Lihat detail SQL Untuk Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/seri-data/ebook-03.jpg" width="1080" height="1080" alt="Sampul Excel Untuk Data Analyst" loading="lazy">
+      <div class="info"><h3>Excel Untuk Data Analyst</h3>
+        <p class="hook">Rumusnya bener, totalnya beda.</p>
+        <div class="sale-price"><strong>Rp35.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
+        <a class="product-link" href="produk/ebook-03.html" aria-label="Lihat detail Excel Untuk Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/seri-data/ebook-04.jpg" width="1080" height="1080" alt="Sampul Visualisasi Data Untuk Data Analyst" loading="lazy">
+      <div class="info"><h3>Visualisasi Data Untuk Data Analyst</h3>
+        <p class="hook">Dashboard-nya rame, insight-nya mana?</p>
+        <div class="sale-price"><strong>Rp35.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
+        <a class="product-link" href="produk/ebook-04.html" aria-label="Lihat detail Visualisasi Data Untuk Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/seri-data/ebook-05.jpg" width="1080" height="1080" alt="Sampul Statistika Untuk Data Analyst" loading="lazy">
+      <div class="info"><h3>Statistika Untuk Data Analyst</h3>
+        <p class="hook">Rata-rata itu suka bohong.</p>
+        <div class="sale-price"><strong>Rp35.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
+        <a class="product-link" href="produk/ebook-05.html" aria-label="Lihat detail Statistika Untuk Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/seri-data/ebook-06.jpg" width="1080" height="1080" alt="Sampul Komunikasi Untuk Data Analyst" loading="lazy">
+      <div class="info"><h3>Komunikasi Untuk Data Analyst</h3>
+        <p class="hook">Angkanya bener, bosnya bingung.</p>
+        <div class="sale-price"><strong>Rp35.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
+        <a class="product-link" href="produk/ebook-06.html" aria-label="Lihat detail Komunikasi Untuk Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+  </div>
+  <div class="bundles">
+    <article class="card wide">
+      <img src="assets/seri-data/paket-lengkap.jpg" width="1080" height="1080" alt="Sampul enam e-book Seri Data Analyst" loading="lazy">
+      <div class="info"><small>6 e-book PDF</small><h3>Paket Lengkap Data Analyst</h3>
+        <p class="hook">Keenam e-book sekaligus, hemat Rp65.000 dibanding beli satuan.</p>
+        <div class="sale-price"><strong>Rp149.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp179.000">Rp179.000</del></span></div>
+        <a class="product-link" href="produk/paket-lengkap.html" aria-label="Lihat detail Paket Lengkap Data Analyst">Lihat detail</a>
+      </div>
+    </article>
+    <article class="card wide">
+      <img src="assets/template-excel/sampul.jpg" width="1024" height="1024" alt="Sampul Sheetku Bundle, 102 Template Excel otomatis siap pakai" loading="lazy">
+      <div class="info"><small>102 file Excel</small><h3>102 Template Excel Siap Pakai</h3>
+        <p class="hook">Buat urusan duit, usaha, kantor, sampai sekolah. Tinggal isi sel kuning.</p>
+        <div class="sale-price"><strong>Rp99.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp250.000">Rp250.000</del></span></div>
+        <a class="product-link" href="produk/template-excel.html" aria-label="Lihat detail 102 Template Excel Siap Pakai">Lihat detail</a>
+      </div>
+    </article>
+  </div>
+  <h3 class="tools-title">Lagi nyari satu hitungan ini?</h3>
+  <div class="tools-row">
+    <a class="tool" href="produk/kalkulator-seller.html">
+      <img src="assets/template-excel/highlight-seller.jpg" width="1024" height="1024" alt="" loading="lazy">
+      <span><strong>Kalkulator Seller</strong> Jualan online? Hitung untung bersih per produk setelah potongan marketplace.</span>
+    </a>
+    <a class="tool" href="produk/simulasi-kpr.html">
+      <img src="assets/template-excel/highlight-kpr.jpg" width="1024" height="1024" alt="" loading="lazy">
+      <span><strong>Simulasi KPR</strong> Mau ambil KPR? Lihat cicilan asli setelah masa bunga fix habis.</span>
+    </a>
+  </div>
+</section>
+
+<section class="band sunk" id="kerja" aria-labelledby="kerja-title">
   <div class="section-title"><h2 id="kerja-title">Kerja</h2></div>
-  <p class="topic-intro">Gue udah kerja sebagai data analyst kurang lebih enam tahun. Di sini gue berbagi pengalaman pakai AI di kerjaan, dari memperjelas pertanyaan tim sampai ngecek angka sebelum laporan dikirim. Kalau lo baru mulai dari nol, lo bisa mulai dari contoh penjualan kedai kopi di bawah.</p>
-  <div class="topic-grid work-cards">
+  <p class="section-intro">Gue udah kerja sebagai data analyst kurang lebih enam tahun. Di sini gue berbagi pengalaman pakai AI di kerjaan, dari memperjelas pertanyaan tim sampai ngecek angka sebelum laporan dikirim. Kalau lo baru mulai dari nol, lo bisa mulai dari contoh penjualan kedai kopi di bawah.</p>
+  <div class="topic-grid">
     <a class="topic-card" href="panduan-data-analyst.html">
       <img src="assets/catatan/kasus-penjualan.jpg" width="625" height="416" alt="" loading="lazy">
       <div class="topic-copy"><small>Panduan pemula</small><h3>Roadmap belajar data analyst</h3><p>Ikuti rencana 12 minggu dari spreadsheet sampai portofolio. Ada kasus penjualan kedai kopi buat latihan.</p></div>
@@ -82,71 +200,11 @@ window.addEventListener('hashchange', followMovedSection);
     </a>
   </div>
 </section>
-<section id="rak" aria-labelledby="rak-title">
-  <div class="section-title"><h2 id="rak-title">Produk digital</h2><small>6 e-book · 2 paket</small></div>
-  <p class="shelf-intro"><strong>Seri Data Analyst.</strong> Enam e-book dari pengalaman gue di bidang data. Lo bisa pilih topik yang lagi lo butuhin atau ambil paket lengkap. Ada juga <strong>102 template Excel siap pakai</strong> buat urusan duit, usaha, kantor, sampai sekolah. Jualan online? Cek <a href="produk/kalkulator-seller.html">Kalkulator Seller</a> buat ngitung untung bersih per produk. Mau ambil KPR? Cek <a href="produk/simulasi-kpr.html">Simulasi KPR</a> buat lihat cicilan asli setelah masa bunga fix habis.</p>
-  <!-- Disembunyikan sampai template siap dijual: <p class="template-note"><strong>Template buatan gue</strong> &middot; Templatenya sudah ada. Gue mau desain ulang dulu sebelum mulai jual di sini.</p> -->
-  <div class="products">
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-01.jpg" alt="Sampul Data Analyst Untuk Pemula" loading="lazy">
-      <div class="info"><span class="start-badge">Mulai dari sini</span><h3>Data Analyst Untuk Pemula</h3><div class="sale-price"><strong>Rp39.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp59.000">Rp59.000</del></span></div>
-        <a class="product-link" href="produk/ebook-01.html" aria-label="Lihat detail Data Analyst Untuk Pemula">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-02.jpg" alt="Sampul SQL Untuk Data Analyst" loading="lazy">
-      <div class="info"><h3>SQL Untuk Data Analyst</h3><div class="sale-price"><strong>Rp35.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
-        <a class="product-link" href="produk/ebook-02.html" aria-label="Lihat detail SQL Untuk Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-03.jpg" alt="Sampul Excel Untuk Data Analyst" loading="lazy">
-      <div class="info"><h3>Excel Untuk Data Analyst</h3><div class="sale-price"><strong>Rp35.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
-        <a class="product-link" href="produk/ebook-03.html" aria-label="Lihat detail Excel Untuk Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-04.jpg" alt="Sampul Visualisasi Data Untuk Data Analyst" loading="lazy">
-      <div class="info"><h3>Visualisasi Data Untuk Data Analyst</h3><div class="sale-price"><strong>Rp35.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
-        <a class="product-link" href="produk/ebook-04.html" aria-label="Lihat detail Visualisasi Data Untuk Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-05.jpg" alt="Sampul Statistika Untuk Data Analyst" loading="lazy">
-      <div class="info"><h3>Statistika Untuk Data Analyst</h3><div class="sale-price"><strong>Rp35.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
-        <a class="product-link" href="produk/ebook-05.html" aria-label="Lihat detail Statistika Untuk Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/ebook-06.jpg" alt="Sampul Komunikasi Untuk Data Analyst" loading="lazy">
-      <div class="info"><h3>Komunikasi Untuk Data Analyst</h3><div class="sale-price"><strong>Rp35.000</strong>
-          <span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp49.000">Rp49.000</del></span></div>
-        <a class="product-link" href="produk/ebook-06.html" aria-label="Lihat detail Komunikasi Untuk Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/seri-data/paket-lengkap.jpg" alt="Sampul enam e-book Seri Data Analyst" loading="lazy">
-      <div class="info"><small>Bundling · 6 e-book PDF</small><h3>Paket Lengkap Data Analyst</h3><div class="sale-price"><strong>Rp149.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp179.000">Rp179.000</del></span></div>
-        <a class="product-link" href="produk/paket-lengkap.html" aria-label="Lihat detail Paket Lengkap Data Analyst">Lihat detail</a>
-      </div>
-    </article>
-    <article class="card">
-      <img class="sale-art" src="assets/template-excel/sampul.jpg" alt="Sampul Sheetku Bundle, 102 Template Excel otomatis siap pakai" loading="lazy">
-      <div class="info"><small>Bundling · 102 file Excel</small><h3>102 Template Excel Siap Pakai</h3><div class="sale-price"><strong>Rp99.000</strong><span class="original-price"><span class="burst">Promo</span><del aria-label="Harga asli Rp250.000">Rp250.000</del></span></div>
-        <a class="product-link" href="produk/template-excel.html" aria-label="Lihat detail 102 Template Excel Siap Pakai">Lihat detail</a>
-      </div>
-    </article>
-  </div>
-</section>
-<section id="eksperimen" aria-labelledby="catatan">
+
+<section class="band" id="eksperimen" aria-labelledby="catatan">
   <div class="section-title"><h2 id="catatan">Eksperimen</h2></div>
-  <p class="topic-intro">Di luar kerjaan, gue juga pakai AI buat hal-hal yang gue suka atau sekadar bikin gue penasaran. Dua yang gue cobain di channel ini adalah bikin video dan bikin narator AI pakai suara gue sendiri.</p>
-  <div class="topic-grid work-cards">
+  <p class="section-intro">Di luar kerjaan, gue juga pakai AI buat hal-hal yang gue suka atau sekadar bikin gue penasaran. Dua yang gue cobain di channel ini adalah bikin video dan bikin narator AI pakai suara gue sendiri.</p>
+  <div class="topic-grid">
     <a class="topic-card" href="cara-bikin-video-pakai-ai.html">
       <img src="assets/catatan/bikin-konten.jpg" width="625" height="416" alt="" loading="lazy">
       <div class="topic-copy"><small>Bikin konten</small><h3>Gimana gue bikin video pakai AI?</h3><p>Dari nulis naskah sampai nyusun adegan 3D, ini proses di balik video yang lo lihat di channel gue.</p></div>
@@ -167,7 +225,16 @@ window.addEventListener('hashchange', followMovedSection);
     </article> -->
   </div>
 </section>
-<aside id="ucan"><small>Tentang Ucan</small><h2>Kenapa gue selalu cek lagi?</h2><p>Sejak 2019 gue kerja dengan data keuangan dan transportasi. Gue pernah minta AI bikin query laporan bulanan. Hasilnya kelihatan rapi, tapi pas gue cocokin sama data mentah, angkanya dobel. Pengalaman kayak gini yang gue bagiin di sini.</p><a class="cta" href="https://www.youtube.com/@ucanpakeai">Ikuti Ucan di YouTube</a></aside></main>
+
+<section class="about cells" id="ucan" aria-labelledby="ucan-title">
+  <div>
+    <h2 id="ucan-title">Kenapa gue selalu cek lagi?</h2>
+    <p>Sejak 2019 gue kerja dengan data keuangan dan transportasi. Gue pernah minta AI bikin query laporan bulanan. Hasilnya kelihatan rapi, tapi pas gue cocokin sama data mentah, angkanya dobel. Pengalaman kayak gini yang gue bagiin di sini.</p>
+    <a class="cta" href="https://www.youtube.com/@ucanpakeai">Ikuti Ucan di YouTube</a>
+  </div>
+  <img src="assets/stiker/ucan-serius.png" width="420" height="552" alt="Karakter Ucan pakai hoodie biru dan kacamata, mukanya serius" loading="lazy">
+</section>
+</main>
 <footer class="site-footer" id="footer">
   <div class="footer-inner">
     <div class="footer-directory">
@@ -199,7 +266,7 @@ window.addEventListener('hashchange', followMovedSection);
     <div class="footer-credits"><span>© 2026 Ucan Pake AI</span><span>Checkout produk digital melalui Lynk.id</span></div>
   </div>
 </footer>
-<script type="module" src="hero-3d.js"></script>
+<script src="home-demo.js" defer></script>
 <script src="header-scroll.js" defer></script>
 </body>
 </html>
