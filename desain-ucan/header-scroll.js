@@ -9,7 +9,9 @@
     const delta = y - lastY;
     const pastHeader = y > header.offsetHeight + 40;
     header.classList.toggle('is-floating', y > 4);
-    if (!pastHeader || delta < -6) header.classList.remove('is-hidden');
+    // Lagi pindah bahasa (theme.js): halaman digeser otomatis, bukan sama pengunjung, jadi header jangan ngumpet.
+    if (document.documentElement.classList.contains('hold')) lastY = y;
+    else if (!pastHeader || delta < -6) header.classList.remove('is-hidden');
     else if (delta > 6) header.classList.add('is-hidden');
     if (Math.abs(delta) > 6 || !pastHeader) lastY = y;
     ticking = false;

@@ -73,7 +73,7 @@ export function toEnglish(page, html, { dictionary, pages, missing = new Set() }
       frozen = { name, depth: 1 };
     } else if (token.startsWith("<!--en")) {
       flush();
-      out += token.slice(6, -3).trim();
+      out += token.slice(6, -3).trim().replace(/^<(\w+)/, "<$1 data-en-only"); // theme.js ngelewatin ini pas nyocokin posisi
     } else if (token[0] === "<" && !INLINE.has(name)) {
       flush();
       out += token;

@@ -28,7 +28,7 @@
 html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--body); overflow-x: clip; }
 h1, h2, h3, p, figure, blockquote { margin: 0; }
-h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.015em; line-height: 1.08; text-wrap: balance; }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.08; text-wrap: balance; }
 h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem); }
 h2 { font-size: clamp(1.55rem, 1.2rem + 1.5vw, 2.3rem); }
 h3 { font-size: 1.15rem; font-weight: 750; line-height: 1.3; letter-spacing: -.01em; }
@@ -40,6 +40,7 @@ small { font-size: .9rem; color: var(--muted); }
 code, pre { font-family: var(--mono); font-size: .92em; font-weight: 500; }
 summary { cursor: pointer; font-weight: 700; }
 button { font: inherit; }
+.hold body > * { visibility: hidden; } /* pindah bahasa: nunggu posisi bacanya pas (theme.js) */
 :focus-visible { outline: 3px solid var(--select); outline-offset: 3px; border-radius: 4px; }
 section, [id] { scroll-margin-top: 16px; }
 
@@ -161,6 +162,8 @@ section, [id] { scroll-margin-top: 16px; }
 .papan-foot button {
   flex: none; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 10px; background: #f7d65c; color: #151a24; font-weight: 750; cursor: pointer;
 }
+.papan-foot button { min-width: 8.6em; }
+.papan-foot button[hidden] { display: block; visibility: hidden; } /* tempatnya udah disiapin sebelum skrip jalan */
 .papan-foot button:hover { background: #ffe588; }
 .papan .react { position: absolute; right: clamp(4px, 1.6vw, 22px); bottom: -8px; width: clamp(104px, 11vw, 148px); height: auto; transition: opacity .15s; }
 .papan .react.mikir { opacity: 0; }
@@ -203,7 +206,8 @@ section, [id] { scroll-margin-top: 16px; }
 .tool:hover strong { text-decoration: underline 3px var(--link-line); text-underline-offset: .2em; }
 
 .sale-price { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; line-height: 1.2; }
-.sale-price strong { font: 400 1.35rem/1.1 var(--display); }
+/* Harga pakai Inter: di Archivo Black angka 3 dan 5 nempel jadi gumpalan di layar biasa. */
+.sale-price strong, .checkout-bar strong { font: 800 1.45rem/1.1 var(--body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .original-price { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
 .original-price del { color: var(--muted); text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
 .burst { padding: 2px 8px; border-radius: 5px; background: #c22a30; color: #fff; font-size: .82rem; font-weight: 750; }
@@ -251,8 +255,8 @@ section, [id] { scroll-margin-top: 16px; }
 .read ul, .read ol { margin: 0; padding-left: 1.35rem; }
 .read li + li { margin-top: .55rem; }
 .read li::marker { color: var(--muted); font-weight: 700; }
-.read figure img, .read .shot { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
-.read .shot { width: auto; }
+.read figure img, .read .shot { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.read figure img { width: 100%; }
 .read section.full { display: block; }
 .read section.full > h2 { position: static; margin-bottom: 18px; }
 .read .cta, .read .sample-download { justify-self: start; }
@@ -287,7 +291,7 @@ section, [id] { scroll-margin-top: 16px; }
 .product-detail .book-subtitle { font-weight: 700; margin-bottom: 14px; }
 .product-detail .lang-note { margin-top: 18px; }
 .product-detail .sale-price { margin: 24px 0 18px; }
-.product-detail .sale-price strong { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.7rem); }
+.product-detail .sale-price strong { font-size: clamp(2.1rem, 1.5rem + 1.9vw, 2.9rem); }
 .product-detail .original-price del { font-size: 1.1rem; }
 .buy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .buy-actions .sample-download { min-height: 54px; }
@@ -324,15 +328,15 @@ section, [id] { scroll-margin-top: 16px; }
 .checkout-bar {
   --dock-gap: max(12px, env(safe-area-inset-bottom));
   position: sticky; z-index: 10; bottom: var(--dock-gap); display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  width: min(26rem, calc(100% - 24px)); margin: 8px auto 0; padding: 10px 10px 12px 18px;
+  width: min(30rem, calc(100% - 24px)); margin: 8px auto 0; padding: 10px 10px 12px 18px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 34px rgba(8, 11, 18, .3);
   transition: transform 240ms ease-out, opacity 180ms ease-out;
 }
 .checkout-bar[inert] { transform: translateY(calc(100% + var(--dock-gap))); opacity: 0; pointer-events: none; }
-.checkout-bar strong { font: 400 1.2rem/1.2 var(--display); }
-.checkout-bar-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.checkout-bar-info small { font-size: .82rem; line-height: 1.3; }
-.checkout-bar .checkout { width: auto; min-height: 46px; padding: 8px 22px; font-size: 1rem; }
+.checkout-bar strong { font-size: 1.25rem; }
+.checkout-bar-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.checkout-bar-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .92rem; font-weight: 650; line-height: 1.3; }
+.checkout-bar .checkout { flex: none; width: auto; min-height: 46px; padding: 8px 20px; font-size: 1rem; }
 
 /* Prompt yang bisa disalin */
 .prompts details, .prompt-shelf details { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 18px; }
@@ -442,7 +446,7 @@ section, [id] { scroll-margin-top: 16px; }
   .card .info { padding: 14px 14px 16px; }
   .card h3 { font-size: 1.05rem; }
   .card .hook { font-size: .93rem; line-height: 1.45; margin-bottom: 10px; }
-  .card .sale-price strong { font-size: 1.15rem; }
+  .card .sale-price strong { font-size: 1.25rem; }
   .card .product-link { margin-top: 8px; font-size: .95rem; }
   .tools-row { gap: 0; }
   .tool img { width: 76px; height: 76px; }
