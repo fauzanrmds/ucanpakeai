@@ -183,7 +183,7 @@ section, [id] { scroll-margin-top: 16px; }
   position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
   border-radius: 12px; overflow: hidden; box-shadow: var(--shadow);
 }
-.card > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 12%; }
+.card > img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 7; object-fit: cover; object-position: 50% 35%; } /* buku keliatan utuh */
 .card .info { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding: 18px 20px 20px; }
 .card .hook { margin: 4px 0 16px; color: var(--muted); }
 .card .sale-price { margin-top: auto; }
@@ -193,7 +193,7 @@ section, [id] { scroll-margin-top: 16px; }
 .card .product-link:is(:hover, :focus-visible)::after, .card.start .product-link::after { box-shadow: inset 0 0 0 3px var(--select); }
 .start-badge { margin-bottom: 8px; padding: 3px 10px; border-radius: 6px; background: #f7d65c; color: #151a24; font-size: .86rem; font-weight: 750; }
 .card.wide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-.card.wide > img { height: 100%; aspect-ratio: auto; min-height: 260px; object-position: 50% 40%; }
+.card.wide > img { width: calc(100% - 16px); aspect-ratio: 1; margin: 16px 0 16px 16px; border-radius: 8px; align-self: center; }
 .card.wide h3 { font: 400 clamp(1.25rem, 1rem + 1vw, 1.7rem)/1.15 var(--display); }
 .bundles, .tools-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); margin-top: clamp(16px, 2vw, 26px); }
 .tools-title { margin-top: clamp(36px, 5vw, 60px); }
@@ -415,7 +415,7 @@ section, [id] { scroll-margin-top: 16px; }
   .papan { max-width: 620px; }
   .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card.wide { display: flex; }
-  .card.wide > img { height: auto; min-height: 0; aspect-ratio: 4 / 3; object-position: 50% 0; }
+  .card.wide > img { width: 100%; margin: 0; border-radius: 0; }
   .footer-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer-profile { grid-column: 1 / -1; }
 }
@@ -436,8 +436,9 @@ section, [id] { scroll-margin-top: 16px; }
   /* HP: kartu produk ringkas, sampul kecil di kiri, biar delapan produk nggak makan layar. */
   .products, .bundles, .tools-row, .topic-grid { grid-template-columns: minmax(0, 1fr); }
   .products .card, .card.wide { display: grid; grid-template-columns: 37% minmax(0, 1fr); }
-  .products .card > img, .card.wide > img { height: 100%; aspect-ratio: auto; object-position: 50% 30%; }
-  .card.wide > img { width: calc(100% - 12px); height: auto; aspect-ratio: 1; margin: 16px 0 0 12px; border-radius: 8px; object-position: 50%; }
+  .products .card > img { height: 100%; aspect-ratio: auto; }
+  .products .card.start { grid-template-columns: 42% minmax(0, 1fr); }
+  .card.wide > img { width: calc(100% - 12px); margin: 16px 0 16px 12px; border-radius: 8px; align-self: start; }
   .card .info { padding: 14px 14px 16px; }
   .card h3 { font-size: 1.05rem; }
   .card .hook { font-size: .93rem; line-height: 1.45; margin-bottom: 10px; }
