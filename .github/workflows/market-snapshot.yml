@@ -2,6 +2,8 @@
 # Satu panggilan cuma sanggup ±50 detik dan halaman yang dalam dibalas lambat, jadi workflow ini
 # memanggil /cron/market berulang sampai selesai. Progres tersimpan di server, jadi kalau workflow
 # dijalankan ulang di bawah 3 jam, pemindaian dilanjutkan, bukan diulang dari awal.
+# Di halaman-halaman akhir ElevenLabs hampir selalu membatasi request (HTTP 429), tapi tiap langkah tetap
+# dapat beberapa halaman. Jadi yang dihitung gagal cuma langkah yang halamannya tidak maju sama sekali.
 # Pakai secret repo VOICE_CRON_SECRET yang sama dengan workflow Voice snapshot.
 name: Market snapshot
 
@@ -28,6 +30,7 @@ jobs:
           if [ -z "$CRON_SECRET" ]; then echo "::warning::Secret VOICE_CRON_SECRET belum diisi, pemindaian dilewati."; exit 0; fi
           url="https://ucanpakeai.com/cron/market?start=1"
           fails=0
+          last=0
           for step in $(seq 1 40); do
             reply=$(curl --silent --show-error --max-time 90 -w '\n%{http_code}' -X POST \
               -H "Authorization: Bearer $CRON_SECRET" "$url") || reply=$'koneksi gagal\n000'
@@ -35,13 +38,20 @@ jobs:
             body=${reply%$'\n'*}
             echo "Langkah $step (HTTP $code): $body"
             case "$body" in *'"status": "done"'*) exit 0 ;; esac
+            next=$(printf '%s' "$body" | sed -n 's/.*"next": \([0-9][0-9]*\).*/\1/p')
             if [ "$code" = "200" ]; then
               fails=0
+              last=${next:-$last}
               url="https://ucanpakeai.com/cron/market"
               case "$body" in *'"status": "busy"'*) sleep 30 ;; esac
             else
-              fails=$((fails + 1))
-              if [ "$fails" -ge 6 ]; then echo "::error::Gagal $fails kali berturut-turut."; exit 1; fi
+              if [ "${next:-0}" -gt "$last" ]; then
+                fails=0
+                last=$next
+              else
+                fails=$((fails + 1))
+              fi
+              if [ "$fails" -ge 6 ]; then echo "::error::Tidak maju $fails kali berturut-turut, berhenti di halaman $last."; exit 1; fi
               sleep 45
             fi
           done
